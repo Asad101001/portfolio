@@ -1,4 +1,14 @@
 User-agent: *
 Allow: /
 
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
 Sitemap: https://muhammadasad-portfolio.vercel.app/sitemap.xml
+Host: https://muhammadasad-portfolio.vercel.app

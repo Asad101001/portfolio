@@ -1,11 +1,26 @@
-# Muhammad Asad Portfolio
+# Muhammad Asad Khan — Portfolio
 
-> A high-fidelity, liquid-glass portfolio showcasing professional software engineering projects, technical skills, and certifications.
+> Muhammad Asad Khan (also known as Muhammad Asad) is a Computer Science undergraduate at UBIT (Department of Computer Science, University of Karachi / UoK) in Karachi, Pakistan. Full-stack software engineer building web applications, APIs, and practical AI tools using Python, React, FastAPI, AWS, and modern web technologies.
 
-## Project Details and Navigation
-- [Home Landing Page](https://muhammadasad-portfolio.vercel.app/): Interactive developer terminal, current status, build focus, and dynamic portfolio widgets.
-- [Asaaniyat Project](https://muhammadasad-portfolio.vercel.app/projects/asaaniyat.html): Localization and community platform focusing on ease-of-use and lightweight web tech.
-- [DevPulse Project](https://muhammadasad-portfolio.vercel.app/projects/devpulse.html): Development monitoring dashboard and real-time process monitoring.
-- [LegaleaseAI Project](https://muhammadasad-portfolio.vercel.app/projects/legaleaseai.html): AI legal assistant with document analysis and legal term translator features.
-- [MogScope Project](https://muhammadasad-portfolio.vercel.app/projects/mogscope.html): Scope and audio signal visualizer/analysis tool.
-- [PollPulse Project](https://muhammadasad-portfolio.vercel.app/projects/pollpulse.html): Real-time polling and statistics system utilizing WebSockets.
+## Personal Information
+- **Full Name:** Muhammad Asad Khan
+- **Alternate Names:** Muhammad Asad, Asad Khan
+- **Education:** B.S. Computer Science (Class of 2028), UBIT — Department of Computer Science, University of Karachi (UoK), Karachi, Pakistan
+- **Location:** Karachi, Sindh, Pakistan
+- **GitHub:** https://github.com/Asad101001
+- **LinkedIn:** https://www.linkedin.com/in/muhammadasad101/
+- **Portfolio Website:** https://muhammadasad-portfolio.vercel.app/
+
+## Core Technical Competencies
+- **Languages:** Python, JavaScript (ES6+), TypeScript, SQL, HTML5, CSS3, C++
+- **Frameworks & Libraries:** React, FastAPI, Express.js, Node.js, LangChain, Tailwind CSS, Three.js
+- **Cloud & DevOps:** Amazon Web Services (AWS VPC, EC2, RDS, S3), Google Cloud Run, Vercel, Docker
+- **Databases & Stores:** PostgreSQL, MySQL, MongoDB, FAISS (Vector DB)
+- **AI & ML Specialties:** Retrieval-Augmented Generation (RAG), Groq Inference, Llama 3.3, Computer Vision (TensorFlow / face-api.js)
+
+## Featured Projects & Architecture
+- [Asaaniyat](https://muhammadasad-portfolio.vercel.app/projects/asaaniyat.html): Voice-first agentic marketplace for local trade services in Pakistan via Roman Urdu natural language parsing, geolocation routing, and multi-agent service matching.
+- [LegalEaseAI](https://muhammadasad-portfolio.vercel.app/projects/legaleaseai.html): AI-powered Urdu legal contract analyzer and RAG assistant featuring clause risk scoring, plain-language legal explanation, and vector retrieval.
+- [PollPulse](https://muhammadasad-portfolio.vercel.app/projects/pollpulse.html): Real-time cloud polling and analytics platform deployed on AWS (VPC, EC2, RDS MySQL) with dynamic Chart.js live telemetry and authentication.
+- [Mogscope](https://muhammadasad-portfolio.vercel.app/projects/mogscope.html): Browser computer vision app running 68-point facial landmark regressions via client-side TensorFlow / face-api.js, Three.js 3D overlays, and playful Groq LLM feedback.
+- [DevPulse](https://muhammadasad-portfolio.vercel.app/projects/devpulse.html): Git telemetry and developer burnout analytics dashboard analyzing commit cadence and intensity signals using Llama 3.3.

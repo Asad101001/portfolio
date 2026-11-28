@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "node build-theme-css.cjs && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "ping:indexnow": "node scripts/ping-indexnow.js"
   },
   "repository": {
     "type": "git",
