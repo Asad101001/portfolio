@@ -4,12 +4,16 @@
    Elevated neo-brutalist staircase staggered timeline layout
 ════════════════════════════════════════════════════════════ */
 
+#education {
+  padding: 56px 0 44px;
+}
+
 .education-staircase {
   position: relative;
   width: 100%;
-  max-width: 960px;
-  margin: 28px auto 0;
-  padding-left: 38px;
+  max-width: 900px;
+  margin: 18px auto 0;
+  padding-left: 36px;
   box-sizing: border-box;
 }
 
@@ -18,8 +22,8 @@
   content: '';
   position: absolute;
   left: 9px;
-  top: 28px;
-  bottom: 28px;
+  top: 20px;
+  bottom: 20px;
   width: 2px;
   background: rgba(245, 158, 11, 0.35);
   border-radius: 99px;
@@ -28,7 +32,7 @@
 /* Each stair item */
 .edu-stair-item {
   position: relative;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), margin-left 0.25s ease;
 }
 
@@ -36,19 +40,19 @@
   margin-bottom: 0;
 }
 
-/* Staggered offsets for desktop creating the staircase effect (as in reference Image 2) */
+/* Staggered offsets for desktop creating the staircase effect */
 @media (min-width: 769px) {
   .edu-stair-item:nth-child(1) {
     margin-left: 0;
     width: 100%;
   }
   .edu-stair-item:nth-child(2) {
-    margin-left: 44px;
-    width: calc(100% - 44px);
+    margin-left: 36px;
+    width: calc(100% - 36px);
   }
   .edu-stair-item:nth-child(3) {
-    margin-left: 88px;
-    width: calc(100% - 88px);
+    margin-left: 72px;
+    width: calc(100% - 72px);
   }
 }
 
@@ -62,21 +66,21 @@
   .edu-stair-item {
     margin-left: 0 !important;
     width: 100% !important;
-    margin-bottom: 20px;
+    margin-bottom: 14px;
   }
 }
 
 /* Node circle on the vertical timeline */
 .edu-stair-dot {
   position: absolute;
-  left: -37px;
-  top: 26px;
-  width: 16px;
-  height: 16px;
+  left: -35px;
+  top: 19px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: #F7F6F3;
-  border: 2.5px solid #F59E0B;
-  box-shadow: 0 0 0 3px #F7F6F3, 0 0 10px rgba(245, 158, 11, 0.45);
+  border: 2px solid #F59E0B;
+  box-shadow: 0 0 0 3px #F7F6F3, 0 0 8px rgba(245, 158, 11, 0.45);
   z-index: 2;
   transition: transform 0.25s ease, background 0.25s ease;
 }
@@ -84,9 +88,9 @@
 @media (max-width: 768px) {
   .edu-stair-dot {
     left: -28px;
-    width: 14px;
-    height: 14px;
-    top: 22px;
+    width: 13px;
+    height: 13px;
+    top: 17px;
   }
 }
 
@@ -97,16 +101,16 @@
 
 .edu-stair-dot.current {
   background: #F59E0B;
-  box-shadow: 0 0 0 4px #F7F6F3, 0 0 14px rgba(245, 158, 11, 0.7);
+  box-shadow: 0 0 0 3px #F7F6F3, 0 0 12px rgba(245, 158, 11, 0.65);
 }
 
 /* Stair Card */
 .edu-stair-card {
   background: #FFFFFF !important;
   border: 1.5px solid rgba(18, 18, 18, 0.12) !important;
-  border-radius: 14px;
-  box-shadow: 4px 4px 0px #F59E0B, inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  padding: 20px 26px;
+  border-radius: 12px;
+  box-shadow: 3.5px 3.5px 0px #F59E0B, inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  padding: 14px 20px;
   display: flex;
   flex-direction: column;
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
@@ -115,7 +119,7 @@
 
 .edu-stair-card:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0px #F59E0B, 0 12px 28px rgba(245, 158, 11, 0.12);
+  box-shadow: 5px 5px 0px #F59E0B, 0 10px 24px rgba(245, 158, 11, 0.12);
   border-color: rgba(245, 158, 11, 0.65) !important;
 }
 
@@ -123,12 +127,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .edu-year {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: rgba(18, 18, 18, 0.55);
   letter-spacing: 0.04em;
@@ -136,7 +140,7 @@
 
 .edu-status-badge {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -151,24 +155,24 @@
 }
 
 .edu-degree {
-  font-size: 1.15rem;
+  font-size: 1.04rem;
   font-weight: 800;
   color: #121212;
-  margin: 0 0 6px 0;
-  line-height: 1.3;
+  margin: 0 0 4px 0;
+  line-height: 1.25;
 }
 
 .edu-inst-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .edu-logo-wrap {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
   background: #F7F6F3;
   border: 1px solid rgba(18, 18, 18, 0.10);
   display: flex;
@@ -185,20 +189,20 @@
 }
 
 .edu-inst-name {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: rgba(18, 18, 18, 0.68);
   margin: 0;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 /* Progress track and fill */
 .edu-progress-bar-wrap {
   width: 100%;
-  height: 4px;
+  height: 3.5px;
   background: rgba(18, 18, 18, 0.08);
   border-radius: 99px;
   overflow: hidden;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .edu-progress-bar-fill {

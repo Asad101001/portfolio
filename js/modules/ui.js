@@ -659,6 +659,8 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
       b.classList.add('active');
       b.setAttribute('aria-selected', 'true');
       var f = b.getAttribute('data-filter');
+      var stageTech = grid.closest('.stage-tech');
+      if (stageTech) stageTech.classList.toggle('is-filtered', f !== 'all');
       domains.forEach(d => {
         var k = d.getAttribute('data-domain');
         if (d._hideTimer) clearTimeout(d._hideTimer);

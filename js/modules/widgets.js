@@ -159,17 +159,34 @@ function _moviePoster(title) {
 function _artistImage(name) {
   if (!name) return Promise.resolve(null);
 
-  // 1. Spotify via serverless API (best quality, proper artist photo)
+  // 1. Spotify / Deezer / iTunes via serverless API
   return fetch('/api/search-artist?name=' + encodeURIComponent(name))
     .then(function(r) { return r.ok ? r.json() : null; })
     .then(function(data) {
       if (data && data.image) return data.image;
 
-      // 2. Wikipedia summary fallback
-      return fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(name))
+      // 2. Direct client-side iTunes fallback (CORS enabled)
+      return fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(name) + '&entity=album&limit=5')
         .then(function(r) { return r.ok ? r.json() : null; })
-        .then(function(wiki) {
-          return (wiki && wiki.thumbnail && wiki.thumbnail.source) ? wiki.thumbnail.source : null;
+        .then(function(itunes) {
+          if (itunes && itunes.results && itunes.results.length) {
+            var target = name.trim().toLowerCase();
+            var match = itunes.results.find(function(it) {
+              var n = (it.artistName || '').trim().toLowerCase();
+              return n === target || n.indexOf(target) !== -1 || target.indexOf(n) !== -1;
+            }) || itunes.results[0];
+            if (match && match.artworkUrl100) {
+              return match.artworkUrl100.replace('100x100bb.jpg', '600x600bb.jpg');
+            }
+          }
+
+          // 3. Wikipedia summary fallback
+          return fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(name))
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(wiki) {
+              return (wiki && wiki.thumbnail && wiki.thumbnail.source) ? wiki.thumbnail.source : null;
+            })
+            .catch(function() { return null; });
         })
         .catch(function() { return null; });
     })
@@ -1725,11 +1742,11 @@ function _starsHTML(starsStr) {
         // Correct medal based on original index: p[0]=gold, p[1]=silver, p[2]=bronze
         var originalIdx = CONFIG.big3.players.indexOf(p);
         var rankClass  = ['medal-gold', 'medal-silver', 'medal-bronze'][originalIdx] || '';
-        var medalEmoji = ['\ud83e\udd47', '\ud83e\udd48', '\ud83e\udd49'][originalIdx] || '';
+        var rankText   = ['1st', '2nd', '3rd'][originalIdx] || '';
 
         var wrap = document.createElement('div');
         wrap.className = 'footballer-card ' + rankClass;
-        wrap.title     = p.name;
+        wrap.title     = (rankText ? rankText + ' · ' : '') + p.name;
 
         var podiumWrap = document.createElement('div');
         podiumWrap.className = 'podium-avatar-wrap';
@@ -1739,6 +1756,14 @@ function _starsHTML(starsStr) {
         avatarEl.textContent = p.fallback || (p.shortName ? p.shortName.slice(0, 2) : 'FB');
         podiumWrap.appendChild(avatarEl);
 
+        if (rankText) {
+          var badgeEl = document.createElement('span');
+          badgeEl.className = 'podium-rank-badge';
+          badgeEl.textContent = rankText;
+          badgeEl.setAttribute('aria-hidden', 'true');
+          podiumWrap.appendChild(badgeEl);
+        }
+
         // FIXED: TheSportsDB + Wikipedia fallback with direct object pass
         _sportsdbPlayer(p).then(function(imgUrl) {
           if (imgUrl && avatarEl.parentNode) {
@@ -1746,8 +1771,8 @@ function _starsHTML(starsStr) {
             img.className = 'footballer-headshot-img';
             img.alt       = p.name;
             img.loading   = 'lazy';
-            img.width     = originalIdx === 0 ? 76 : 64;
-            img.height    = originalIdx === 0 ? 76 : 64;
+            img.width     = originalIdx === 0 ? 76 : originalIdx === 1 ? 64 : 58;
+            img.height    = originalIdx === 0 ? 76 : originalIdx === 1 ? 64 : 58;
             img.src       = imgUrl;
             img.onerror   = function() { this.style.display = 'none'; };
             avatarEl.parentNode.replaceChild(img, avatarEl);
@@ -1934,7 +1959,7 @@ function _starsHTML(starsStr) {
       var searchStr = s.searchQuery || s.title;
       var posterPromise = directPoster ? Promise.resolve(directPoster) : _tvmazePoster(searchStr);
       posterPromise.then(function(url) {
-        if (url && wrap.parentNode) {
+        if (url && url !== 'null' && url !== 'undefined' && /^https?:|^data:|^\/[^/]/.test(url) && wrap.parentNode) {
           var img = document.createElement('img');
           img.className = 'media-thumb-img';
           img.src = url;
@@ -1943,6 +1968,15 @@ function _starsHTML(starsStr) {
           img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
           
           var emoji = wrap.querySelector('.media-thumb-emoji');
+          img.onerror = function() {
+            this.remove();
+            if (!wrap.querySelector('.media-thumb-emoji')) {
+              var fb = document.createElement('div');
+              fb.className = 'media-thumb-emoji';
+              fb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>';
+              wrap.insertBefore(fb, wrap.firstChild);
+            }
+          };
           if (emoji) emoji.remove();
           
           wrap.insertBefore(img, wrap.firstChild);
@@ -2019,7 +2053,7 @@ function _starsHTML(starsStr) {
       var searchStr = m.searchQuery || m.title;
       var posterPromise = directPoster ? Promise.resolve(directPoster) : _moviePoster(searchStr);
       posterPromise.then(function(url) {
-        if (url && wrap.parentNode) {
+        if (url && url !== 'null' && url !== 'undefined' && /^https?:|^data:|^\/[^/]/.test(url) && wrap.parentNode) {
           var img = document.createElement('img');
           img.className = 'media-thumb-img';
           img.src = url;
@@ -2028,6 +2062,15 @@ function _starsHTML(starsStr) {
           img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
           
           var emoji = wrap.querySelector('.media-thumb-emoji');
+          img.onerror = function() {
+            this.remove();
+            if (!wrap.querySelector('.media-thumb-emoji')) {
+              var fb = document.createElement('div');
+              fb.className = 'media-thumb-emoji';
+              fb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>';
+              wrap.insertBefore(fb, wrap.firstChild);
+            }
+          };
           if (emoji) emoji.remove();
           
           wrap.insertBefore(img, wrap.firstChild);

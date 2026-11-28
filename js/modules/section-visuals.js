@@ -94,10 +94,11 @@ function createPipelineEngine(canvas) {
 
   if (section) {
     const cards = section.querySelectorAll('.case-study-card, .proj-mini-card, .cp-row');
+    const radialMap = [0, 1, 4, 2, 3];
     cards.forEach((card, idx) => {
       card.addEventListener('mouseenter', () => {
         state.boost = 1.05;
-        state.activeNode = idx % 5;
+        state.activeNode = radialMap[idx % radialMap.length];
       }, { passive: true });
       card.addEventListener('mouseleave', () => {
         state.activeNode = -1;

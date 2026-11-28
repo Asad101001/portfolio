@@ -42,14 +42,17 @@
   min-height: 400px;
 }
 
-/* Ensure node text is always readable */
+/* Ensure node text is always readable without breaking Mermaid measured foreignObject widths */
 .mermaid .nodeLabel, 
 .mermaid .edgeLabel, 
 .mermaid .label, 
 .mermaid text {
-  font-family: 'JetBrains Mono', monospace !important;
-  font-weight: 500 !important;
-  letter-spacing: -0.01em;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 600;
+}
+
+.mermaid foreignObject {
+  overflow: visible;
 }
 
 .mermaid .node rect, 

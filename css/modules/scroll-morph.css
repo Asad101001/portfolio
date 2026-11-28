@@ -253,6 +253,11 @@ section:not(#hero) .view-all-link:hover {
   height: 84px;
 }
 
+.sh-canvas-slot.sh-canvas-curve {
+  width: 160px;
+  height: 56px;
+}
+
 .sh-live-canvas {
   display: block;
   width: 100%;
@@ -330,63 +335,151 @@ section:not(#hero) .view-all-link:hover {
     max-width: min(1320px, 94vw);
     padding-right: clamp(58px, 5.2vw, 80px);
   }
-  .section-editorial-stage {
-    grid-template-columns: minmax(0, 1.44fr) minmax(290px, 0.90fr);
-    grid-template-rows: auto 1fr;
+
+  /* ── Selected Work (#projects): 4 Project Blocks modeled around Centered Constellation (Non-Sticky) ─ */
+  .stage-projects {
+    grid-template-columns: minmax(0, 1fr) clamp(205px, 18.5vw, 265px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
     grid-template-areas:
-      "header  header"
-      "content visual";
-    gap: 28px 30px;
-    align-items: start;
+      "header header header"
+      "cs1    visual cs2"
+      "cs3    visual more";
+    gap: 26px 24px;
+    align-items: stretch;
   }
-  .section-editorial-stage > .stage-header {
-    height: auto;
+  .stage-projects > .stage-content,
+  .stage-projects .case-studies-list {
+    display: contents;
   }
-  .section-editorial-stage > .stage-visual {
-    position: sticky;
-    top: max(104px, calc(50vh - 175px));
-    height: clamp(290px, 39vh, 360px);
-    align-self: start;
+  .stage-projects .case-study-card:nth-child(1) { grid-area: cs1; }
+  .stage-projects .case-study-card:nth-child(2) { grid-area: cs2; }
+  .stage-projects .case-study-card:nth-child(3) { grid-area: cs3; }
+  .stage-projects .compact-projects-wrap {
+    grid-area: more;
+    margin-top: 0;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .stage-projects .compact-projects-table {
+    display: flex;
+    flex-direction: column;
+  }
+  .stage-projects .compact-projects-table .cp-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 18px 20px;
+  }
+  .stage-projects > .stage-visual {
+    grid-area: visual;
+    position: relative;
+    top: auto;
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+    height: clamp(320px, 44vh, 440px);
+    min-height: 320px;
     background: transparent;
     border: none;
     border-radius: 0;
     box-shadow: none;
   }
+  .stage-projects .case-study-card,
+  .stage-projects .case-study-card.reverse {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 18px;
+    padding: 20px;
+  }
+  .stage-projects .case-study-card.reverse .cs-img-col {
+    order: -1;
+  }
+  .stage-projects .case-study-card .cs-img-wrap {
+    height: 200px;
+  }
+
+  /* ── Background & Focus (#about): Left Card | Centered Wave Silk | Right Card ─ */
+  .stage-about {
+    grid-template-columns: minmax(0, 1.06fr) clamp(205px, 18.5vw, 265px) minmax(0, 1.06fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "header header header"
+      "left   visual right";
+    gap: 26px 24px;
+    align-items: stretch;
+  }
+  .stage-about > .stage-content,
+  .stage-about .about-skills-grid {
+    display: contents;
+  }
+  .stage-about .about-col {
+    grid-area: left;
+    height: 100%;
+  }
+  .stage-about .concurrent-focus-col {
+    grid-area: right;
+    height: 100%;
+  }
   .stage-about > .stage-visual {
+    grid-area: visual;
     position: relative;
     top: auto;
     align-self: center;
+    justify-self: center;
+    width: 100%;
     height: 330px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* ── Technical Arsenal (#tech): Left Domains | Centered 3D Polyhedral Sphere | Right Domains ─ */
+  .stage-tech {
+    grid-template-columns: minmax(0, 1fr) clamp(215px, 19.5vw, 280px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto;
+    grid-template-areas:
+      "header  header  header"
+      "filters filters filters"
+      "d1      visual  d2"
+      "d3      visual  d4"
+      "d5      visual  d6";
+    gap: 20px 24px;
+    align-items: stretch;
+  }
+  .stage-tech > .stage-content,
+  .stage-tech .stage-content .arsenal-grid {
+    display: contents;
   }
   .stage-tech .stage-content .arsenal-filter-bar {
-    justify-content: flex-start;
-    margin-top: 0;
-    margin-bottom: 24px;
+    grid-area: filters;
+    justify-content: center;
+    margin-top: 2px;
+    margin-bottom: 6px;
   }
-  .stage-tech .stage-content .arsenal-grid {
-    max-width: 100%;
-    margin: 0;
+  .stage-tech .arsenal-domain:nth-child(1) { grid-area: d1; }
+  .stage-tech .arsenal-domain:nth-child(2) { grid-area: d2; }
+  .stage-tech .arsenal-domain:nth-child(3) { grid-area: d3; }
+  .stage-tech .arsenal-domain:nth-child(4) { grid-area: d4; }
+  .stage-tech .arsenal-domain:nth-child(5) { grid-area: d5; }
+  .stage-tech .arsenal-domain:nth-child(6) { grid-area: d6; }
+  .stage-tech > .stage-visual {
+    grid-area: visual;
+    position: relative;
+    top: auto;
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+    height: clamp(340px, 44vh, 430px);
+    min-height: 340px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
   }
-  .stage-projects .stage-content .case-study-card {
-    gap: 24px;
-    padding: 22px;
-  }
-  .stage-projects .stage-content .case-study-card .cs-img-wrap {
-    height: 240px;
-  }
-  .stage-about .stage-content .about-skills-grid {
-    gap: 20px;
-  }
-}
-
-@media (min-width: 960px) and (max-width: 1180px) {
-  .stage-projects .stage-content .case-study-card,
-  .stage-projects .stage-content .case-study-card.reverse {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
-  .stage-about .stage-content .about-skills-grid {
-    grid-template-columns: 1fr;
+  .stage-tech.is-filtered .arsenal-domain {
+    align-self: center;
   }
 }
 
@@ -438,27 +531,29 @@ section:not(#hero) .section-header .section-desc {
 }
 
 @media (min-width: 960px) {
-  #projects.in-view .case-study-card:nth-child(odd),
-  #projects .case-study-card.s-child:nth-child(odd) {
-    transform: translate3d(-10px, -4px, 0) rotate(-0.32deg);
+  #projects.in-view .case-study-card:nth-child(1),
+  #projects .case-study-card.s-child:nth-child(1) {
+    transform: translate3d(-5px, -4px, 0) rotate(-0.32deg);
     box-shadow: 5px 5px 0px #F59E0B, inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
-  #projects.in-view .case-study-card:nth-child(even),
-  #projects .case-study-card.s-child:nth-child(even) {
-    transform: translate3d(10px, 5px, 0) rotate(0.32deg);
+  #projects.in-view .case-study-card:nth-child(2),
+  #projects .case-study-card.s-child:nth-child(2) {
+    transform: translate3d(5px, -4px, 0) rotate(0.32deg);
     box-shadow: -5px 5px 0px #6366F1, inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  #projects.in-view .case-study-card:nth-child(3),
+  #projects .case-study-card.s-child:nth-child(3) {
+    transform: translate3d(-5px, 4px, 0) rotate(0.28deg);
+    box-shadow: 5px 5px 0px #6366F1, inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
   #projects .case-study-card:hover {
     transform: translate3d(0, -3px, 0) rotate(0deg) !important;
   }
-  .compact-projects-wrap {
-    transform: translate3d(4px, 4px, 0) rotate(0.22deg);
+  .stage-projects .compact-projects-wrap {
+    transform: translate3d(5px, 4px, 0) rotate(-0.26deg);
   }
-  .compact-projects-table .cp-row:nth-child(odd) {
-    transform: translate3d(-4px, 0, 0);
-  }
-  .compact-projects-table .cp-row:nth-child(even) {
-    transform: translate3d(5px, 2px, 0);
+  .stage-projects .compact-projects-wrap:hover {
+    transform: translate3d(0, -2px, 0) rotate(0deg);
   }
   .compact-projects-table .cp-row:hover {
     transform: translate3d(0, -1px, 0);
@@ -741,6 +836,10 @@ body[data-scroll-dir="up"] .arsenal-domain.revisit-up {
   .section-header .sh-canvas-slot.sh-canvas-orbit {
     width: 100%;
     height: 72px;
+  }
+  .section-header .sh-canvas-slot.sh-canvas-curve {
+    width: 100%;
+    height: 52px;
   }
 }
 

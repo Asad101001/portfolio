@@ -1,267 +1,167 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>PollPulse - Detail View</title>
-    <link rel="icon"
-        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x26A1;</text></svg>" />
+    <title>PollPulse — Muhammad Asad Khan</title>
+    <meta name="description" content="PollPulse — Real-time polling and analytics app deployed on AWS (VPC, EC2, RDS MySQL) with Node.js, Chart.js visualization, and engagement streaks." />
+    <meta name="theme-color" content="#F7F6F3" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23121212'/><path d='M25 30 L50 50 L25 70 M52 70 L75 70' stroke='%23F59E0B' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-    <link rel="preload"
-        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-        as="style" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript>
-        <link rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
-    </noscript>
-    <link rel="preload" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" as="style"
-        onload="this.onload=null;this.rel='stylesheet'">
-    <noscript>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
-    </noscript>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" /></noscript>
+    <link rel="preload" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" /></noscript>
     <link rel="stylesheet" href="../css/style.css" />
-    <style>
-        .social-sidebar,
-        .scroll-indicator,
-        #experience-accordion {
-            display: none !important;
-        }
-
-        body {
-            padding-top: 100px;
-        }
-
-        .hero-backdrop,
-        .ambient-glow {
-            display: none !important;
-        }
-
-        .submodule-return {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 600;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            color: var(--cyan);
-            text-decoration: none;
-            padding: 10px 0;
-            transition: transform 0.2s;
-        }
-
-        .submodule-return:hover {
-            transform: translateX(-5px);
-            color: var(--lime);
-        }
-
-        .proj-content-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 40px;
-            margin-top: 40px;
-        }
-
-        .proj-card {
-            background: rgba(10, 10, 10, 0.4);
-            border: 1px solid rgba(168, 85, 247, 0.1);
-            border-radius: 12px;
-            padding: 24px;
-        }
-
-        @media (max-width: 768px) {
-            .proj-content-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .feature-list {
-            list-style: none;
-            padding: 0;
-        }
-
-        .feature-list li {
-            margin-bottom: 12px;
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-        }
-
-        .feature-list li:before {
-            content: '▸';
-            color: #a855f7;
-            font-size: 0.9em;
-            margin-top: 2px;
-        }
-
-        .tech-list span {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 4px;
-            background: rgba(255, 255, 255, 0.05);
-            margin: 0 8px 8px 0;
-            font-size: 0.85rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-    </style>
 </head>
-
 <body class="project-body">
-    <div class="hero-backdrop" style="opacity: 0.15;">
-        <div class="hero-backdrop-inner" style="background-image: url('/images/projects/pollpulse/pollpulse.webp');">
-        </div>
-    </div>
-    <div class="ambient-glow"
-        style="position: fixed; inset: 0; z-index: -1; background: var(--spotlight-gradient); opacity: 0.6;"></div>
     <nav>
-        <div class="nav-inner" style="justify-content: space-between; padding: 12px 24px;">
-            <a href="/#projects" class="submodule-return">&larr; Return to Projects</a>
+        <div class="nav-inner">
+            <a href="/#projects" class="submodule-return">&larr; Back to Work</a>
+            <div class="proj-nav-meta">
+                <span class="desktop-only">Muhammad Asad Khan</span>
+                <span class="proj-nav-pill">03 / 05</span>
+            </div>
         </div>
     </nav>
-    <!-- Loading Screen -->
-    <div id="loading-screen">
-        <div class="loading-inner">
-            <div class="intro-cube-wrap">
-                <div class="intro-cube-face front">{ }</div>
-                <div class="intro-cube-face back">&lt;/&gt;</div>
-                <div class="intro-cube-face left">λ</div>
-                <div class="intro-cube-face right">&gt;_</div>
-                <div class="intro-cube-face top">#</div>
-                <div class="intro-cube-face bottom">∞</div>
-                <div class="intro-ring"></div>
-                <div class="intro-ring-2"></div>
+
+    <main id="main-content" class="proj-main">
+        <header class="proj-hero-banner">
+            <div class="proj-hero-top">
+                <span class="proj-kicker">[ 03 // FEATURED_PROJECT ]</span>
             </div>
-            <div class="loading-name">Muhammad Asad Khan</div>
-            <div class="loading-tagline">Cloud · AI · Dev</div>
-            <div class="loading-bar-wrap">
-                <div class="loading-bar-fill"></div>
+            <h1 class="proj-hero-title">PollPulse</h1>
+            <p class="proj-hero-sub">Real-Time Cloud Polling &amp; Live Analytics Platform</p>
+            <p class="proj-hero-lead">
+                Real-time polling platform deployed on AWS (VPC, EC2, RDS MySQL) featuring instant Chart.js data visualization, Node.js authentication, and gamified streak tracking.
+            </p>
+            <div class="proj-hero-actions">
+                <a href="/demo.html?p=PollPulse&v=pollpulse/pollpulse-demo.mp4" target="_blank" rel="noopener noreferrer" class="proj-btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Watch Demo ↗
+                </a>
+                <a href="https://github.com/Asad101001/pollpulse" target="_blank" rel="noopener noreferrer" class="proj-btn-secondary">
+                    GitHub Repository ↗
+                </a>
+                <span class="proj-btn-muted" title="EC2/RDS instance paused outside demo window">
+                    AWS Instance (Paused)
+                </span>
             </div>
-        </div>
-    </div>
-    <main id="main-content" style="max-width: 1000px; margin: 0 auto; padding: 40px 20px; position: relative;">
-        <div class="glass-card reveal" style="padding: 40px; border-top: 2px solid #a855f7;">
+        </header>
 
-            <div style="text-align: center;">
-                <h1 class="section-title">PollPulse</h1>
-                <p
-                    style="color: #a855f7; font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; margin-top: 8px;">
-                    Interactive Voting Platform & Analytics</p>
+        <section class="proj-showcase-panel" aria-label="PollPulse Interface">
+            <img src="/images/projects/pollpulse/pollpulse.webp" alt="PollPulse Interface" class="proj-main-shot" width="900" height="419" loading="eager" decoding="async" />
+        </section>
 
-                <div style="margin: 40px auto 0 auto; max-width: 800px;">
-                    <img src="/images/projects/pollpulse/pollpulse.webp" alt="PollPulse Interface"
-                        style="width:100%; border-radius:12px; border:1px solid rgba(168,85,247,0.2); box-shadow:0 10px 30px rgba(0,0,0,0.5);">
-                </div>
-            </div>
+        <div class="proj-content-grid">
+            <article class="proj-card">
+                <span class="proj-card-eyebrow">Background</span>
+                <h2>The Idea</h2>
+                <p>
+                    Built as a Cloud Computing Capstone to turn static audience questionnaires into responsive real-time voting experiences. Designed to run reliably under strict AWS Free Tier infrastructure constraints while supporting multi-user concurrent updates and live visual telemetry.
+                </p>
+            </article>
 
-            <div class="proj-content-grid">
-                <div class="proj-card">
-                    <h3 style="color: #a855f7; margin-bottom: 16px;">The Idea</h3>
-                    <p style="color: var(--text-dim); line-height: 1.6;">
-                        A modern web application built for the Cloud Computing Capstone that transforms ordinary polls
-                        into engaging, visual experiences using glassmorphism UI, real-time data visualization, and an
-                        integrated gamification system with badges and leaderboards.
-                    </p>
-                </div>
+            <article class="proj-card proj-card-indigo">
+                <span class="proj-card-eyebrow">Capabilities</span>
+                <h2>System Capabilities</h2>
+                <ul class="feature-list">
+                    <li><span><strong>Live Vote Streaming:</strong> Votes sync smoothly across connected browser sessions without full page reloads.</span></li>
+                    <li><span><strong>Dynamic Analytics:</strong> Responsive Chart.js visualizations and regional breakdowns update dynamically per vote.</span></li>
+                    <li><span><strong>Gamification Engine:</strong> Session-based badge triggers (Speed Demon, Globe Trotter) and streak persistence.</span></li>
+                    <li><span><strong>Isolated AWS Network Tiering:</strong> Public EC2 web tier strictly isolated from the private RDS MySQL subnet.</span></li>
+                </ul>
+            </article>
 
-                <div class="proj-card">
-                    <h3 style="color: #a855f7; margin-bottom: 16px;">System Capabilities</h3>
-                    <ul class="feature-list" style="color: var(--text-muted); font-size: 0.95rem;">
-                        <li><strong>Real-time Votes:</strong> Live data updates via client-server polling.</li>
-                        <li><strong>Live Analytics:</strong> Geographic vote tracking and charting dashboards.</li>
-                        <li><strong>Gamification Engine:</strong> Session-based tracking issuing Badges (Speed Demon,
-                            Globe Trotter) and 3-Day Streaks.</li>
-                        <li><strong>Cloud-native Scale:</strong> Deployed reliably over AWS utilizing 100% Free Tier
-                            infrastructure constraints.</li>
-                    </ul>
-                </div>
+            <article class="proj-card proj-card-full">
+                <span class="proj-card-eyebrow">Cloud Infrastructure</span>
+                <h2>AWS Multi-Tier Architecture &amp; Data Flow</h2>
+                <p>
+                    Decoupling the Node.js application runtime from the managed RDS database enforces network security boundaries via VPC security groups and parameterized SQL transactions:
+                </p>
 
-                <div class="proj-card" style="grid-column: 1 / -1;">
-                    <h3 style="color: #a855f7; margin-bottom: 16px;">Core Architecture & Data Flow</h3>
-                    <p style="color: var(--text-dim); margin-bottom: 24px; font-size: 0.95rem;">
-                        A robust multi-tier architecture hosted completely on AWS. It uses an EC2 web instance strictly
-                        decoupled from the managed RDS database environment, enforcing solid isolation principles.
-                        Real-time updates push seamlessly to connected clients via WebSockets, instantly populating
-                        Chart.js analytics graphs without refreshing.
-                    </p>
-
-                    <div class="mermaid-container glass-card reveal">
-                        <pre class="mermaid">
+                <div class="mermaid-container">
+                    <pre class="mermaid">
 graph TD
     Client[Browser Client] -->|WebSocket/REST| EC2[AWS EC2 Node.js]
     EC2 -->|Calculates Streaks| Engine{{Gamification Engine}}
-    EC2 -->|SQL Queries| RDS[(AWS RDS MySQL 8)]
-    RDS -->|Returns Metrics| EC2
-    EC2 -->|Real-time Events| Client
-    Client -->|Renders Visuals| ChartJS[Chart.js Dashboard]
-                        </pre>
-                    </div>
-
-                    <h4 style="color: #a855f7; margin-bottom: 12px; font-size: 1rem;">The Tech Stack</h4>
-                    <div class="proj-tags" style="margin-bottom: 20px; justify-content: center;">
-                        <span class="acard" style="--ac:#339933;--ag:rgba(51,153,51,0.2)">
-                            <span class="acard-icon"><i class="devicon-nodejs-plain colored"></i></span>
-                            <span class="acard-name">Node.js</span>
-                        </span>
-                        <span class="acard" style="--ac:#ffffff;--ag:rgba(255,255,255,0.2)">
-                            <span class="acard-icon"><i class="devicon-express-original"></i></span>
-                            <span class="acard-name">Express</span>
-                        </span>
-                        <span class="acard" style="--ac:#FF9900;--ag:rgba(255,153,0,0.2)">
-                            <span class="acard-icon"><i class="devicon-amazonwebservices-plain colored"></i></span>
-                            <span class="acard-name">AWS</span>
-                        </span>
-                        <span class="acard" style="--ac:#4479A1;--ag:rgba(68,121,161,0.2)">
-                            <span class="acard-icon"><i class="devicon-mysql-plain colored"></i></span>
-                            <span class="acard-name">MySQL</span>
-                        </span>
-                        <span class="acard" style="--ac:#ff6384;--ag:rgba(255,99,132,0.2)">
-                            <span class="acard-icon"><svg viewBox="0 0 24 24" fill="currentColor">
-                                    <path
-                                        d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.8L18.5 7.5 12 10.2 5.5 7.5 12 4.8zM5.5 15.5V9.3l6.5 2.7v6.2l-6.5-2.7zm13 0l-6.5 2.7v-6.2l6.5-2.7v6.2z" />
-                                </svg></span>
-                            <span class="acard-name">Chart.js</span>
-                        </span>
-                    </div>
-
-                    <h4 style="color: #a855f7; margin-bottom: 12px; font-size: 1rem;">Technical Achievements</h4>
-                    <ul class="feature-list" style="color: var(--text-muted); font-size: 0.95rem;">
-                        <li><strong>Concurrency & State:</strong> Handled rapid vote collisions ensuring atomic database
-                            transactions to maintain absolute state integrity in MySQL.</li>
-                        <li><strong>Badge Mechanics:</strong> Engineered a backend session analyzer capable of
-                            distributing badges like 'Speed Demon' or 'Trotter' based on real-time analytical triggers.
-                        </li>
-                    </ul>
+    EC2 -->|SQL Transactions| RDS[(AWS RDS MySQL 8)]
+    RDS -->|Updated Aggregates| EC2
+    EC2 -->|Live Broadcast| Client
+    Client -->|Renders Charts| ChartJS[Chart.js Dashboard]
+                    </pre>
                 </div>
-            </div>
 
-            <div style="margin-top: 40px; text-align: center; display: flex; gap: 16px; justify-content: center;">
-                <a href="#" class="btn-primary btn-offline">Site Offline</a>
-                <a href="https://github.com/Asad101001/pollpulse" target="_blank" rel="noopener noreferrer"
-                    class="btn-secondary">GitHub Repo ↗</a>
-            </div>
+                <h3 class="proj-sub-heading">Technology Stack</h3>
+                <div class="proj-tags">
+                    <span class="acard" style="--ac:#FF9900;--ag:rgba(255,153,0,0.16)">
+                        <span class="acard-icon"><i class="devicon-amazonwebservices-plain colored"></i></span>
+                        <span class="acard-name">AWS VPC / EC2</span>
+                    </span>
+                    <span class="acard" style="--ac:#4479A1;--ag:rgba(68,121,161,0.16)">
+                        <span class="acard-icon"><i class="devicon-mysql-plain colored"></i></span>
+                        <span class="acard-name">RDS MySQL 8</span>
+                    </span>
+                    <span class="acard" style="--ac:#339933;--ag:rgba(51,153,51,0.16)">
+                        <span class="acard-icon"><i class="devicon-nodejs-plain colored"></i></span>
+                        <span class="acard-name">Node.js</span>
+                    </span>
+                    <span class="acard" style="--ac:#121212;--ag:rgba(18,18,18,0.12)">
+                        <span class="acard-icon"><i class="devicon-express-original"></i></span>
+                        <span class="acard-name">Express</span>
+                    </span>
+                    <span class="acard" style="--ac:#ff6384;--ag:rgba(255,99,132,0.16)">
+                        <span class="acard-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="#ff6384" width="14" height="14"><path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.8L18.5 7.5 12 10.2 5.5 7.5 12 4.8zM5.5 15.5V9.3l6.5 2.7v6.2l-6.5-2.7zm13 0l-6.5 2.7v-6.2l6.5-2.7v6.2z"/></svg></span>
+                        <span class="acard-name">Chart.js</span>
+                    </span>
+                </div>
+
+                <h3 class="proj-sub-heading">Technical Highlights</h3>
+                <ul class="feature-list">
+                    <li><span><strong>Atomic Concurrency Handling:</strong> Prevented duplicate/race-condition tally drift with MySQL transaction locking under burst submissions.</span></li>
+                    <li><span><strong>Event-Driven Streaks:</strong> Evaluated real-time vote timestamps to award achievement badges dynamically in-session.</span></li>
+                </ul>
+            </article>
+        </div>
+
+        <div class="proj-pager" role="navigation" aria-label="Project navigation">
+            <a href="/projects/legaleaseai.html" class="proj-pager-link">
+                <span class="proj-pager-dir">&larr; Previous Project</span>
+                <span class="proj-pager-name">LegalEaseAI</span>
+            </a>
+            <a href="/#projects" class="proj-pager-center">All Projects</a>
+            <a href="/projects/mogscope.html" class="proj-pager-link is-next">
+                <span class="proj-pager-dir">Next Project &rarr;</span>
+                <span class="proj-pager-name">Mogscope</span>
+            </a>
         </div>
     </main>
+
     <script type="module">
         import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
         mermaid.initialize({
-            startOnLoad: true,
+            startOnLoad: false,
             theme: 'base',
+            flowchart: { htmlLabels: true, nodeSpacing: 32, rankSpacing: 44, padding: 14 },
             themeVariables: {
-                primaryColor: 'rgba(168, 85, 247, 0.08)',
-                primaryBorderColor: '#a855f7',
-                primaryTextColor: '#fff',
-                lineColor: '#a855f7',
-                fontFamily: 'JetBrains Mono',
-                fontSize: '16px',
-                tertiaryColor: '#121212',
-                mainBkg: 'rgba(168, 85, 247, 0.05)'
+                primaryColor: '#FFFBEB',
+                primaryBorderColor: '#D97706',
+                primaryTextColor: '#121212',
+                secondaryColor: '#EEF2FF',
+                secondaryBorderColor: '#4F46E5',
+                secondaryTextColor: '#121212',
+                tertiaryColor: '#F7F6F3',
+                lineColor: '#4F46E5',
+                textColor: '#121212',
+                fontFamily: '"Plus Jakarta Sans", -apple-system, sans-serif',
+                fontSize: '13px',
+                mainBkg: '#FFFFFF'
             }
         });
+        document.fonts.ready.then(() => mermaid.run());
     </script>
-    <script type="module" src="/js/projects.js"></script>
+    <script type="module" src="../js/projects.js"></script>
 </body>
-
 </html>

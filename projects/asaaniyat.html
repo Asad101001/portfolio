@@ -3,239 +3,220 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Asaaniyat - Detail View</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23121212'/><path d='M25 30 L50 50 L25 70 M52 70 L75 70' stroke='%2310B981' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>" />
+    <title>Asaaniyat — Muhammad Asad Khan</title>
+    <meta name="description" content="Asaaniyat — Voice-first agentic marketplace connecting Pakistan's local trades via Roman Urdu parsing, geolocation, and multi-agent orchestration." />
+    <meta name="theme-color" content="#F7F6F3" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23121212'/><path d='M25 30 L50 50 L25 70 M52 70 L75 70' stroke='%23F59E0B' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" /></noscript>
-    <link rel="preload" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"></noscript>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" /></noscript>
+    <link rel="preload" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" /></noscript>
     <link rel="stylesheet" href="../css/style.css" />
-    <style>
-        .social-sidebar, .scroll-indicator, #experience-accordion { display: none !important; }
-        body { padding-top: 100px; }
-        .hero-backdrop, .ambient-glow { display: none !important; }
-        .submodule-return { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: #10B981; text-decoration: none; padding: 10px 0; transition: transform 0.2s; }
-        .submodule-return:hover { transform: translateX(-5px); color: #34d399; }
-        .proj-content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 40px; }
-        .proj-card { background: rgba(10, 10, 10, 0.4); border: 1px solid rgba(16, 185, 129, 0.1); border-radius: 12px; padding: 24px; }
-        @media (max-width: 768px) { 
-            .proj-content-grid { grid-template-columns: 1fr; } 
-            .showcase-ui-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
-        }
-        .feature-list { list-style: none; padding: 0; }
-        .feature-list li { margin-bottom: 12px; display: flex; align-items: flex-start; gap: 10px; }
-        .feature-list li:before { content: '▸'; color: #10B981; font-size: 0.9em; margin-top: 2px; }
-        .tech-list span { display: inline-block; padding: 4px 10px; border-radius: 4px; background: rgba(255,255,255,0.05); margin: 0 8px 8px 0; font-size: 0.85rem; border: 1px solid rgba(255,255,255,0.1); }
-        
-        /* Compact Mermaid styling */
-        .mermaid-container {
-            max-width: 500px;
-            margin: 20px auto;
-            background: rgba(10, 10, 10, 0.6);
-            border: 1px solid rgba(16, 185, 129, 0.15);
-            border-radius: 12px;
-            padding: 16px;
-            overflow-x: auto;
-        }
-        .mermaid {
-            display: flex;
-            justify-content: center;
-        }
-    </style>
 </head>
 <body class="project-body">
-    <div class="hero-backdrop" style="opacity: 0.15;">
-        <div class="hero-backdrop-inner" style="background-image: url('/images/projects/asaaniyat/asaaniyat.webp');"></div>
-    </div>
-    <div class="ambient-glow" style="position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at center, rgba(16, 185, 129, 0.15) 0%, transparent 70%); opacity: 0.6;"></div>
     <nav>
-        <div class="nav-inner" style="justify-content: space-between; padding: 12px 24px;">
-            <a href="/#projects" class="submodule-return">&larr; Return to Projects</a>
+        <div class="nav-inner">
+            <a href="/#projects" class="submodule-return">&larr; Back to Work</a>
+            <div class="proj-nav-meta">
+                <span class="desktop-only">Muhammad Asad Khan</span>
+                <span class="proj-nav-pill">01 / 05</span>
+            </div>
         </div>
     </nav>
-    <!-- Loading Screen -->
-    <div id="loading-screen">
-        <div class="loading-inner">
-            <div class="intro-cube-wrap">
-                <div class="intro-cube-face front">{ }</div>
-                <div class="intro-cube-face back">&lt;/&gt;</div>
-                <div class="intro-cube-face left">λ</div>
-                <div class="intro-cube-face right">&gt;_</div>
-                <div class="intro-cube-face top">#</div>
-                <div class="intro-cube-face bottom">∞</div>
-                <div class="intro-ring"></div>
-                <div class="intro-ring-2"></div>
+
+    <main id="main-content" class="proj-main">
+        <header class="proj-hero-banner">
+            <div class="proj-hero-top">
+                <span class="proj-kicker">[ 01 // FEATURED_PROJECT ]</span>
             </div>
-            <div class="loading-name">Muhammad Asad Khan</div>
-            <div class="loading-tagline">Cloud · AI · Dev</div>
-            <div class="loading-bar-wrap">
-                <div class="loading-bar-fill"></div>
+            <h1 class="proj-hero-title">Asaaniyat (آسانیت)</h1>
+            <p class="proj-hero-sub">Voice-First Agentic AI Marketplace for Local Trades</p>
+            <p class="proj-hero-lead">
+                Mobile marketplace connecting clients with electricians, plumbers, and handymen via Roman Urdu voice input, smart neighborhood matching, and transparent pricing.
+            </p>
+            <div class="proj-hero-actions">
+                <a href="https://github.com/Asad101001/Asaaniyat" target="_blank" rel="noopener noreferrer" class="proj-btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+                    GitHub Repository ↗
+                </a>
             </div>
+        </header>
+
+        <section class="proj-showcase-panel" aria-label="Asaaniyat Mobile Screens">
+            <div class="showcase-ui-grid">
+                <div class="showcase-ui-tile">
+                    <img src="/images/projects/asaaniyat/asaaniyat-ui-1.webp" alt="Asaaniyat Home UI Screen" width="220" height="476" loading="eager" decoding="async" />
+                    <span class="showcase-ui-caption">Voice Request Home</span>
+                </div>
+                <div class="showcase-ui-tile">
+                    <img src="/images/projects/asaaniyat/asaaniyat-ui-2.webp" alt="Asaaniyat Orchestration Progress Screen" width="220" height="476" loading="eager" decoding="async" />
+                    <span class="showcase-ui-caption">Agent Pipeline State</span>
+                </div>
+                <div class="showcase-ui-tile">
+                    <img src="/images/projects/asaaniyat/asaaniyat-ui-3.webp" alt="Asaaniyat Live Chat Screen" width="220" height="476" loading="lazy" decoding="async" />
+                    <span class="showcase-ui-caption">Live Client Chat</span>
+                </div>
+                <div class="showcase-ui-tile">
+                    <img src="/images/projects/asaaniyat/asaaniyat-ui-4.webp" alt="Asaaniyat Bookings Ledger Screen" width="220" height="476" loading="lazy" decoding="async" />
+                    <span class="showcase-ui-caption">Bookings Ledger</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="proj-content-grid">
+            <article class="proj-card">
+                <span class="proj-card-eyebrow">Problem &amp; Concept</span>
+                <h2>The Idea</h2>
+                <p>
+                    A mobile-first orchestrator built for the <strong>Google Antigravity Hackathon (Challenge 2)</strong> designed to organize Pakistan's informal trades economy (electricians, plumbers, handymen). It bridges informal phone calls and structured hiring, letting users speak naturally in Roman Urdu while decoupled agents resolve neighborhood, provider ranking, pricing, and confirmation.
+                </p>
+            </article>
+
+            <article class="proj-card proj-card-indigo">
+                <span class="proj-card-eyebrow">Key Features</span>
+                <h2>System Capabilities</h2>
+                <ul class="feature-list">
+                    <li><span><strong>Roman Urdu Voice Parsing:</strong> Transcribes and decodes conversational dialects into structured JSON intents without brittle regex rules.</span></li>
+                    <li><span><strong>Neighborhood Resolver:</strong> Translates informal landmark descriptions across local areas into structured geospatial coordinates.</span></li>
+                    <li><span><strong>Dynamic Pricing &amp; Ranking:</strong> Weighs distance, rating history, and job complexity before returning a transparent quote.</span></li>
+                    <li><span><strong>Real-Time Telemetry:</strong> Companion admin console tracing step-by-step agent execution states and recovery paths.</span></li>
+                </ul>
+            </article>
+
+            <article class="proj-card proj-card-full">
+                <span class="proj-card-eyebrow">Architecture</span>
+                <h2>The 8-Agent AI Pipeline Flow</h2>
+                <p>
+                    Instead of a monolithic prompt wrapper, Asaaniyat routes requests across eight decoupled micro-agents backed by a shared transaction state context in MongoDB:
+                </p>
+
+                <div class="mermaid-container">
+                    <pre class="mermaid">
+flowchart TB
+    subgraph Phase1 [Intake & Resolution]
+        direction LR
+        Client[Client Voice / Text] --> Parser[1. IntentParser] --> Resolver[2. LocationResolver] --> Discoverer[3. ProviderDiscoverer]
+    end
+    subgraph Phase2 [Ranking & Execution]
+        direction LR
+        Ranker[4. ProviderRanker] --> Decision[5. DecisionMaker] --> Pricing[6. DynamicPricing] --> Executor[7. BookingExecutor] --> FollowUp[8. FollowUpManager]
+    end
+    Phase1 --> Phase2
+                    </pre>
+                </div>
+
+                <h3 class="proj-sub-heading">Core Technology Stack</h3>
+                <div class="proj-tags">
+                    <span class="acard" style="--ac:#61DAFB;--ag:rgba(97,218,251,0.16)">
+                        <span class="acard-icon"><i class="devicon-react-original colored"></i></span>
+                        <span class="acard-name">React Native (Expo)</span>
+                    </span>
+                    <span class="acard" style="--ac:#339933;--ag:rgba(51,153,51,0.16)">
+                        <span class="acard-icon"><i class="devicon-nodejs-plain colored"></i></span>
+                        <span class="acard-name">Node.js / Express</span>
+                    </span>
+                    <span class="acard" style="--ac:#47A248;--ag:rgba(71,162,72,0.16)">
+                        <span class="acard-icon"><i class="devicon-mongodb-plain colored"></i></span>
+                        <span class="acard-name">MongoDB</span>
+                    </span>
+                    <span class="acard" style="--ac:#F75049;--ag:rgba(247,80,73,0.16)">
+                        <span class="acard-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#F75049" stroke-width="2" width="14" height="14"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/></svg></span>
+                        <span class="acard-name">Llama 3.3 &amp; Gemini</span>
+                    </span>
+                    <span class="acard" style="--ac:#6366F1;--ag:rgba(99,102,241,0.16)">
+                        <span class="acard-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2" width="14" height="14"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span>
+                        <span class="acard-name">React / Vite Admin</span>
+                    </span>
+                    <span class="acard" style="--ac:#4285F4;--ag:rgba(66,133,244,0.16)">
+                        <span class="acard-icon"><i class="devicon-googlecloud-plain colored"></i></span>
+                        <span class="acard-name">Google Cloud Run</span>
+                    </span>
+                </div>
+
+                <h3 class="proj-sub-heading">Technical Highlights</h3>
+                <ul class="feature-list">
+                    <li><span><strong>Multilingual Natural Language Extraction:</strong> Handles mixed Urdu, Roman Urdu, and English transcripts reliably via schema-constrained tool calling.</span></li>
+                    <li><span><strong>Decoupled State Orchestrator:</strong> Persistent pipeline checkpoints allow execution telemetry tracking and automated recovery on transient LLM timeouts.</span></li>
+                    <li><span><strong>Containerized Deployment:</strong> Express microservices packaged in Docker for serverless scaling on Google Cloud Run alongside a React admin dashboard.</span></li>
+                </ul>
+            </article>
+
+            <article class="proj-card proj-card-full proj-card-indigo">
+                <span class="proj-card-eyebrow">Admin Telemetry</span>
+                <h2>Live Operations Dashboard</h2>
+                <div class="proj-preview-tile" style="margin-top: 8px;">
+                    <img src="/images/projects/asaaniyat/asaaniyat-dashboard.webp" alt="Asaaniyat Admin Dashboard" loading="lazy" decoding="async" />
+                </div>
+            </article>
+
+            <article class="proj-card proj-card-full">
+                <span class="proj-card-eyebrow">Collaboration</span>
+                <h2>Team &amp; Contributions</h2>
+                <div class="proj-team-grid">
+                    <div class="proj-team-card">
+                        <div class="proj-team-head">
+                            <span>Muhammad Asad Khan</span>
+                            <span class="proj-team-role">Team Lead</span>
+                        </div>
+                        <p>Architected the system, managed Git workflows, and led development of the 8-agent AI orchestration pipeline.</p>
+                    </div>
+                    <div class="proj-team-card">
+                        <div class="proj-team-head">
+                            <span>Rizwan Saeed Ellahi</span>
+                            <span class="proj-team-role">Backend Lead</span>
+                        </div>
+                        <p>Anchored the Express &amp; MongoDB infrastructure and wired agent state persistence across service boundaries.</p>
+                    </div>
+                    <div class="proj-team-card">
+                        <div class="proj-team-head">
+                            <span>Aun, Ahmed &amp; Aazmeer</span>
+                            <span class="proj-team-role">QA &amp; UI/UX</span>
+                        </div>
+                        <p>Led end-to-end QA verification, mobile UI refinements, and presentation support throughout the sprint.</p>
+                    </div>
+                </div>
+            </article>
         </div>
-    </div>
-    <main id="main-content" style="max-width: 1000px; margin: 0 auto; padding: 40px 20px; position: relative;">
-        <div class="glass-card reveal" style="padding: 40px; border-top: 2px solid #10B981;">
-            
-            <div style="text-align: center;">
-                <h1 class="section-title">Asaaniyat (عسانیت)</h1>
-                <p style="color: #10B981; font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; margin-top: 8px;">Mobile-First Agentic AI Orchestrator</p>
-                
-                <!-- Showcase Grid containing actual application UI screenshots -->
-                <div class="showcase-ui-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 40px;">
-                    <div class="glass-card" style="padding: 12px; border: 1px solid rgba(16, 185, 129, 0.15); background: rgba(10, 10, 10, 0.5);">
-                        <img src="/images/projects/asaaniyat/asaaniyat-ui-1.webp" alt="Asaaniyat Home UI Screen" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.05); aspect-ratio: 9/19.5; object-fit: cover; object-position: center top;">
-                    </div>
-                    <div class="glass-card" style="padding: 12px; border: 1px solid rgba(16, 185, 129, 0.15); background: rgba(10, 10, 10, 0.5);">
-                        <img src="/images/projects/asaaniyat/asaaniyat-ui-2.webp" alt="Asaaniyat Orchestration Progress Screen" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.05); aspect-ratio: 9/19.5; object-fit: cover; object-position: center top;">
-                    </div>
-                    <div class="glass-card" style="padding: 12px; border: 1px solid rgba(16, 185, 129, 0.15); background: rgba(10, 10, 10, 0.5);">
-                        <img src="/images/projects/asaaniyat/asaaniyat-ui-3.webp" alt="Asaaniyat Live Chat Screen" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.05); aspect-ratio: 9/19.5; object-fit: cover; object-position: center top;">
-                    </div>
-                    <div class="glass-card" style="padding: 12px; border: 1px solid rgba(16, 185, 129, 0.15); background: rgba(10, 10, 10, 0.5);">
-                        <img src="/images/projects/asaaniyat/asaaniyat-ui-4.webp" alt="Asaaniyat Bookings Ledger Screen" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.05); aspect-ratio: 9/19.5; object-fit: cover; object-position: center top;">
-                    </div>
-                </div>
-            </div>
 
-            <div class="proj-content-grid">
-                <div class="proj-card">
-                    <h3 style="color: #10B981; margin-bottom: 16px;">The Idea</h3>
-                    <p style="color: var(--text-dim); line-height: 1.6;">
-                        A mobile-first orchestrator built for the **Google Antigravity Hackathon (Challenge 2)** designed to organize Pakistan's informal economy (handymen, electricians, plumbers). It bridges the gap between fragmented phone calls and digital efficiency, allowing tradespeople to be found and booked seamlessly through advanced AI agent orchestration.
-                    </p>
-                </div>
-                
-                <div class="proj-card">
-                    <h3 style="color: #10B981; margin-bottom: 16px;">System Capabilities</h3>
-                    <ul class="feature-list" style="color: var(--text-muted); font-size: 0.95rem;">
-                        <li><strong>Roman Urdu Voice Parsing:</strong> Transcribes and decodes natural spoken dialects into structured intents.</li>
-                        <li><strong>Geospatial Neighborhood Resolver:</strong> Converts informal location indicators into exact coordinates.</li>
-                        <li><strong>Light Mint Glassmorphism:</strong> Stunning, native-feeling mobile components styled with frosted-glass sheets.</li>
-                        <li><strong>Real-time Telemetry:</strong> An operations dashboard tracing each agent pipeline execution dynamically.</li>
-                    </ul>
-                </div>
-
-                <div class="proj-card" style="grid-column: 1 / -1;">
-                    <h3 style="color: #10B981; margin-bottom: 16px; text-align: center;">The 8-Agent AI Pipeline Flow</h3>
-                    <p style="color: var(--text-dim); margin-bottom: 16px; font-size: 0.95rem; text-align: center; max-width: 800px; margin-left: auto; margin-right: auto;">
-                        Asaaniyat replaces simple, brittle wrappers with an advanced sequential AI pipeline. A centralized state manager tracks request transitions across eight specialized, decoupled micro-agents:
-                    </p>
-                    
-                    <!-- Centered and size-constrained Mermaid Container -->
-                    <div class="mermaid-container reveal">
-                        <pre class="mermaid">
-graph TD
-    Client[Client Voice/Text] -->|API Request| Parser[1. IntentParser]
-    Parser -->|Service & Intent| Resolver[2. LocationResolver]
-    Resolver -->|Coordinates| Discoverer[3. ProviderDiscoverer]
-    Discoverer -->|Provider Pool| Ranker[4. ProviderRanker]
-    Ranker -->|Ranked Pros| Decision[5. DecisionMaker]
-    Decision -->|Elected Provider| Pricing[6. DynamicPricing]
-    Pricing -->|Final Quotation| Executor[7. BookingExecutor]
-    Executor -->|Unique Booking ID| FollowUp[8. FollowUpManager]
-    FollowUp -->|Surveys & FCM Triggers| Success[Success Confirmation]
-                        </pre>
-                    </div>
-
-                    <h4 style="color: #10B981; margin-bottom: 16px; font-size: 1.1rem; text-align: center; font-weight: 600; margin-top: 30px;">Core Application Technology Stack</h4>
-                    <div class="proj-tags" style="margin-bottom: 30px; justify-content: center; flex-wrap: wrap;">
-                        <span class="acard" style="--ac:#61DAFB;--ag:rgba(97,218,251,0.2)">
-                            <span class="acard-icon"><i class="devicon-react-original colored"></i></span>
-                            <span class="acard-name">React Native (Expo 54)</span>
-                        </span>
-                        <span class="acard" style="--ac:#339933;--ag:rgba(51,153,51,0.2)">
-                            <span class="acard-icon"><i class="devicon-nodejs-plain colored"></i></span>
-                            <span class="acard-name">Node.js / Express</span>
-                        </span>
-                        <span class="acard" style="--ac:#47A248;--ag:rgba(71,162,72,0.2)">
-                            <span class="acard-icon"><i class="devicon-mongodb-plain colored"></i></span>
-                            <span class="acard-name">MongoDB Database</span>
-                        </span>
-                        <span class="acard" style="--ac:#F75049;--ag:rgba(247,80,73,0.2)">
-                            <span class="acard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#F75049" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot" style="width: 14px; height: 14px; vertical-align: middle;"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></span>
-                            <span class="acard-name">Llama 3.3 & Gemini AI</span>
-                        </span>
-                        <span class="acard" style="--ac:#f500ff;--ag:rgba(245,0,255,0.2)">
-                            <span class="acard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f500ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layout-dashboard" style="width: 14px; height: 14px; vertical-align: middle;"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span>
-                            <span class="acard-name">React / Vite Admin</span>
-                        </span>
-                        <span class="acard" style="--ac:#4285F4;--ag:rgba(66,133,244,0.2)">
-                            <span class="acard-icon"><i class="devicon-googlecloud-plain colored"></i></span>
-                            <span class="acard-name">Google Cloud Run</span>
-                        </span>
-                    </div>
-
-                    <h4 style="color: #10B981; margin-bottom: 12px; font-size: 1rem;">Technical Achievements</h4>
-                    <ul class="feature-list" style="color: var(--text-muted); font-size: 0.95rem;">
-                        <li><strong>Multilingual Natural Language Extraction:</strong> Decodes and processes conversational speech transcripts in standard Urdu, Roman Urdu, and English into clean programmatic models without depending on static regexes.</li>
-                        <li><strong>Decoupled State Orchestrator:</strong> Shared transaction state context tracking, enabling sequential execution logs, performance telemetries, and automated transaction recovery.</li>
-                        <li><strong>Scalable Cloud Architecture:</strong> Backend microservices packaged via Docker and deployed dynamically to Google Cloud Run, backed by a production-grade MongoDB cloud database, with an administration control interface hosted on Vercel.</li>
-                    </ul>
-                    
-                    <div class="proj-card" style="grid-column: 1 / -1; margin-bottom: 30px; margin-top: 30px; background: rgba(10,10,10,0.5); padding: 24px; border-radius: 12px; border: 1px solid rgba(16,185,129,0.1);">
-                        <h3 style="color: #10B981; margin-bottom: 20px; text-align: center;">Live Operations Dashboard</h3>
-                        <div style="display: flex; justify-content: center;">
-                            <img src="/images/projects/asaaniyat/asaaniyat-dashboard.webp" alt="Asaaniyat Admin Dashboard" style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.05);">
-                        </div>
-                    </div>
-
-                    <h4 style="color: #10B981; margin-bottom: 24px; font-size: 1.2rem; text-align: center; margin-top: 60px;">Team & Contributions</h4>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 60px;">
-                        <div style="background: linear-gradient(145deg, rgba(16,185,129,0.05), rgba(0,0,0,0.4)); border: 1px solid rgba(16,185,129,0.2); border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.4);">
-                            <h5 style="color: #fff; margin-bottom: 12px; font-size: 1.05rem; display: flex; align-items: center; justify-content: space-between;">Asad <span style="background: rgba(16,185,129,0.1); color: #10B981; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem;">Team Lead</span></h5>
-                            <p style="color: #cbd5e1; font-size: 0.95rem; line-height: 1.6; margin: 0;">Architected the system, managed version control, and drove the core AI agent pipeline development.</p>
-                        </div>
-                        <div style="background: linear-gradient(145deg, rgba(16,185,129,0.05), rgba(0,0,0,0.4)); border: 1px solid rgba(16,185,129,0.2); border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.4);">
-                            <h5 style="color: #fff; margin-bottom: 12px; font-size: 1.05rem; display: flex; align-items: center; justify-content: space-between;">Rizwan Saeed Ellahi <span style="background: rgba(59,130,246,0.1); color: #3b82f6; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem;">Backend Lead</span></h5>
-                            <p style="color: #cbd5e1; font-size: 0.95rem; line-height: 1.6; margin: 0;">Anchored the robust backend infrastructure and integrated the Antigravity 8-agent dynamic logic.</p>
-                        </div>
-                        <div style="background: linear-gradient(145deg, rgba(16,185,129,0.05), rgba(0,0,0,0.4)); border: 1px solid rgba(16,185,129,0.2); border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.4);">
-                            <h5 style="color: #fff; margin-bottom: 12px; font-size: 1.05rem; display: flex; align-items: center; justify-content: space-between;">Aun, Ahmed, & Aazmeer <span style="background: rgba(168,85,247,0.1); color: #a855f7; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem;">QA & UI/UX</span></h5>
-                            <p style="color: #cbd5e1; font-size: 0.95rem; line-height: 1.6; margin: 0;">Led rigorous QA testing, flawless deployment, UI/UX design, and provided crucial team support.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Launch and Demonstration Links Button Group -->
-            <div style="margin-top: 40px; text-align: center; display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;">
-                <a href="https://github.com/Asad101001/Asaaniyat" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display: inline-flex; align-items: center; gap: 8px;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-                    GitHub Repository
-                </a>
-                <a href="https://github.com/Asad101001/Asaaniyat/releases" target="_blank" rel="noopener noreferrer" class="btn-primary" style="background: linear-gradient(135deg, #10B981, #047857); border-color: #10B981; display: inline-flex; align-items: center; gap: 8px;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    Download Mobile APK
-                </a>
-                <span class="btn-primary" style="background: rgba(30,35,45,0.7); border-color: rgba(255,255,255,0.1); color: #8C96A5; cursor: not-allowed; display: inline-flex; align-items: center; gap: 8px; opacity: 0.6; filter: grayscale(1);" title="Backend currently offline">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
-                    Live Operations Dashboard (Offline)
-                </span>
-            </div>
+        <div class="proj-pager" role="navigation" aria-label="Project navigation">
+            <a href="/projects/devpulse.html" class="proj-pager-link">
+                <span class="proj-pager-dir">&larr; Previous Project</span>
+                <span class="proj-pager-name">DevPulse</span>
+            </a>
+            <a href="/#projects" class="proj-pager-center">All Projects</a>
+            <a href="/projects/legaleaseai.html" class="proj-pager-link is-next">
+                <span class="proj-pager-dir">Next Project &rarr;</span>
+                <span class="proj-pager-name">LegalEaseAI</span>
+            </a>
         </div>
     </main>
+
     <script type="module">
         import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
-        mermaid.initialize({ 
-            startOnLoad: true, 
-            theme: 'base', 
-            themeVariables: { 
-                primaryColor: 'rgba(16, 185, 129, 0.08)', 
-                primaryBorderColor: '#10B981', 
-                primaryTextColor: '#fff', 
-                lineColor: '#10B981', 
-                fontFamily: 'JetBrains Mono', 
-                fontSize: '14px',
-                tertiaryColor: '#121212',
-                mainBkg: 'rgba(16, 185, 129, 0.05)'
-            } 
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'base',
+            flowchart: { htmlLabels: true, nodeSpacing: 32, rankSpacing: 46, padding: 14 },
+            themeVariables: {
+                primaryColor: '#FFFBEB',
+                primaryBorderColor: '#D97706',
+                primaryTextColor: '#121212',
+                secondaryColor: '#EEF2FF',
+                secondaryBorderColor: '#4F46E5',
+                secondaryTextColor: '#121212',
+                tertiaryColor: '#F7F6F3',
+                lineColor: '#4F46E5',
+                textColor: '#121212',
+                fontFamily: '"Plus Jakarta Sans", -apple-system, sans-serif',
+                fontSize: '13px',
+                mainBkg: '#FFFFFF'
+            }
         });
+        document.fonts.ready.then(() => mermaid.run());
     </script>
     <script type="module" src="../js/projects.js"></script>
 </body>
 </html>
-

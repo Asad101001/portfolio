@@ -3,80 +3,74 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Demo Presentation - Antigravity</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x26A1;</text></svg>" />
+    <title>Project Demo — Muhammad Asad Khan</title>
+    <meta name="theme-color" content="#F7F6F3" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23121212'/><path d='M25 30 L50 50 L25 70 M52 70 L75 70' stroke='%23F59E0B' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <style>
         :root {
-            --cyan: #00ff41;
-            --bg-base: #050505;
-            --glass-bg: rgba(15, 20, 30, 0.65);
-            --glass-border: rgba(255, 255, 255, 0.15);
-        }
-        
-        * {
-            box-sizing: border-box;
+            --amber: #F59E0B;
+            --amber-dark: #D97706;
+            --indigo: #6366F1;
+            --paper: #F7F6F3;
+            --ink: #121212;
         }
 
-        body { 
-            margin: 0; 
-            padding: 0; 
-            background-color: var(--bg-base); 
-            color: #fff; 
-            font-family: 'Space Grotesk', sans-serif;
-            overflow-x: hidden;
-            overflow-y: auto;
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--paper);
+            color: var(--ink);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: clip;
             display: flex;
             flex-direction: column;
             min-height: 100vh;
             min-height: 100dvh;
-            background-image: 
-                radial-gradient(circle at 15% 50%, rgba(0, 255, 65, 0.05) 0%, transparent 50%),
-                radial-gradient(circle at 85% 30%, rgba(0, 195, 255, 0.05) 0%, transparent 50%);
         }
 
-        /* Nav Header */
         .demo-nav {
-            padding: 16px 24px;
+            padding: 12px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(5, 5, 5, 0.85);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: #FFFFFF;
+            border-bottom: 1.5px solid var(--ink);
+            box-shadow: 0 3px 0 rgba(245, 158, 11, 0.35);
             z-index: 10;
             position: sticky;
             top: 0;
             width: 100%;
+            gap: 12px;
         }
 
         .demo-back-btn {
-            display: inline-flex; 
-            align-items: center; 
-            gap: 8px; 
-            font-weight: 600; 
-            font-family: 'JetBrains Mono', monospace; 
-            font-size: 0.82rem; 
-            color: var(--cyan); 
-            text-decoration: none; 
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            padding: 8px 16px;
-            border: 1px solid rgba(0, 255, 65, 0.35);
-            border-radius: 8px;
-            background: rgba(0, 255, 65, 0.08);
-            backdrop-filter: blur(10px);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--ink);
+            text-decoration: none;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease, box-shadow 0.2s ease;
+            padding: 7px 14px;
+            border: 1.5px solid var(--amber-dark);
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.16);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
         }
 
-        .demo-back-btn:hover { 
-            background: var(--cyan);
-            color: #000;
-            box-shadow: 0 0 20px rgba(0, 255, 65, 0.4);
-            transform: translateY(-2px);
+        .demo-back-btn:hover {
+            background: var(--amber);
+            box-shadow: 2px 2px 0 var(--ink);
+            transform: translate(-1px, -1px);
         }
 
         .demo-title-wrapper {
@@ -84,34 +78,38 @@
             flex-direction: column;
             align-items: center;
             text-align: center;
+            min-width: 0;
         }
 
         .demo-subtitle {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.68rem;
-            color: #a1a1aa;
-            letter-spacing: 2px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #92400E;
+            letter-spacing: 0.14em;
             text-transform: uppercase;
-            margin-bottom: 2px;
+            margin-bottom: 1px;
         }
 
         .demo-title {
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
             font-size: 1.15rem;
-            font-weight: 700;
-            color: #fff;
-            letter-spacing: 0.5px;
-            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+            font-weight: 800;
+            color: var(--ink);
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
         }
 
-        /* Container & Media */
         .demo-container {
             flex: 1;
             display: flex;
             justify-content: center;
             align-items: center;
             position: relative;
-            padding: 32px 20px;
+            padding: 28px 20px;
             width: 100%;
         }
 
@@ -121,15 +119,9 @@
             max-width: 1000px;
             border-radius: 16px;
             padding: 10px;
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            backdrop-filter: blur(24px) saturate(180%);
-            -webkit-backdrop-filter: blur(24px) saturate(180%);
-            box-shadow: 
-                inset 0 1px 1px rgba(255,255,255,0.2),
-                0 24px 60px rgba(0,0,0,0.85);
-            opacity: 1;
-            transform: none;
+            background: #121212;
+            border: 1.5px solid var(--ink);
+            box-shadow: 6px 6px 0px var(--amber);
             display: block;
         }
 
@@ -143,29 +135,23 @@
         }
 
         .mac-dot {
-            width: 12px;
-            height: 12px;
+            width: 11px;
+            height: 11px;
             border-radius: 50%;
         }
 
-        .mac-dot.close { background: #ff5f56; border: 1px solid #e0443e; }
-        .mac-dot.min { background: #ffbd2e; border: 1px solid #dea123; }
-        .mac-dot.max { background: #27c93f; border: 1px solid #1aab29; }
-
-        @keyframes cinematicReveal {
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
+        .mac-dot.close { background: #ef4444; }
+        .mac-dot.min { background: #F59E0B; }
+        .mac-dot.max { background: #6366F1; }
 
         .media-content-container {
             border-radius: 10px;
             overflow: hidden;
-            background: #000;
+            background: #18181b;
             position: relative;
             width: 100%;
             min-height: 280px;
-            box-shadow: 0 0 0 1px rgba(255,255,255,0.08);
-            padding-top: 40px;
-            background: #09090b;
+            padding-top: 38px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -176,19 +162,16 @@
             display: block;
             width: 100%;
             height: auto;
-            max-height: calc(85vh - 100px);
+            max-height: calc(84vh - 110px);
             object-fit: contain;
             border-bottom-left-radius: 8px;
             border-bottom-right-radius: 8px;
         }
 
-        /* Tap to Play Overlay */
         .tap-play-overlay {
             position: absolute;
-            inset: 40px 0 0 0;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            inset: 38px 0 0 0;
+            background: rgba(18, 18, 18, 0.78);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -196,39 +179,32 @@
             gap: 12px;
             z-index: 8;
             cursor: pointer;
-            transition: opacity 0.3s ease;
         }
 
         .tap-play-btn {
             width: 64px;
             height: 64px;
             border-radius: 50%;
-            background: var(--cyan);
-            color: #000;
+            background: var(--amber);
+            color: var(--ink);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 30px rgba(0, 255, 65, 0.5);
+            box-shadow: 0 0 24px rgba(245, 158, 11, 0.45);
             transition: transform 0.2s ease;
         }
 
-        .tap-play-btn svg {
-            margin-left: 4px;
-        }
-
-        .tap-play-overlay:hover .tap-play-btn {
-            transform: scale(1.1);
-        }
+        .tap-play-btn svg { margin-left: 4px; }
+        .tap-play-overlay:hover .tap-play-btn { transform: scale(1.08); }
 
         .tap-play-text {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: #fff;
-            letter-spacing: 1px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--paper);
+            letter-spacing: 0.08em;
         }
 
-        /* Loading State */
         .loader {
             position: absolute;
             top: 50%;
@@ -237,15 +213,15 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
             z-index: 5;
         }
-        
+
         .spinner {
-            width: 44px;
-            height: 44px;
-            border: 3px solid rgba(0, 255, 65, 0.15);
-            border-top-color: var(--cyan);
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(245, 158, 11, 0.22);
+            border-top-color: var(--amber);
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
         }
@@ -254,68 +230,72 @@
 
         .loader-text {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            color: var(--cyan);
-            letter-spacing: 2px;
-            animation: pulse 2s infinite;
+            font-size: 0.76rem;
+            color: #FCD34D;
+            letter-spacing: 0.12em;
         }
 
-        @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+        .demo-footer-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 0 4px;
+        }
 
-        /* Error */
+        .demo-raw-link {
+            color: #FCD34D;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-decoration: none;
+            border-bottom: 1px dashed rgba(252, 211, 77, 0.5);
+            padding-bottom: 2px;
+        }
+        .demo-raw-link:hover {
+            color: #FFFFFF;
+            border-bottom-color: #FFFFFF;
+        }
+
         .error-message {
             display: none;
             flex-direction: column;
             align-items: center;
-            gap: 16px;
-            color: #f87171;
+            gap: 14px;
+            color: #B91C1C;
             font-family: 'JetBrains Mono', monospace;
-            background: rgba(239, 68, 68, 0.1);
+            background: #FFFFFF;
             padding: 32px;
-            border-radius: 12px;
-            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: 14px;
+            border: 1.5px solid var(--ink);
+            box-shadow: 4px 4px 0px #F59E0B;
             text-align: center;
             margin: 20px;
         }
-        
-        /* Grid Lines Background */
-        .grid-bg {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-image: 
-                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-            background-size: 40px 40px;
-            z-index: -2;
-            pointer-events: none;
-        }
 
         @media (max-width: 640px) {
-            .demo-nav { padding: 12px 16px; }
-            .demo-back-btn { padding: 6px 12px; font-size: 0.75rem; }
-            .demo-title { font-size: 0.95rem; }
-            .demo-subtitle { font-size: 0.6rem; }
+            .demo-nav { padding: 10px 14px; }
+            .demo-back-btn { padding: 5px 11px; font-size: 0.72rem; }
+            .demo-title { font-size: 0.96rem; }
+            .demo-subtitle { font-size: 0.58rem; }
             .demo-container { padding: 16px 12px; }
-            .media-glass-wrapper { padding: 6px; border-radius: 12px; }
+            .media-glass-wrapper { padding: 7px; border-radius: 12px; box-shadow: 4px 4px 0px var(--amber); }
             .mac-controls { top: 14px; left: 14px; }
-            .media-content-container { padding-top: 36px; min-height: 220px; }
+            .media-content-container { padding-top: 34px; min-height: 210px; }
             .media-content { max-height: calc(75vh - 60px); }
         }
     </style>
 </head>
 <body>
-    <div class="grid-bg"></div>
-    
     <nav class="demo-nav">
         <a href="/#projects" class="demo-back-btn">
-            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
             Back
         </a>
         <div class="demo-title-wrapper">
-            <div class="demo-subtitle">Live Presentation</div>
-            <div class="demo-title" id="demo-title-display">Project Showcase</div>
+            <div class="demo-subtitle">Project Walkthrough</div>
+            <div class="demo-title" id="demo-title-display">Project Demo</div>
         </div>
-        <div style="width: 70px;"></div> <!-- Spacer for flex alignment -->
+        <div style="width: 72px;"></div>
     </nav>
 
     <div class="demo-container">
@@ -330,18 +310,18 @@
                     <div class="spinner"></div>
                     <div class="loader-text">LOADING MEDIA...</div>
                 </div>
-                <!-- Media injected dynamically -->
             </div>
-            <div style="text-align: center; padding: 10px 0 4px;">
-                <a id="direct-media-link" href="#" target="_blank" rel="noopener noreferrer" style="color: var(--cyan); font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; text-decoration: underline;">Open Raw Media File ↗</a>
+            <div class="demo-footer-bar">
+                <a id="direct-media-link" href="#" target="_blank" rel="noopener noreferrer" class="demo-raw-link">Open Raw Media File ↗</a>
             </div>
         </div>
+
         <div class="error-message" id="error-message">
-            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>
             </svg>
             <span id="error-text">Media parameter missing or invalid.</span>
-            <a href="/#projects" style="color: var(--cyan); text-decoration: underline; margin-top: 8px; font-size: 0.85rem;">Return to Projects</a>
+            <a href="/#projects" class="demo-back-btn">Return to Selected Work</a>
         </div>
     </div>
 
@@ -350,7 +330,7 @@
             const urlParams = new URLSearchParams(window.location.search);
             const mediaParam = urlParams.get('v');
             const projectParam = urlParams.get('p');
-            
+
             const wrapper = document.querySelector('.media-content-container');
             const errorMsg = document.getElementById('error-message');
             const errorText = document.getElementById('error-text');
@@ -361,6 +341,7 @@
 
             if (projectParam) {
                 titleDisplay.textContent = projectParam;
+                document.title = projectParam + ' Demo — Muhammad Asad Khan';
             }
 
             if (!mediaParam) {
@@ -369,7 +350,6 @@
                 return;
             }
 
-            // Robust path construction
             let mediaPath = mediaParam;
             if (!mediaPath.startsWith('/') && !mediaPath.startsWith('http')) {
                 mediaPath = '/images/projects/' + mediaPath;
@@ -385,7 +365,6 @@
                 if (loader) loader.style.display = 'none';
             };
 
-            // Hide loader after 2s safety fallback
             setTimeout(hideLoader, 2500);
 
             if (isVideo) {
@@ -396,7 +375,7 @@
                 video.muted = true;
                 video.autoplay = true;
                 video.preload = 'auto';
-                
+
                 video.setAttribute('playsinline', '');
                 video.setAttribute('webkit-playsinline', '');
                 video.setAttribute('muted', '');
@@ -409,7 +388,7 @@
                 video.addEventListener('loadedmetadata', hideLoader);
                 video.addEventListener('canplay', hideLoader);
                 video.addEventListener('play', hideLoader);
-                
+
                 video.addEventListener('error', () => {
                     hideLoader();
                     glassWrapper.style.display = 'none';
@@ -419,7 +398,6 @@
 
                 wrapper.appendChild(video);
 
-                // Try playing and handle autoplay restriction
                 const playPromise = video.play();
                 if (playPromise !== undefined) {
                     playPromise.then(() => {

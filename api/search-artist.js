@@ -31,6 +31,32 @@ async function getAccessToken() {
   return data;
 }
 
+function pickMatchingArtist(items, targetName, nameProp = 'name') {
+  if (!items || !items.length) return null;
+  const target = (targetName || '').trim().toLowerCase();
+
+  // 1. Exact match (case-insensitive)
+  const exact = items.find(it => (it[nameProp] || '').trim().toLowerCase() === target);
+  if (exact) return exact;
+
+  // 2. Starts with target or target starts with name
+  const starts = items.find(it => {
+    const n = (it[nameProp] || '').trim().toLowerCase();
+    return n.startsWith(target) || target.startsWith(n);
+  });
+  if (starts) return starts;
+
+  // 3. Contains target
+  const contains = items.find(it => {
+    const n = (it[nameProp] || '').trim().toLowerCase();
+    return n.includes(target) || target.includes(n);
+  });
+  if (contains) return contains;
+
+  // 4. Default to top search result from provider
+  return items[0];
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=43200'); // Cache for 24h
@@ -48,12 +74,9 @@ export default async function handler(req, res) {
 
       if (searchRes.ok) {
         const data = await searchRes.json();
-        let items = data.artists?.items || [];
-        
-        // Sort by popularity descending to get the most prominent artist
-        items.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
-        
-        const artist = items[0];
+        const items = data.artists?.items || [];
+        const artist = pickMatchingArtist(items, name, 'name');
+
         if (artist && artist.images && artist.images.length > 0) {
           return res.json({
             name:  artist.name,
@@ -71,21 +94,39 @@ export default async function handler(req, res) {
     const dzRes = await fetch(`https://api.deezer.com/search/artist?q=${encodeURIComponent(name)}&limit=5`);
     if (dzRes.ok) {
       const dzData = await dzRes.json();
-      let dzItems = dzData.data || [];
-      dzItems.sort((a, b) => (b.nb_fan || 0) - (a.nb_fan || 0));
-      
-      const artist = dzItems[0];
-      if (artist && artist.picture_medium) {
+      const dzItems = dzData.data || [];
+      const artist = pickMatchingArtist(dzItems, name, 'name');
+
+      if (artist && (artist.picture_big || artist.picture_medium || artist.picture)) {
         return res.json({
           name: artist.name,
-          image: artist.picture_medium
+          image: artist.picture_big || artist.picture_medium || artist.picture
         });
       }
     }
   } catch (e) {
-    console.warn('Deezer API failed', e.message);
+    console.warn('Deezer API failed, falling back to iTunes', e.message);
   }
 
-  // 3. Complete failure
+  // 3. Fallback to iTunes / Apple Music Artwork
+  try {
+    const itunesRes = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(name)}&entity=album&limit=5`);
+    if (itunesRes.ok) {
+      const itunesData = await itunesRes.json();
+      const itunesItems = itunesData.results || [];
+      const match = pickMatchingArtist(itunesItems, name, 'artistName');
+
+      if (match && match.artworkUrl100) {
+        return res.json({
+          name: match.artistName,
+          image: match.artworkUrl100.replace('100x100bb.jpg', '600x600bb.jpg')
+        });
+      }
+    }
+  } catch (e) {
+    console.warn('iTunes API fallback failed', e.message);
+  }
+
+  // 4. Complete failure
   return res.json({ image: null });
 }

@@ -3,174 +3,170 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>DevPulse - Detail View</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x26A1;</text></svg>" />
+    <title>DevPulse — Muhammad Asad Khan</title>
+    <meta name="description" content="DevPulse — Git commit telemetry and developer workload analyzer estimating sentiment and burnout indices with React, Express 5, MongoDB, and Llama 3.3." />
+    <meta name="theme-color" content="#F7F6F3" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23121212'/><path d='M25 30 L50 50 L25 70 M52 70 L75 70' stroke='%23F59E0B' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" /></noscript>
-    <link rel="preload" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"></noscript>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" /></noscript>
+    <link rel="preload" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" /></noscript>
     <link rel="stylesheet" href="../css/style.css" />
-    <style>
-        .social-sidebar, .scroll-indicator, #experience-accordion { display: none !important; }
-        body { padding-top: 100px; }
-        .hero-backdrop, .ambient-glow { display: none !important; }
-        .submodule-return { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--cyan); text-decoration: none; padding: 10px 0; transition: transform 0.2s; }
-        .submodule-return:hover { transform: translateX(-5px); color: var(--lime); }
-        .proj-content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 40px; }
-        .proj-card { background: rgba(10, 10, 10, 0.4); border: 1px solid rgba(255, 214, 0, 0.1); border-radius: 12px; padding: 24px; }
-        @media (max-width: 768px) { .proj-content-grid { grid-template-columns: 1fr; } }
-        .feature-list { list-style: none; padding: 0; }
-        .feature-list li { margin-bottom: 12px; display: flex; align-items: flex-start; gap: 10px; }
-        .feature-list li:before { content: '▸'; color: #FFD600; font-size: 0.9em; margin-top: 2px; }
-        .tech-list span { display: inline-block; padding: 4px 10px; border-radius: 4px; background: rgba(255,255,255,0.05); margin: 0 8px 8px 0; font-size: 0.85rem; border: 1px solid rgba(255,255,255,0.1); }
-    </style>
 </head>
 <body class="project-body">
-    <div class="hero-backdrop" style="opacity: 0.15;">
-        <div class="hero-backdrop-inner" style="background-image: url('/images/projects/devpulse/devpulse.webp');"></div>
-    </div>
-    <div class="ambient-glow" style="position: fixed; inset: 0; z-index: -1; background: var(--spotlight-gradient); opacity: 0.6;"></div>
     <nav>
-        <div class="nav-inner" style="justify-content: space-between; padding: 12px 24px;">
-            <a href="/#projects" class="submodule-return">&larr; Return to Projects</a>
+        <div class="nav-inner">
+            <a href="/#projects" class="submodule-return">&larr; Back to Work</a>
+            <div class="proj-nav-meta">
+                <span class="desktop-only">Muhammad Asad Khan</span>
+                <span class="proj-nav-pill">05 / 05</span>
+            </div>
         </div>
     </nav>
-    <!-- Loading Screen -->
-    <div id="loading-screen">
-        <div class="loading-inner">
-            <div class="intro-cube-wrap">
-                <div class="intro-cube-face front">{ }</div>
-                <div class="intro-cube-face back">&lt;/&gt;</div>
-                <div class="intro-cube-face left">λ</div>
-                <div class="intro-cube-face right">&gt;_</div>
-                <div class="intro-cube-face top">#</div>
-                <div class="intro-cube-face bottom">∞</div>
-                <div class="intro-ring"></div>
-                <div class="intro-ring-2"></div>
-            </div>
-            <div class="loading-name">Muhammad Asad Khan</div>
-            <div class="loading-tagline">Cloud · AI · Dev</div>
-            <div class="loading-bar-wrap">
-                <div class="loading-bar-fill"></div>
-            </div>
-        </div>
-    </div>
-    <main id="main-content" style="max-width: 1000px; margin: 0 auto; padding: 40px 20px; position: relative;">
-        <div class="glass-card reveal" style="padding: 40px; border-top: 2px solid #FFD600;">
-            
-            <div style="text-align: center;">
-                <h1 class="section-title">DevPulse <span class="status-offline"><span class="status-offline-dot"></span> Offline</span></h1>
-                <p style="color: #FFD600; font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; margin-top: 8px;">Developer Telemetry & AI Vibe Analytics</p>
-                
-                    <div style="margin: 40px auto 0 auto; max-width: 800px;">
-                    <img src="/images/projects/devpulse/devpulse.webp" alt="DevPulse Interface" style="width:100%; border-radius:12px; border:1px solid rgba(255,214,0,0.2); box-shadow:0 10px 30px rgba(0,0,0,0.5);">
-                </div>
-            </div>
 
-            <div class="proj-content-grid">
-                <div class="proj-card">
-                    <h3 style="color: #FFD600; margin-bottom: 16px;">Overview</h3>
-                    <p style="color: var(--text-dim); line-height: 1.6;">
-                        A developer telemetry dashboard tracking cognitive load and productivity trends. DevPulse fires an AI inference call to analyze commit narratives, calculating a developer's sentiment score, burnout index, and "vibe", wrapped in a sharp brutalist aesthetic.
-                    </p>
-                </div>
-                
-                <div class="proj-card">
-                    <h3 style="color: #FFD600; margin-bottom: 16px;">AI Pipeline Strategy</h3>
-                    <ul class="feature-list" style="color: var(--text-muted); font-size: 0.95rem;">
-                        <li><strong>Groq Inference:</strong> Ultra-fast analysis on commit batch data using <code>llama-3.1-8b</code>.</li>
-                        <li><strong>Burnout Indexing:</strong> Formula estimating intensity vs recovery per commit.</li>
-                        <li><strong>Executive Directive:</strong> LLM compiles aggregated stats into a single technical command summary.</li>
-                        <li><strong>Rate-limit Backoff:</strong> Exponential retries built over Octokit and Groq integrations.</li>
-                    </ul>
-                </div>
+    <main id="main-content" class="proj-main">
+        <header class="proj-hero-banner">
+            <div class="proj-hero-top">
+                <span class="proj-kicker">[ 05 // ADDITIONAL_PROJECT ]</span>
+            </div>
+            <h1 class="proj-hero-title">DevPulse</h1>
+            <p class="proj-hero-sub">Git Telemetry &amp; AI Workload Analytics Dashboard</p>
+            <p class="proj-hero-lead">
+                Developer telemetry analyzer tracking commit cadence, coding intensity, and burnout signals from GitHub commit batches via Groq Llama 3.3 inference and Recharts.
+            </p>
+            <div class="proj-hero-actions">
+                <a href="https://github.com/Asad101001/devpulse" target="_blank" rel="noopener noreferrer" class="proj-btn-primary">
+                    GitHub Repository ↗
+                </a>
+            </div>
+        </header>
 
-                <div class="proj-card" style="grid-column: 1 / -1;">
-                    <h3 style="color: #FFD600; margin-bottom: 16px;">System Architecture & Telemetry Flow</h3>
-                    <p style="color: var(--text-dim); margin-bottom: 24px; font-size: 0.95rem;">
-                        A robust full-stack architecture powered by Express 5 orchestrating asynchronous Git integrations. It scales JSON metrics via authenticated GitHub Passport.js OAuth sessions and securely dumps persistent historic telemetry profiles directly into a Mongo cluster, visualizing seamlessly via React DOM.
-                    </p>
+        <section class="proj-showcase-panel" aria-label="DevPulse Interface">
+            <img src="/images/projects/devpulse/devpulse.webp" alt="DevPulse Interface" class="proj-main-shot" width="900" height="450" loading="eager" decoding="async" />
+        </section>
 
-                    <div class="mermaid-container glass-card reveal">
-                        <pre class="mermaid">
+        <div class="proj-content-grid">
+            <article class="proj-card">
+                <span class="proj-card-eyebrow">Overview</span>
+                <h2>Problem &amp; Goal</h2>
+                <p>
+                    Commit counts alone rarely reveal sustainable velocity versus crunch-time exhaustion. DevPulse authenticates via GitHub OAuth, batches recent repository commit histories, and runs fast structured LLM inference to surface coding sentiment, intensity-vs-recovery indices, and actionable summaries in an editorial UI.
+                </p>
+            </article>
+
+            <article class="proj-card proj-card-indigo">
+                <span class="proj-card-eyebrow">Inference</span>
+                <h2>AI Pipeline Strategy</h2>
+                <ul class="feature-list">
+                    <li><span><strong>Groq Inference:</strong> Low-latency commit batch analysis using Groq-hosted <code>llama-3.3-70b</code> models.</span></li>
+                    <li><span><strong>Workload Indexing:</strong> Computes heuristic ratios comparing commit hour spread and diff churn vs recovery gaps.</span></li>
+                    <li><span><strong>Executive Summary:</strong> Compiles aggregated repository stats into a concise digest card.</span></li>
+                    <li><span><strong>Rate-Limit Backoff:</strong> Exponential retry strategy wrapping GitHub Octokit and Groq SDK calls.</span></li>
+                </ul>
+            </article>
+
+            <article class="proj-card proj-card-full">
+                <span class="proj-card-eyebrow">Architecture</span>
+                <h2>System Architecture &amp; Telemetry Flow</h2>
+                <p>
+                    An Express 5 API layer coordinates GitHub Passport.js OAuth sessions, stores longitudinal snapshots inside MongoDB Atlas, and serves time-series payloads rendered with Recharts:
+                </p>
+
+                <div class="mermaid-container">
+                    <pre class="mermaid">
 sequenceDiagram
     participant UI as React UI
-    participant Server as Express Backend
+    participant Server as Express 5 Backend
     participant Github as GitHub API
-    participant AI as Groq (Llama 3)
+    participant AI as Groq (Llama 3.3)
     participant DB as MongoDB Atlas
 
-    UI->>Server: Request Telemetry (Token)
-    Server->>Github: OAuth Session / Fetch Commits
-    Github-->>Server: Return Commit History Batch
-    Server->>AI: Send Commits for Inference (System Prompt)
-    AI-->>Server: Returns Vibe/Burnout Multipliers
-    Server->>DB: Store Analyzed Telemetry Profile
-    Server-->>UI: Serve Aggregated JSON Payload
-    UI->>UI: Render Recharts Data Visualization
-                        </pre>
-                    </div>
-
-                    <h4 style="color: #FFD600; margin-bottom: 12px; font-size: 1rem;">Tech Highlights</h4>
-                    <div class="proj-tags" style="margin-bottom: 20px; justify-content: center;">
-                        <span class="acard" style="--ac:#61DAFB;--ag:rgba(97,218,251,0.2)">
-                            <span class="acard-icon"><i class="devicon-react-original colored"></i></span>
-                            <span class="acard-name">React</span>
-                        </span>
-                        <span class="acard" style="--ac:#ffffff;--ag:rgba(255,255,255,0.2)">
-                            <span class="acard-icon"><i class="devicon-express-original"></i></span>
-                            <span class="acard-name">Express 5</span>
-                        </span>
-                        <span class="acard" style="--ac:#f75049;--ag:rgba(247,80,73,0.2)">
-                            <span class="acard-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>
-                            <span class="acard-name">Llama 3.3</span>
-                        </span>
-                        <span class="acard" style="--ac:#47A248;--ag:rgba(71,162,72,0.2)">
-                            <span class="acard-icon"><i class="devicon-mongodb-plain colored"></i></span>
-                            <span class="acard-name">MongoDB</span>
-                        </span>
-                        <span class="acard" style="--ac:#3b82f6;--ag:rgba(59,130,246,0.2)">
-                            <span class="acard-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.8L18.5 7.5 12 10.2 5.5 7.5 12 4.8z"/></svg></span>
-                            <span class="acard-name">Recharts</span>
-                        </span>
-                    </div>
-
-                    <h4 style="color: #FFD600; margin-bottom: 12px; font-size: 1rem;">Core Engineering Challenges</h4>
-                    <ul class="feature-list" style="color: var(--text-muted); font-size: 0.95rem;">
-                        <li><strong>AI Strict Formatting:</strong> Constrained Llama-3 outputs strictly into deterministic JSON patterns, resolving hallucinated object structures via hard-coded parsing strategies.</li>
-                        <li><strong>API Backoffs:</strong> Implemented smart exponential retries to circumvent strict free-tier rate limits from third-party OAuth callbacks.</li>
-                    </ul>
+    UI->>Server: Request Telemetry (Session)
+    Server->>Github: Fetch Commit Batch via Octokit
+    Github-->>Server: Return Commit History & Timestamps
+    Server->>AI: Infer Workload & Sentiment JSON
+    AI-->>Server: Return Structured Metrics
+    Server->>DB: Save Telemetry Snapshot
+    Server-->>UI: Serve Aggregated Payload
+    UI->>UI: Render Recharts Timeline
+                    </pre>
                 </div>
-            </div>
 
-            <div style="margin-top: 40px; text-align: center; display: flex; gap: 16px; justify-content: center;">
-                <a href="#" class="btn-primary btn-offline">Site Offline</a>
-                <a href="https://github.com/Asad101001/devpulse" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub Repo ↗</a>
-            </div>
+                <h3 class="proj-sub-heading">Technology Stack</h3>
+                <div class="proj-tags">
+                    <span class="acard" style="--ac:#61DAFB;--ag:rgba(97,218,251,0.16)">
+                        <span class="acard-icon"><i class="devicon-react-original colored"></i></span>
+                        <span class="acard-name">React</span>
+                    </span>
+                    <span class="acard" style="--ac:#121212;--ag:rgba(18,18,18,0.12)">
+                        <span class="acard-icon"><i class="devicon-express-original"></i></span>
+                        <span class="acard-name">Express 5</span>
+                    </span>
+                    <span class="acard" style="--ac:#F75049;--ag:rgba(247,80,73,0.16)">
+                        <span class="acard-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="#F75049" width="14" height="14"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>
+                        <span class="acard-name">Llama 3.3</span>
+                    </span>
+                    <span class="acard" style="--ac:#47A248;--ag:rgba(71,162,72,0.16)">
+                        <span class="acard-icon"><i class="devicon-mongodb-plain colored"></i></span>
+                        <span class="acard-name">MongoDB</span>
+                    </span>
+                    <span class="acard" style="--ac:#3b82f6;--ag:rgba(59,130,246,0.16)">
+                        <span class="acard-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="#3b82f6" width="14" height="14"><path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.8L18.5 7.5 12 10.2 5.5 7.5 12 4.8z"/></svg></span>
+                        <span class="acard-name">Recharts</span>
+                    </span>
+                </div>
+
+                <h3 class="proj-sub-heading">Core Engineering Challenges</h3>
+                <ul class="feature-list">
+                    <li><span><strong>Strict JSON Output Parsing:</strong> Constrained LLM outputs into deterministic schemas with defensive fallback validation against malformed responses.</span></li>
+                    <li><span><strong>OAuth &amp; Rate-Limit Resilience:</strong> Handled paginated GitHub API quota spikes using backoff queues and incremental delta fetches.</span></li>
+                </ul>
+            </article>
+        </div>
+
+        <div class="proj-pager" role="navigation" aria-label="Project navigation">
+            <a href="/projects/mogscope.html" class="proj-pager-link">
+                <span class="proj-pager-dir">&larr; Previous Project</span>
+                <span class="proj-pager-name">Mogscope</span>
+            </a>
+            <a href="/#projects" class="proj-pager-center">All Projects</a>
+            <a href="/projects/asaaniyat.html" class="proj-pager-link is-next">
+                <span class="proj-pager-dir">Next Project &rarr;</span>
+                <span class="proj-pager-name">Asaaniyat</span>
+            </a>
         </div>
     </main>
+
     <script type="module">
         import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
-        mermaid.initialize({ 
-            startOnLoad: true, 
-            theme: 'base', 
-            themeVariables: { 
-                primaryColor: 'rgba(255, 214, 0, 0.08)', 
-                primaryBorderColor: '#FFD600', 
-                primaryTextColor: '#fff', 
-                lineColor: '#FFD600', 
-                fontFamily: 'JetBrains Mono', 
-                fontSize: '16px',
-                tertiaryColor: '#121212',
-                mainBkg: 'rgba(255, 214, 0, 0.05)'
-            } 
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#FFFBEB',
+                primaryBorderColor: '#D97706',
+                primaryTextColor: '#121212',
+                secondaryColor: '#EEF2FF',
+                secondaryBorderColor: '#4F46E5',
+                secondaryTextColor: '#121212',
+                tertiaryColor: '#F7F6F3',
+                lineColor: '#4F46E5',
+                textColor: '#121212',
+                actorBkg: '#FFFBEB',
+                actorBorder: '#D97706',
+                actorTextColor: '#121212',
+                signalColor: '#121212',
+                signalTextColor: '#121212',
+                fontFamily: '"Plus Jakarta Sans", -apple-system, sans-serif',
+                fontSize: '13px',
+                mainBkg: '#FFFFFF'
+            }
         });
+        document.fonts.ready.then(() => mermaid.run());
     </script>
     <script type="module" src="../js/projects.js"></script>
 </body>
 </html>
-

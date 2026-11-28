@@ -333,19 +333,20 @@ function bootTerminal() {
                 <div class="t-line t-out t-visible" style="line-height: 1.7;">
                     <p style="color: var(--cyan); font-weight: bold; margin-bottom: 6px;">PORTFOLIO PROJECTS:</p>
                     <div style="display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 0.76rem;">
-                        <span style="color:#22c55e; font-weight:bold;">devpulse</span>  <span>Developer Activity Tracking Platform</span>
-                        <span style="color:#22c55e; font-weight:bold;">mogscope</span>  <span>Medical Image Processing & Analytics</span>
-                        <span style="color:#22c55e; font-weight:bold;">legalease</span> <span>AI Document Analyzer & Summarizer</span>
-                        <span style="color:#22c55e; font-weight:bold;">pollpulse</span> <span>Real-time Voting & Survey Engine</span>
+                        <span style="color:#22c55e; font-weight:bold;">asaaniyat</span> <span>Voice-First AI Marketplace for Local Trades</span>
+                        <span style="color:#22c55e; font-weight:bold;">legalease</span> <span>AI Legal Analyzer, Urdu Summaries &amp; RAG Chat</span>
+                        <span style="color:#22c55e; font-weight:bold;">pollpulse</span> <span>Real-Time AWS Polling &amp; Analytics Platform</span>
+                        <span style="color:#22c55e; font-weight:bold;">mogscope</span>  <span>68-Point Facial Landmark &amp; AI Analyzer</span>
+                        <span style="color:#22c55e; font-weight:bold;">devpulse</span>  <span>Git Telemetry &amp; Developer Workload Analyzer</span>
                     </div>
-                    <p style="margin-top: 6px; font-size: 0.72rem; opacity: 0.85;">Type <span style="color:var(--cyan);">project &lt;name&gt;</span> (e.g. <span style="color:var(--cyan);">project devpulse</span>) to view details.</p>
+                    <p style="margin-top: 6px; font-size: 0.72rem; opacity: 0.85;">Type <span style="color:var(--cyan);">project &lt;name&gt;</span> (e.g. <span style="color:var(--cyan);">project asaaniyat</span>) to view details.</p>
                 </div>
             `);
         }
 
         function printProjectDetails(args) {
             if (!args || args.length === 0) {
-                appendHistory(`<p class="t-line t-out t-visible" style="color: #f87171;">Error: Please specify a project name. Usage: project [devpulse|mogscope|legalease|pollpulse]</p>`);
+                appendHistory(`<p class="t-line t-out t-visible" style="color: #f87171;">Error: Please specify a project name. Usage: project [asaaniyat|legalease|pollpulse|mogscope|devpulse]</p>`);
                 return;
             }
 
@@ -354,24 +355,28 @@ function bootTerminal() {
             let tech = '';
             let file = '';
 
-            if (pName === 'devpulse') {
-                desc = 'Developer Activity Tracking Platform. Integrates with git systems to track commits, PRs, and metrics. Predicts team exhaustion with analytics.';
-                tech = 'Python, AWS, React, PostgreSQL';
+            if (pName === 'asaaniyat') {
+                desc = 'Voice-first service marketplace connecting local tradespeople using Roman Urdu voice input and an 8-agent AI pipeline.';
+                tech = 'React Native, Llama 3.3, Cloud Run, Express, MongoDB';
+                file = '/projects/asaaniyat.html';
+            } else if (pName === 'devpulse') {
+                desc = 'Git commit analyzer estimating developer workload, burnout risk, and sentiment trends with Groq Llama 3 inference.';
+                tech = 'React, Express 5, MongoDB, Llama 3.3, Recharts';
                 file = '/projects/devpulse.html';
             } else if (pName === 'mogscope') {
-                desc = 'Medical Image Processing & Analytics system. Employs deep learning to classify scans and provides web-based dashboarding for clinicians.';
-                tech = 'TensorFlow, Python, Flask, OpenCV';
+                desc = '68-point facial landmark analysis paired with 3D WebGL geometry and playful Groq AI feedback.';
+                tech = 'React, Three.js, TensorFlow, Groq AI, Tailwind';
                 file = '/projects/mogscope.html';
             } else if (pName === 'legalease') {
-                desc = 'AI Document Analyzer & Summarizer. Processes complex legal paperwork, extracts clauses, and offers conversational Q&A.';
-                tech = 'LangChain, OpenAI, Python, FastAPI';
+                desc = 'Contract analyzer with clause risk-scoring, plain-Urdu summaries, FAISS RAG chat, and PDF export.';
+                tech = 'FastAPI, LangChain, FAISS, Python, Groq';
                 file = '/projects/legaleaseai.html';
             } else if (pName === 'pollpulse') {
-                desc = 'Real-time Voting & Survey Engine. Handles thousands of concurrent websocket sessions with charts updated in real-time.';
-                tech = 'Node.js, WebSockets, Express, Chart.js';
+                desc = 'Real-time polling platform deployed on AWS VPC, EC2, and RDS MySQL with Chart.js analytics and streaks.';
+                tech = 'Node.js, Express, AWS (VPC/EC2/RDS), MySQL, Chart.js';
                 file = '/projects/pollpulse.html';
             } else {
-                appendHistory(`<p class="t-line t-out t-visible" style="color: #f87171;">Project '${escHtml(pName)}' not found. Available: devpulse, mogscope, legalease, pollpulse.</p>`);
+                appendHistory(`<p class="t-line t-out t-visible" style="color: #f87171;">Project '${escHtml(pName)}' not found. Available: asaaniyat, legalease, pollpulse, mogscope, devpulse.</p>`);
                 return;
             }
 

@@ -1,271 +1,148 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>LegalEaseAI - Detail View</title>
-    <link rel="icon"
-        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x26A1;</text></svg>" />
+    <title>LegalEaseAI — Muhammad Asad Khan</title>
+    <meta name="description" content="LegalEaseAI — Contract risk analyzer with plain-Urdu explanations, FAISS RAG Q&A chatbot, and downloadable PDF audit reports built with FastAPI and LangChain." />
+    <meta name="theme-color" content="#F7F6F3" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23121212'/><path d='M25 30 L50 50 L25 70 M52 70 L75 70' stroke='%23F59E0B' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-    <link rel="preload"
-        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-        as="style" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript>
-        <link rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
-    </noscript>
-    <link rel="preload" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" as="style"
-        onload="this.onload=null;this.rel='stylesheet'">
-    <noscript>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
-    </noscript>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" /></noscript>
+    <link rel="preload" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" /></noscript>
     <link rel="stylesheet" href="../css/style.css" />
-    <style>
-        .social-sidebar,
-        .scroll-indicator,
-        #experience-accordion {
-            display: none !important;
-        }
-
-        body {
-            padding-top: 100px;
-        }
-
-        .hero-backdrop,
-        .ambient-glow {
-            display: none !important;
-        }
-
-        .submodule-return {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 600;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            color: var(--cyan);
-            text-decoration: none;
-            padding: 10px 0;
-            transition: transform 0.2s;
-        }
-
-        .submodule-return:hover {
-            transform: translateX(-5px);
-            color: var(--lime);
-        }
-
-        .proj-content-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 40px;
-            margin-top: 40px;
-        }
-
-        .proj-card {
-            background: rgba(10, 10, 10, 0.4);
-            border: 1px solid rgba(0, 255, 65, 0.1);
-            border-radius: 12px;
-            padding: 24px;
-        }
-
-        @media (max-width: 768px) {
-            .proj-content-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .feature-list {
-            list-style: none;
-            padding: 0;
-        }
-
-        .feature-list li {
-            margin-bottom: 12px;
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-        }
-
-        .feature-list li:before {
-            content: '▸';
-            color: var(--cyan);
-            font-size: 0.9em;
-            margin-top: 2px;
-        }
-
-        .tech-list span {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 4px;
-            background: rgba(255, 255, 255, 0.05);
-            margin: 0 8px 8px 0;
-            font-size: 0.85rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-    </style>
 </head>
-
 <body class="project-body">
-    <div class="hero-backdrop" style="opacity: 0.15;">
-        <div class="hero-backdrop-inner" style="background-image: url('/images/projects/legaleaseai/legalease.webp');">
-        </div>
-    </div>
-    <div class="ambient-glow"
-        style="position: fixed; inset: 0; z-index: -1; background: var(--spotlight-gradient); opacity: 0.6;"></div>
     <nav>
-        <div class="nav-inner" style="justify-content: space-between; padding: 12px 24px;">
-            <a href="/#projects" class="submodule-return">&larr; Return to Projects</a>
+        <div class="nav-inner">
+            <a href="/#projects" class="submodule-return">&larr; Back to Work</a>
+            <div class="proj-nav-meta">
+                <span class="desktop-only">Muhammad Asad Khan</span>
+                <span class="proj-nav-pill">02 / 05</span>
+            </div>
         </div>
     </nav>
-    <!-- Loading Screen -->
-    <div id="loading-screen">
-        <div class="loading-inner">
-            <div class="intro-cube-wrap">
-                <div class="intro-cube-face front">{ }</div>
-                <div class="intro-cube-face back">&lt;/&gt;</div>
-                <div class="intro-cube-face left">λ</div>
-                <div class="intro-cube-face right">&gt;_</div>
-                <div class="intro-cube-face top">#</div>
-                <div class="intro-cube-face bottom">∞</div>
-                <div class="intro-ring"></div>
-                <div class="intro-ring-2"></div>
+
+    <main id="main-content" class="proj-main">
+        <header class="proj-hero-banner">
+            <div class="proj-hero-top">
+                <span class="proj-kicker">[ 02 // FEATURED_PROJECT ]</span>
             </div>
-            <div class="loading-name">Muhammad Asad Khan</div>
-            <div class="loading-tagline">Cloud · AI · Dev</div>
-            <div class="loading-bar-wrap">
-                <div class="loading-bar-fill"></div>
+            <h1 class="proj-hero-title">LegalEaseAI</h1>
+            <p class="proj-hero-sub">اردو قانونی معاون — Urdu Legal Contract Analyzer &amp; RAG Assistant</p>
+            <p class="proj-hero-lead">
+                Contract analyzer with clause risk scoring, plain-Urdu explanations, grounded RAG chat, and downloadable PDF audit reports powered by FastAPI and LangChain.
+            </p>
+            <div class="proj-hero-actions">
+                <a href="https://legal-ease-ai-iota.vercel.app/" target="_blank" rel="noopener noreferrer" class="proj-btn-primary">
+                    View Live App ↗
+                </a>
+                <a href="/demo.html?p=LegalEaseAI&v=legaleaseai/legalease-demo.gif" target="_blank" rel="noopener noreferrer" class="proj-btn-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Watch Demo ↗
+                </a>
+                <a href="https://github.com/Asad101001/LegalEaseAI" target="_blank" rel="noopener noreferrer" class="proj-btn-secondary">
+                    GitHub Repository ↗
+                </a>
             </div>
+        </header>
+
+        <section class="proj-showcase-panel" aria-label="LegalEaseAI Interface">
+            <img src="/images/projects/legaleaseai/legalease.webp" alt="LegalEaseAI Interface" class="proj-main-shot" width="900" height="446" loading="eager" decoding="async" />
+        </section>
+
+        <div class="proj-content-grid">
+            <article class="proj-card">
+                <span class="proj-card-eyebrow">Problem &amp; Solution</span>
+                <h2>Why LegalEaseAI?</h2>
+                <p>
+                    Millions of people sign contracts written in dense English legalese they cannot easily verify, creating risk around hidden liabilities and unfair clauses. LegalEaseAI lets users upload PDF or DOCX agreements and receive instant clause-level risk ratings, culturally clear Urdu explanations, and an interactive RAG assistant grounded strictly in the uploaded contract.
+                </p>
+            </article>
+
+            <article class="proj-card proj-card-indigo">
+                <span class="proj-card-eyebrow">Capabilities</span>
+                <h2>Key Features</h2>
+                <ul class="feature-list">
+                    <li><span><strong>Risk Classification:</strong> Automatically flags every clause as High Risk, Medium Risk, or Safe with clear reasoning.</span></li>
+                    <li><span><strong>Plain-Urdu Explanations:</strong> Translates legal jargon into straightforward everyday Urdu alongside English context.</span></li>
+                    <li><span><strong>Grounded RAG Chatbot:</strong> Ask contract-specific questions in Urdu or English retrieved directly from document embeddings.</span></li>
+                    <li><span><strong>PDF Reports &amp; Async Speed:</strong> Parallelized asyncio LLM inference exports full color-coded risk audit reports.</span></li>
+                </ul>
+            </article>
+
+            <article class="proj-card proj-card-full">
+                <span class="proj-card-eyebrow">Execution Views</span>
+                <h2>System Previews</h2>
+                <div class="proj-preview-grid">
+                    <div class="proj-preview-tile">
+                        <p class="proj-preview-caption">Urdu Retrieval-Augmented Generation (RAG) Q&amp;A</p>
+                        <img src="/images/projects/legaleaseai/legalease-qa.webp" alt="LegalEaseAI QA Chatbot Interface" loading="lazy" decoding="async" />
+                    </div>
+                    <div class="proj-preview-tile">
+                        <p class="proj-preview-caption">Automated Contract Risk Audit Report</p>
+                        <img src="/images/projects/legaleaseai/legalease-report.webp" alt="LegalEaseAI Risk Assessment Report" loading="lazy" decoding="async" />
+                    </div>
+                </div>
+            </article>
+
+            <article class="proj-card proj-card-full proj-card-indigo">
+                <span class="proj-card-eyebrow">Architecture</span>
+                <h2>RAG &amp; Inference Pipeline</h2>
+                <div class="proj-preview-tile" style="margin: 12px 0 18px; text-align: center;">
+                    <img src="/images/projects/legaleaseai/legalease-arch.webp" alt="LegalEaseAI Architecture Diagram" onerror="this.closest('.proj-preview-tile').style.display='none'" loading="lazy" decoding="async" />
+                </div>
+                <p style="margin-bottom: 18px;">
+                    The backend extracts text via <code>pdfplumber</code> and <code>python-docx</code>, segments sections using LangChain <code>RecursiveCharacterTextSplitter</code>, and indexes dense vectors with <code>sentence-transformers</code> inside a <code>FAISS</code> vector store. Clause scoring and Urdu summarization run concurrently via FastAPI asyncio tasks against high-speed Groq &amp; Gemini endpoints.
+                </p>
+
+                <h3 class="proj-sub-heading">Technology Stack</h3>
+                <div class="proj-tags">
+                    <span class="acard" style="--ac:#05998B;--ag:rgba(5,153,139,0.16)">
+                        <span class="acard-icon"><i class="devicon-fastapi-plain colored"></i></span>
+                        <span class="acard-name">FastAPI</span>
+                    </span>
+                    <span class="acard" style="--ac:#10B981;--ag:rgba(16,185,129,0.16)">
+                        <span class="acard-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="#10B981" width="14" height="14"><path d="M21.334 9.873c.26-1.02.236-1.99-.067-2.799-.303-.81-.876-1.448-1.73-1.903l.022-.081c.166-.614.1-1.274-.185-1.889A3.214 3.214 0 0 0 17.8 1.938c-.6-.343-1.312-.497-2.073-.45a3.46 3.46 0 0 0-.613-.735C14.54.26 13.784 0 12.988 0c-.822 0-1.604.28-2.23.81a4.17 4.17 0 0 0-1.296 2.031 3.397 3.397 0 0 0-1.87.495A3.562 3.562 0 0 0 6.2 4.824c-.338.728-.428 1.561-.258 2.366a4.084 4.084 0 0 0-1.545 1.103c-.509.612-.806 1.365-.848 2.155-.04.77.168 1.54.591 2.198.15.231.32.447.51.642a4.047 4.047 0 0 0-.263 2.765c.303.81.876 1.447 1.73 1.902l-.022.082c-.166.614-.1 1.274.185 1.888.284.614.79 1.14 1.474 1.517.6.343 1.311.497 2.073.45.185.265.4.507.643.72.574.493 1.33.752 2.126.752.822 0 1.604-.28 2.23-.81a4.17 4.17 0 0 0 1.297-2.031 3.397 3.397 0 0 0 1.869-.495 3.562 3.562 0 0 0 1.392-1.488c.338-.728.428-1.56.258-2.366a4.084 4.084 0 0 0-1.545 1.103c.509-.612.806-1.365.848-2.155.04-.77-.168-1.54-.591-2.198a4.19 4.19 0 0 0-.51-.642z"/></svg></span>
+                        <span class="acard-name">LangChain</span>
+                    </span>
+                    <span class="acard" style="--ac:#0284C7;--ag:rgba(2,132,199,0.16)">
+                        <span class="acard-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="#0284C7" width="14" height="14"><path d="M12 2L1 21h22L12 2zm0 3.45l8.15 14.1H3.85L12 5.45z"/></svg></span>
+                        <span class="acard-name">FAISS</span>
+                    </span>
+                    <span class="acard" style="--ac:#3776AB;--ag:rgba(55,118,171,0.16)">
+                        <span class="acard-icon"><i class="devicon-python-plain colored"></i></span>
+                        <span class="acard-name">Python</span>
+                    </span>
+                    <span class="acard" style="--ac:#6366F1;--ag:rgba(99,102,241,0.16)">
+                        <span class="acard-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="m8 11 2 2 4-4"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+                        <span class="acard-name">RAG / Groq</span>
+                    </span>
+                    <span class="acard" style="--ac:#F7DF1E;--ag:rgba(247,223,30,0.2)">
+                        <span class="acard-icon"><i class="devicon-javascript-plain colored"></i></span>
+                        <span class="acard-name">Vanilla JS</span>
+                    </span>
+                </div>
+            </article>
         </div>
-    </div>
-    <main id="main-content" style="max-width: 1000px; margin: 0 auto; padding: 40px 20px; position: relative;">
-        <div class="glass-card reveal" style="padding: 40px; border-top: 2px solid #00ff41;">
 
-            <div style="text-align: center;">
-                <h1 class="section-title">LegalEaseAI <span class="status-offline"><span
-                            class="status-offline-dot"></span> Offline</span></h1>
-                <p
-                    style="color: var(--cyan); font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; margin-top: 8px;">
-                    اردو قانونی معاون — Urdu Legal Assistant</p>
-
-                <div style="margin: 40px auto 0 auto; max-width: 800px;">
-                    <img src="/images/projects/legaleaseai/legalease.webp" alt="LegalEaseAI Interface"
-                        style="width:100%; border-radius:12px; border:1px solid rgba(0,255,65,0.2); box-shadow:0 10px 30px rgba(0,0,0,0.5);">
-                </div>
-            </div>
-
-            <div class="proj-content-grid">
-                <div class="proj-card">
-                    <h3 style="color: #00ff41; margin-bottom: 16px;">The Problem & Solution</h3>
-                    <p style="color: var(--text-dim); line-height: 1.6;">
-                        Millions sign contracts written in dense English legalese they cannot understand, leading to
-                        exploitation. LegalEaseAI bridges this gap by allowing users to upload any legal document and
-                        receive instant, plain-Urdu explanations of every clause, color-coded risk ratings, and a full
-                        Q&A chatbot that answers questions directly from the document itself.
-                    </p>
-                </div>
-
-                <div class="proj-card">
-                    <h3 style="color: #00ff41; margin-bottom: 16px;">Key Features</h3>
-                    <ul class="feature-list" style="color: var(--text-muted); font-size: 0.95rem;">
-                        <li><strong>Risk Detection:</strong> Clauses auto-classified as High, Medium, or Safe.</li>
-                        <li><strong>Urdu Explanations:</strong> Plain, culturally appropriate Urdu.</li>
-                        <li><strong>RAG Chatbot:</strong> Ask anything in Urdu or English, grounded only in your
-                            document.</li>
-                        <li><strong>PDF Reports:</strong> Downloadable color-coded risk report.</li>
-                        <li><strong>Concurrent Processing:</strong> Heavy AI calls fire simultaneously using asyncio.
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="proj-card" style="grid-column: 1 / -1;">
-                    <h3 style="color: #00ff41; margin-bottom: 24px;">System Execution Previews</h3>
-                    <div
-                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start;">
-                        <div
-                            style="background: rgba(0,0,0,0.3); border: 1px solid rgba(0,255,65,0.15); padding: 16px; border-radius: 12px;">
-                            <p
-                                style="color: var(--cyan); margin-bottom: 16px; font-weight: 600; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;">
-                                Urdu Retrieval-Augmented Generation (RAG) Chatbot</p>
-                            <img src="/images/projects/legaleaseai/legalease-qa.webp" alt="QA Chatbot Interface"
-                                style="width: 100%; border-radius: 8px; border: 1px solid rgba(0,255,65,0.2);">
-                        </div>
-                        <div
-                            style="background: rgba(0,0,0,0.3); border: 1px solid rgba(0,255,65,0.15); padding: 16px; border-radius: 12px;">
-                            <p
-                                style="color: var(--cyan); margin-bottom: 16px; font-weight: 600; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;">
-                                Automated Contract Risk Audit Report Engine</p>
-                            <img src="/images/projects/legaleaseai/legalease-report.webp"
-                                alt="Risk Assessment Report Outline"
-                                style="width: 100%; border-radius: 8px; border: 1px solid rgba(0,255,65,0.2);">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="proj-card" style="grid-column: 1 / -1;">
-                    <h3 style="color: #00ff41; margin-bottom: 16px;">Technical Architecture</h3>
-                    <div style="margin-bottom: 20px; text-align: center;">
-                        <img src="/images/projects/legaleaseai/legalease-arch.webp" alt="Architecture Diagram"
-                            onerror="this.style.display='none'"
-                            style="max-width: 100%; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
-                    </div>
-                    <p style="color: var(--text-dim); margin-bottom: 16px; font-size: 0.95rem;">
-                        The backend extracts text via <code style="color: var(--cyan);">pdfplumber</code> and <code
-                            style="color: var(--cyan);">python-docx</code>, parses it using a LangChain <code
-                            style="color: var(--cyan);">RecursiveCharacterTextSplitter</code>, and indexes it with <code
-                            style="color: var(--cyan);">sentence-transformers</code> into a <code
-                            style="color: var(--cyan);">FAISS</code> vector space. It processes the text concurrently
-                        through Gemini/Groq APIs to generate Urdu insights and serve a RAG pipeline.
-                    </p>
-                    <div class="proj-tags" style="margin-bottom: 20px; justify-content: center;">
-                        <span class="acard" style="--ac:#05998B;--ag:rgba(5,153,139,0.2)">
-                            <span class="acard-icon"><i class="devicon-fastapi-plain colored"></i></span>
-                            <span class="acard-name">FastAPI</span>
-                        </span>
-                        <span class="acard" style="--ac:#10B981;--ag:rgba(16,185,129,0.2)">
-                            <span class="acard-icon"><svg viewBox="0 0 24 24" fill="currentColor">
-                                    <path
-                                        d="M21.334 9.873c.26-1.02.236-1.99-.067-2.799-.303-.81-.876-1.448-1.73-1.903l.022-.081c.166-.614.1-1.274-.185-1.889A3.214 3.214 0 0 0 17.8 1.938c-.6-.343-1.312-.497-2.073-.45a3.46 3.46 0 0 0-.613-.735C14.54.26 13.784 0 12.988 0c-.822 0-1.604.28-2.23.81a4.17 4.17 0 0 0-1.296 2.031 3.397 3.397 0 0 0-1.87.495A3.562 3.562 0 0 0 6.2 4.824c-.338.728-.428 1.561-.258 2.366a4.084 4.084 0 0 0-1.545 1.103c-.509.612-.806 1.365-.848 2.155-.04.77.168 1.54.591 2.198.15.231.32.447.51.642a4.047 4.047 0 0 0-.263 2.765c.303.81.876 1.447 1.73 1.902l-.022.082c-.166.614-.1 1.274.185 1.888.284.614.79 1.14 1.474 1.517.6.343 1.311.497 2.073.45.185.265.4.507.643.72.574.493 1.33.752 2.126.752.822 0 1.604-.28 2.23-.81a4.17 4.17 0 0 0 1.297-2.031 3.397 3.397 0 0 0 1.869-.495 3.562 3.562 0 0 0 1.392-1.488c.338-.728.428-1.56.258-2.366a4.084 4.084 0 0 0-1.545 1.103c.509-.612.806-1.365.848-2.155.04-.77-.168-1.54-.591-2.198a4.19 4.19 0 0 0-.51-.642z" />
-                                </svg></span>
-                            <span class="acard-name">LangChain</span>
-                        </span>
-                        <span class="acard" style="--ac:#00c3ff;--ag:rgba(0,195,255,0.2)">
-                            <span class="acard-icon"><svg viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 2L1 21h22L12 2zm0 3.45l8.15 14.1H3.85L12 5.45z" />
-                                </svg></span>
-                            <span class="acard-name">FAISS</span>
-                        </span>
-                        <span class="acard" style="--ac:#00C3FF;--ag:rgba(0,195,255,0.2)">
-                            <span class="acard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                    class="lucide lucide-search-check">
-                                    <path d="m8 11 2 2 4-4" />
-                                    <circle cx="11" cy="11" r="8" />
-                                    <path d="m21 21-4.3-4.3" />
-                                </svg></span>
-                            <span class="acard-name">RAG / Groq</span>
-                        </span>
-                        <span class="acard" style="--ac:#F7DF1E;--ag:rgba(247,223,30,0.2)">
-                            <span class="acard-icon"><i class="devicon-javascript-plain colored"></i></span>
-                            <span class="acard-name">Vanilla JS</span>
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <div style="margin-top: 40px; text-align: center; display: flex; gap: 16px; justify-content: center;">
-                <a href="https://legal-ease-ai-iota.vercel.app/" target="_blank" rel="noopener noreferrer"
-                    class="btn-primary"
-                    style="background: rgba(0,255,65,0.1); border-color: #00ff41; color: #00ff41;">View Live App ↗</a>
-                <a href="https://github.com/Asad101001/LegalEaseAI" target="_blank" rel="noopener noreferrer"
-                    class="btn-secondary">GitHub Repo ↗</a>
-            </div>
+        <div class="proj-pager" role="navigation" aria-label="Project navigation">
+            <a href="/projects/asaaniyat.html" class="proj-pager-link">
+                <span class="proj-pager-dir">&larr; Previous Project</span>
+                <span class="proj-pager-name">Asaaniyat</span>
+            </a>
+            <a href="/#projects" class="proj-pager-center">All Projects</a>
+            <a href="/projects/pollpulse.html" class="proj-pager-link is-next">
+                <span class="proj-pager-dir">Next Project &rarr;</span>
+                <span class="proj-pager-name">PollPulse</span>
+            </a>
         </div>
     </main>
-    <script type="module" src="/js/projects.js"></script>
-</body>
 
+    <script type="module" src="../js/projects.js"></script>
+</body>
 </html>

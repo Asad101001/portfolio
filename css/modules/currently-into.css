@@ -356,18 +356,36 @@
 
 #big3-social-widget .footballer-headshots-row {
   display: flex !important;
-  gap: 6px !important;
+  gap: 8px !important;
+  height: auto !important;
+  min-height: 76px !important;
   margin-bottom: 0 !important;
-  padding: 0 !important;
+  padding: 6px 2px 2px !important;
   flex-shrink: 0 !important;
-  align-items: center !important;
+  align-items: flex-end !important;
 }
 
 #big3-social-widget .footballer-card {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
-  gap: 4px !important;
+  gap: 7px !important;
+}
+
+#big3-social-widget .medal-gold {
+  order: 2 !important;
+  transform: translateY(-4px) !important;
+  z-index: 3 !important;
+}
+
+#big3-social-widget .medal-silver {
+  order: 1 !important;
+  z-index: 2 !important;
+}
+
+#big3-social-widget .medal-bronze {
+  order: 3 !important;
+  z-index: 1 !important;
 }
 
 #big3-social-widget .podium-avatar-wrap {
@@ -379,25 +397,65 @@
   padding: 0 !important;
   border-radius: 50% !important;
   position: relative !important;
-  overflow: hidden !important;
+  overflow: visible !important;
   box-sizing: border-box !important;
 }
 
 #big3-social-widget .medal-gold .podium-avatar-wrap {
-  width: 52px !important;
-  height: 52px !important;
-  border: 2px solid #F59E0B !important;
-  box-shadow: 0 0 12px rgba(245, 158, 11, 0.4) !important;
-  background: rgba(245, 158, 11, 0.08) !important;
+  width: 56px !important;
+  height: 56px !important;
+  border: 2.5px solid #F59E0B !important;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.42), 0 0 0 2px rgba(254, 243, 199, 0.9) !important;
+  background: rgba(245, 158, 11, 0.10) !important;
 }
 
-#big3-social-widget .medal-silver .podium-avatar-wrap,
-#big3-social-widget .medal-bronze .podium-avatar-wrap {
+#big3-social-widget .medal-silver .podium-avatar-wrap {
   width: 46px !important;
   height: 46px !important;
-  border: 1.5px solid rgba(18, 18, 18, 0.2) !important;
-  box-shadow: none !important;
-  background: transparent !important;
+  border: 2px solid #94A3B8 !important;
+  box-shadow: 0 3px 10px rgba(100, 116, 139, 0.25), 0 0 0 1.5px rgba(241, 245, 249, 0.95) !important;
+  background: rgba(148, 163, 184, 0.10) !important;
+}
+
+#big3-social-widget .medal-bronze .podium-avatar-wrap {
+  width: 42px !important;
+  height: 42px !important;
+  border: 2px solid #B45309 !important;
+  box-shadow: 0 2px 8px rgba(180, 83, 9, 0.24), 0 0 0 1.5px rgba(255, 237, 213, 0.95) !important;
+  background: rgba(180, 83, 9, 0.08) !important;
+}
+
+#big3-social-widget .podium-rank-badge {
+  position: absolute !important;
+  bottom: -6px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 0.50rem !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  padding: 2px 5px !important;
+  border-radius: 999px !important;
+  letter-spacing: 0.02em !important;
+  border: 1.5px solid #FFFFFF !important;
+  box-shadow: 0 2px 5px rgba(18, 18, 18, 0.18) !important;
+  white-space: nowrap !important;
+  z-index: 4 !important;
+}
+
+#big3-social-widget .medal-gold .podium-rank-badge {
+  background: linear-gradient(135deg, #FBBF24, #D97706) !important;
+  color: #121212 !important;
+}
+
+#big3-social-widget .medal-silver .podium-rank-badge {
+  background: linear-gradient(135deg, #E2E8F0, #94A3B8) !important;
+  color: #0F172A !important;
+}
+
+#big3-social-widget .medal-bronze .podium-rank-badge {
+  background: linear-gradient(135deg, #D97706, #92400E) !important;
+  color: #FFFFFF !important;
 }
 
 #big3-social-widget .footballer-headshot-img,
@@ -408,16 +466,38 @@
   border: none !important;
   box-shadow: none !important;
   object-fit: cover !important;
+  object-position: center top !important;
+  overflow: hidden !important;
   display: block !important;
 }
 
 #big3-social-widget .footballer-name-label {
-  font-size: 0.55rem !important;
+  font-size: 0.54rem !important;
   font-weight: 800 !important;
   color: #121212 !important;
-  font-family: 'DM Mono', monospace !important;
+  font-family: 'JetBrains Mono', monospace !important;
   text-align: center !important;
   white-space: nowrap !important;
+  padding: 1px 5px !important;
+  border-radius: 4px !important;
+}
+
+#big3-social-widget .medal-gold .footballer-name-label {
+  color: #78350F !important;
+  background: rgba(245, 158, 11, 0.16) !important;
+  border: 1px solid rgba(245, 158, 11, 0.35) !important;
+}
+
+#big3-social-widget .medal-silver .footballer-name-label {
+  color: #334155 !important;
+  background: rgba(148, 163, 184, 0.16) !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+}
+
+#big3-social-widget .medal-bronze .footballer-name-label {
+  color: #7C2D12 !important;
+  background: rgba(180, 83, 9, 0.12) !important;
+  border: 1px solid rgba(180, 83, 9, 0.30) !important;
 }
 
 #big3-social-widget .artist-thumbs-row {
@@ -474,16 +554,20 @@
   font-size: 0.62rem !important;
   font-weight: 800 !important;
   text-transform: uppercase !important;
-  letter-spacing: 0.08em !important;
+  letter-spacing: 0.06em !important;
   color: #92400E !important;
-  font-family: 'DM Mono', monospace !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 5px !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  font-family: 'DM Mono', 'JetBrains Mono', monospace !important;
+  display: block !important;
+  line-height: 1.25 !important;
+  white-space: normal !important;
+  overflow: visible !important;
   margin: 0 0 2px 0 !important;
+}
+
+#big3-social-widget .currently-into-label::before,
+#big3-social-widget .rotating-label::before {
+  display: none !important;
+  content: none !important;
 }
 
 #big3-social-widget .currently-into-value,

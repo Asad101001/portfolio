@@ -3,175 +3,168 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Mogscope - Detail View</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x26A1;</text></svg>" />
+    <title>Mogscope — Muhammad Asad Khan</title>
+    <meta name="description" content="Mogscope — Browser-first 68-point facial landmark computer vision analyzer paired with interactive Three.js 3D skull geometry and Groq AI commentary." />
+    <meta name="theme-color" content="#F7F6F3" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23121212'/><path d='M25 30 L50 50 L25 70 M52 70 L75 70' stroke='%23F59E0B' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" /></noscript>
-    <link rel="preload" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"></noscript>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" /></noscript>
+    <link rel="preload" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" /></noscript>
     <link rel="stylesheet" href="../css/style.css" />
-    <style>
-        .social-sidebar, .scroll-indicator, #experience-accordion { display: none !important; }
-        body { padding-top: 100px; }
-        .hero-backdrop, .ambient-glow { display: none !important; }
-        .submodule-return { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--cyan); text-decoration: none; padding: 10px 0; transition: transform 0.2s; }
-        .submodule-return:hover { transform: translateX(-5px); color: var(--lime); }
-        .proj-content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 40px; }
-        .proj-card { background: rgba(10, 10, 10, 0.4); border: 1px solid rgba(99, 102, 241, 0.1); border-radius: 12px; padding: 24px; }
-        @media (max-width: 768px) { .proj-content-grid { grid-template-columns: 1fr; } }
-        .feature-list { list-style: none; padding: 0; }
-        .feature-list li { margin-bottom: 12px; display: flex; align-items: flex-start; gap: 10px; }
-        .feature-list li:before { content: '▸'; color: #6366f1; font-size: 0.9em; margin-top: 2px; }
-        .tech-list span { display: inline-block; padding: 4px 10px; border-radius: 4px; background: rgba(255,255,255,0.05); margin: 0 8px 8px 0; font-size: 0.85rem; border: 1px solid rgba(255,255,255,0.1); }
-    </style>
 </head>
 <body class="project-body">
-    <div class="hero-backdrop" style="opacity: 0.15;">
-        <div class="hero-backdrop-inner" style="background-image: url('/images/projects/mogscope/mogscope.webp');"></div>
-    </div>
-    <div class="ambient-glow" style="position: fixed; inset: 0; z-index: -1; background: var(--spotlight-gradient); opacity: 0.6;"></div>
     <nav>
-        <div class="nav-inner" style="justify-content: space-between; padding: 12px 24px;">
-            <a href="/#projects" class="submodule-return">&larr; Return to Projects</a>
+        <div class="nav-inner">
+            <a href="/#projects" class="submodule-return">&larr; Back to Work</a>
+            <div class="proj-nav-meta">
+                <span class="desktop-only">Muhammad Asad Khan</span>
+                <span class="proj-nav-pill">04 / 05</span>
+            </div>
         </div>
     </nav>
-    <!-- Loading Screen -->
-    <div id="loading-screen">
-        <div class="loading-inner">
-            <div class="intro-cube-wrap">
-                <div class="intro-cube-face front">{ }</div>
-                <div class="intro-cube-face back">&lt;/&gt;</div>
-                <div class="intro-cube-face left">λ</div>
-                <div class="intro-cube-face right">&gt;_</div>
-                <div class="intro-cube-face top">#</div>
-                <div class="intro-cube-face bottom">∞</div>
-                <div class="intro-ring"></div>
-                <div class="intro-ring-2"></div>
-            </div>
-            <div class="loading-name">Muhammad Asad Khan</div>
-            <div class="loading-tagline">Cloud · AI · Dev</div>
-            <div class="loading-bar-wrap">
-                <div class="loading-bar-fill"></div>
-            </div>
-        </div>
-    </div>
-    <main id="main-content" style="max-width: 1000px; margin: 0 auto; padding: 40px 20px; position: relative;">
-        <div class="glass-card reveal" style="padding: 40px; border-top: 2px solid #6366f1;">
-            
-            <div style="text-align: center;">
-                <h1 class="section-title">Mogscope</h1>
-                <p style="color: #6366f1; font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; margin-top: 8px;">Facial Analysis & Satirical Intelligence</p>
-                
-                <div style="margin: 40px auto 0 auto; max-width: 800px;">
-                    <img src="/images/projects/mogscope/mogscope.webp" alt="Mogscope Interface" style="width:100%; border-radius:12px; border:1px solid rgba(99,102,241,0.2); box-shadow:0 10px 30px rgba(0,0,0,0.5);">
-                </div>
-            </div>
 
-            <div class="proj-content-grid">
-                <div class="proj-card">
-                    <h3 style="color: #6366f1; margin-bottom: 16px;">Concept Definition</h3>
-                    <p style="color: var(--text-dim); line-height: 1.6;">
-                        A satirical application parodying "looksmaxxing" internet culture. Mogscope computes completely realistic 68-point SSD-MobileNet facial landmark regressions, calculates authentic distances like the "Hunter Index" and exact canthal tilt angles, and funnels this via Edge Functions into a Groq AI model programmed to deliver absurdist diagnostics.
-                    </p>
-                </div>
-                
-                <div class="proj-card">
-                    <h3 style="color: #6366f1; margin-bottom: 16px;">Core Modules</h3>
-                    <ul class="feature-list" style="color: var(--text-muted); font-size: 0.95rem;">
-                        <li><strong>PSL Analyzer:</strong> Calculates symmetry, Bizygomatic Frame Gauge, and Hunter Index strictly client-side.</li>
-                        <li><strong>Face-to-Face Thunderdome:</strong> Dual analysis comparison highlighting "Frame Mogs" and PSL deltas with MK-style KO overlays.</li>
-                        <li><strong>3D Skull WebGL:</strong> Dynamic anatomical skull rendered interacting natively via Three.js.</li>
-                        <li><strong>Web Audio Speech:</strong> Real-time text-to-speech voice generation handled directly in-browser via Howler API.</li>
-                    </ul>
-                </div>
+    <main id="main-content" class="proj-main">
+        <header class="proj-hero-banner">
+            <div class="proj-hero-top">
+                <span class="proj-kicker">[ 04 // ADDITIONAL_PROJECT ]</span>
+            </div>
+            <h1 class="proj-hero-title">Mogscope</h1>
+            <p class="proj-hero-sub">68-Point Facial Geometry &amp; Satirical AI Diagnostics</p>
+            <p class="proj-hero-lead">
+                Privacy-first browser computer vision app running 68-point facial landmark regressions via TensorFlow / face-api.js, paired with Three.js 3D overlays and playful Groq LLM feedback.
+            </p>
+            <div class="proj-hero-actions">
+                <a href="https://github.com/Asad101001/mogscope" target="_blank" rel="noopener noreferrer" class="proj-btn-primary">
+                    GitHub Repository ↗
+                </a>
+            </div>
+        </header>
 
-                <div class="proj-card" style="grid-column: 1 / -1;">
-                    <h3 style="color: #6366f1; margin-bottom: 16px;">Biometric Execution Pipeline</h3>
-                    <p style="color: var(--text-dim); margin-bottom: 24px; font-size: 0.95rem;">
-                        Facial detection remains entirely secure — 100% of mathematical extraction occurs fully client-side via WebAssembly-compiled <code>@vladmandic/face-api</code> on React 18. Only the pure geometric numbers orchestrate Vercel Edge compute units running Groq's <code>llama-3.3-70b-versatile</code> for highly responsive, tone-strict satirical completions formatting.
-                    </p>
+        <section class="proj-showcase-panel" aria-label="Mogscope Interface">
+            <img src="/images/projects/mogscope/mogscope.webp" alt="Mogscope Interface" class="proj-main-shot" width="900" height="450" loading="eager" decoding="async" />
+        </section>
 
-                    <div class="mermaid-container glass-card reveal">
-                        <pre class="mermaid">
+        <div class="proj-content-grid">
+            <article class="proj-card">
+                <span class="proj-card-eyebrow">Concept</span>
+                <h2>Concept Definition</h2>
+                <p>
+                    A playful web experiment parodying internet facial-metrics culture with genuine client-side geometry calculations. Mogscope extracts 68-point SSD-MobileNet facial landmarks right inside the browser, computes proportions and tilt angles locally, and sends only anonymized numeric deltas to a Vercel Edge function running Groq Llama 3 for tongue-in-cheek commentary.
+                </p>
+            </article>
+
+            <article class="proj-card proj-card-indigo">
+                <span class="proj-card-eyebrow">Modules</span>
+                <h2>Core Capabilities</h2>
+                <ul class="feature-list">
+                    <li><span><strong>Client-Side Landmark Math:</strong> Computes symmetry ratios and canthal angles via WASM/WebGL tensors without uploading photos.</span></li>
+                    <li><span><strong>Head-to-Head Comparison:</strong> Side-by-side geometric delta comparison UI with stylized scorecard overlays.</span></li>
+                    <li><span><strong>3D WebGL Spatial Mesh:</strong> Interactive Three.js wireframe geometry synced to extracted coordinate landmarks.</span></li>
+                    <li><span><strong>Web Audio Voice Synthesis:</strong> Real-time synthesized narration feedback directly in-browser.</span></li>
+                </ul>
+            </article>
+
+            <article class="proj-card proj-card-full">
+                <span class="proj-card-eyebrow">Architecture</span>
+                <h2>Biometric Execution Pipeline</h2>
+                <p>
+                    100% of image processing stays strictly client-side via TensorFlow &amp; <code>@vladmandic/face-api</code> on React 18 — only extracted coordinate scalars touch Vercel Edge functions running Groq's <code>llama-3.3-70b-versatile</code>:
+                </p>
+
+                <div class="mermaid-container">
+                    <pre class="mermaid">
 graph LR
-    subgraph Client [Browser Environment]
-        Webcam[HD Webcam Array] -->|Video Feed| FaceAPI(FaceAPI.js Model)
-        FaceAPI -->|68-point Vector Maps| UI[React 18 Engine]
-        UI -->|Geometry Bindings| Three(Three.js Visuals)
+    subgraph Client [Browser Runtime]
+        Input[Image / Webcam] -->|Pixels| FaceAPI(FaceAPI.js Model)
+        FaceAPI -->|68-Point Vectors| UI[React 18 UI]
+        UI -->|Landmarks| Three(Three.js 3D Overlay)
     end
-    subgraph Cloud [Edge Serverless]
-        UI -->|Anatomical Data| Vercel(Vercel Edge Functions)
-        Vercel -->|Llama 3 Prompting| Groq[(Groq High-Speed API)]
-        Groq -->|Satirical Script| Vercel
-        Vercel -->|JSON Insights| UI
+    subgraph Edge [Serverless Inference]
+        UI -->|Numeric Ratios| Vercel(Vercel Edge Function)
+        Vercel -->|Prompt| Groq[(Groq Llama 3.3)]
+        Groq -->|JSON Critique| Vercel
+        Vercel -->|Structured Output| UI
     end
-    UI -->|Text-to-Speech| Voice((Browser Web Audio API))
-                        </pre>
-                    </div>
-
-                    <h4 style="color: #6366f1; margin-bottom: 12px; font-size: 1rem;">Primary Tooling Matrix</h4>
-                    <div class="proj-tags" style="margin-bottom: 20px; justify-content: center;">
-                        <span class="acard" style="--ac:#61DAFB;--ag:rgba(97,218,251,0.2)">
-                            <span class="acard-icon"><i class="devicon-react-original colored"></i></span>
-                            <span class="acard-name">React</span>
-                        </span>
-                        <span class="acard" style="--ac:#06B6D4;--ag:rgba(6,182,212,0.2)">
-                            <span class="acard-icon"><i class="devicon-tailwindcss-original colored"></i></span>
-                            <span class="acard-name">Tailwind</span>
-                        </span>
-                        <span class="acard" style="--ac:#ffffff;--ag:rgba(255,255,255,0.2)">
-                            <span class="acard-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0L2.1 5.7v12.6L12 24l9.9-5.7V5.7L12 0zm0 3.2L18.8 7v10L12 20.8 5.2 17V7L12 3.2z"/></svg></span>
-                            <span class="acard-name">Three.js</span>
-                        </span>
-                        <span class="acard" style="--ac:#f75049;--ag:rgba(247,80,73,0.2)">
-                            <span class="acard-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.4 7.2l4.8 4.8-4.8 4.8-1.4-1.4 3.4-3.4-3.4-3.4 1.4-1.4zm-4.8 0l1.4 1.4-3.4 3.4 3.4 3.4-1.4 1.4-4.8-4.8 4.8-4.8zM0 12l12-12 12 12-12 12L0 12z"/></svg></span>
-                            <span class="acard-name">Groq AI</span>
-                        </span>
-                        <span class="acard" style="--ac:#FF6F00;--ag:rgba(255,111,0,0.2)">
-                            <span class="acard-icon"><i class="devicon-tensorflow-original colored"></i></span>
-                            <span class="acard-name">TensorFlow</span>
-                        </span>
-                        <span class="acard" style="--ac:#f500ff;--ag:rgba(245,0,255,0.2)">
-                            <span class="acard-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l12 12-12 12L0 12 12 0z"/></svg></span>
-                            <span class="acard-name">Framer</span>
-                        </span>
-                    </div>
-
-                    <h4 style="color: #6366f1; margin-bottom: 12px; font-size: 1rem;">Implementation Hurdles</h4>
-                    <ul class="feature-list" style="color: var(--text-muted); font-size: 0.95rem;">
-                        <li><strong>Performance Optims:</strong> Compiling heavy computer vision tensor models cleanly onto weak mobile devices utilizing WebGL backends.</li>
-                        <li><strong>State Desynchronization:</strong> Ensuring live webcam coordinate streams match seamlessly up with complex Three.js geometry orientations.</li>
-                    </ul>
+    UI -->|Narration| Audio((Web Audio Synth))
+                    </pre>
                 </div>
-            </div>
 
-            <div style="margin-top: 40px; text-align: center; display: flex; gap: 16px; justify-content: center;">
-                <a href="https://mogscope.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn-primary" style="background: rgba(99,102,241,0.1); border-color: #6366f1; color: #6366f1;">View Live App ↗</a>
-                <a href="https://github.com/Asad101001/mogscope" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub Repo ↗</a>
-            </div>
+                <h3 class="proj-sub-heading">Technology Stack</h3>
+                <div class="proj-tags">
+                    <span class="acard" style="--ac:#61DAFB;--ag:rgba(97,218,251,0.16)">
+                        <span class="acard-icon"><i class="devicon-react-original colored"></i></span>
+                        <span class="acard-name">React 18</span>
+                    </span>
+                    <span class="acard" style="--ac:#06B6D4;--ag:rgba(6,182,212,0.16)">
+                        <span class="acard-icon"><i class="devicon-tailwindcss-original colored"></i></span>
+                        <span class="acard-name">Tailwind CSS</span>
+                    </span>
+                    <span class="acard" style="--ac:#121212;--ag:rgba(18,18,18,0.12)">
+                        <span class="acard-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="#121212" width="14" height="14"><path d="M12 0L2.1 5.7v12.6L12 24l9.9-5.7V5.7L12 0zm0 3.2L18.8 7v10L12 20.8 5.2 17V7L12 3.2z"/></svg></span>
+                        <span class="acard-name">Three.js</span>
+                    </span>
+                    <span class="acard" style="--ac:#F59E0B;--ag:rgba(245,158,11,0.16)">
+                        <span class="acard-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="#D97706" width="14" height="14"><path d="M14.4 7.2l4.8 4.8-4.8 4.8-1.4-1.4 3.4-3.4-3.4-3.4 1.4-1.4zm-4.8 0l1.4 1.4-3.4 3.4 3.4 3.4-1.4 1.4-4.8-4.8 4.8-4.8zM0 12l12-12 12 12-12 12L0 12z"/></svg></span>
+                        <span class="acard-name">Groq AI</span>
+                    </span>
+                    <span class="acard" style="--ac:#FF6F00;--ag:rgba(255,111,0,0.16)">
+                        <span class="acard-icon"><i class="devicon-tensorflow-original colored"></i></span>
+                        <span class="acard-name">TensorFlow</span>
+                    </span>
+                    <span class="acard" style="--ac:#6366F1;--ag:rgba(99,102,241,0.16)">
+                        <span class="acard-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="#4F46E5" width="14" height="14"><path d="M12 0l12 12-12 12L0 12 12 0z"/></svg></span>
+                        <span class="acard-name">Framer Motion</span>
+                    </span>
+                </div>
+
+                <h3 class="proj-sub-heading">Engineering Highlights</h3>
+                <ul class="feature-list">
+                    <li><span><strong>Mobile WebGL Tuning:</strong> Lazy-loaded computer vision weights only after user opt-in to keep initial page paint fast on mobile devices.</span></li>
+                    <li><span><strong>Coordinate Space Sync:</strong> Aligned 2D video-space facial landmark points cleanly onto interactive 3D camera projections.</span></li>
+                </ul>
+            </article>
+        </div>
+
+        <div class="proj-pager" role="navigation" aria-label="Project navigation">
+            <a href="/projects/pollpulse.html" class="proj-pager-link">
+                <span class="proj-pager-dir">&larr; Previous Project</span>
+                <span class="proj-pager-name">PollPulse</span>
+            </a>
+            <a href="/#projects" class="proj-pager-center">All Projects</a>
+            <a href="/projects/devpulse.html" class="proj-pager-link is-next">
+                <span class="proj-pager-dir">Next Project &rarr;</span>
+                <span class="proj-pager-name">DevPulse</span>
+            </a>
         </div>
     </main>
+
     <script type="module">
         import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
-        mermaid.initialize({ 
-            startOnLoad: true, 
-            theme: 'base', 
-            themeVariables: { 
-                primaryColor: 'rgba(99, 102, 241, 0.08)', 
-                primaryBorderColor: '#6366f1', 
-                primaryTextColor: '#fff', 
-                lineColor: '#6366f1', 
-                fontFamily: 'JetBrains Mono', 
-                fontSize: '16px',
-                tertiaryColor: '#121212',
-                mainBkg: 'rgba(99, 102, 241, 0.05)'
-            } 
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'base',
+            flowchart: { htmlLabels: true, nodeSpacing: 32, rankSpacing: 44, padding: 14 },
+            themeVariables: {
+                primaryColor: '#FFFBEB',
+                primaryBorderColor: '#D97706',
+                primaryTextColor: '#121212',
+                secondaryColor: '#EEF2FF',
+                secondaryBorderColor: '#4F46E5',
+                secondaryTextColor: '#121212',
+                tertiaryColor: '#F7F6F3',
+                lineColor: '#4F46E5',
+                textColor: '#121212',
+                fontFamily: '"Plus Jakarta Sans", -apple-system, sans-serif',
+                fontSize: '13px',
+                mainBkg: '#FFFFFF'
+            }
         });
+        document.fonts.ready.then(() => mermaid.run());
     </script>
-    <script type="module" src="/js/projects.js"></script>
+    <script type="module" src="../js/projects.js"></script>
 </body>
 </html>

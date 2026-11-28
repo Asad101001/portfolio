@@ -1411,8 +1411,21 @@
     height: 38px !important;
   }
   #big3-social-widget .medal-gold .podium-avatar-wrap {
-    width: 42px !important;
-    height: 42px !important;
+    width: 46px !important;
+    height: 46px !important;
+  }
+  #big3-social-widget .medal-silver .podium-avatar-wrap {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  #big3-social-widget .medal-bronze .podium-avatar-wrap {
+    width: 35px !important;
+    height: 35px !important;
+  }
+  #big3-social-widget .podium-rank-badge {
+    font-size: 0.45rem !important;
+    padding: 1.5px 4px !important;
+    bottom: -5px !important;
   }
   #big3-social-widget .footballer-headshot-img,
   #big3-social-widget .footballer-emoji-avatar {
@@ -1432,7 +1445,8 @@
   #big3-social-widget .currently-into-label,
   #big3-social-widget .rotating-label {
     font-size: 0.58rem !important;
-    white-space: nowrap !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
   }
   #big3-social-widget .currently-into-value,
   #big3-social-widget .rotating-value {
@@ -1549,27 +1563,26 @@
 
   /* ── Project Detail Subpages Mobile Optimization ──────────────── */
   body.project-body {
-    padding-top: 0px !important;
-    padding-bottom: 70px !important;
+    padding-top: 72px !important;
+    padding-bottom: 36px !important;
   }
-  body.project-body nav,
-  body[class*="theme-"].project-body nav {
-    position: sticky !important;
-    top: 0 !important;
+  body.project-body > nav,
+  body[class*="theme-"].project-body > nav {
+    position: fixed !important;
+    top: 8px !important;
     bottom: auto !important;
     left: 0 !important;
+    right: 0 !important;
     width: 100% !important;
     height: auto !important;
-    min-height: 52px !important;
-    padding: 0 !important;
-    margin: 0 0 16px 0 !important;
+    padding: 0 12px !important;
+    margin: 0 !important;
     pointer-events: auto !important;
     z-index: 10010 !important;
-    background: #FCFAF5 !important;
-    border-bottom: 1.5px solid #1F2328 !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
-    display: flex !important;
-    align-items: center !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: block !important;
     overflow: visible !important;
   }
   body.project-body .nav-inner,
@@ -1577,7 +1590,7 @@
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    padding: 10px 16px !important;
+    padding: 8px 14px !important;
     width: 100% !important;
     box-sizing: border-box !important;
     visibility: visible !important;
@@ -1588,57 +1601,35 @@
   body[class*="theme-"].project-body .submodule-return {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 8px !important;
-    font-weight: 800 !important;
-    font-family: 'Space Grotesk', sans-serif !important;
-    font-size: 0.88rem !important;
-    color: #1F2328 !important;
+    gap: 6px !important;
+    font-weight: 700 !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 0.72rem !important;
+    color: #121212 !important;
     text-decoration: none !important;
-    padding: 6px 14px !important;
-    border-radius: 6px !important;
-    background: #FFC700 !important;
-    border: 1.5px solid #1F2328 !important;
-    box-shadow: 1.5px 1.5px 0px #1F2328 !important;
+    padding: 5px 12px !important;
+    border-radius: 999px !important;
+    background: rgba(245, 158, 11, 0.16) !important;
+    border: 1.5px solid #D97706 !important;
     pointer-events: auto !important;
     visibility: visible !important;
   }
   .project-body #main-content {
-    padding: 10px 12px !important;
+    padding: 12px 14px !important;
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
   }
-  .project-body .glass-card {
-    padding: 20px 14px !important;
-    border-radius: 12px !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-  }
-  .project-body .section-title {
-    font-size: 1.6rem !important;
-    line-height: 1.2 !important;
-  }
-  .project-body .proj-content-grid {
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-    margin-top: 20px !important;
-  }
   .project-body .proj-card {
-    padding: 16px 14px !important;
+    padding: 18px 16px !important;
     width: 100% !important;
     box-sizing: border-box !important;
   }
   .project-body .mermaid-container {
     max-width: 100% !important;
-    padding: 10px 6px !important;
+    padding: 12px 8px !important;
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch !important;
-  }
-  .project-body .btn-primary {
-    width: 100% !important;
-    justify-content: center !important;
-    text-align: center !important;
-    box-sizing: border-box !important;
   }
 
   /* ── Twitter / X Feed Mobile Quoted Cards ─────────────────────── */
