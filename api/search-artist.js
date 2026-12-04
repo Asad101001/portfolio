@@ -57,9 +57,18 @@ function pickMatchingArtist(items, targetName, nameProp = 'name') {
   return items[0];
 }
 
+function sendImage(res, payload) {
+  res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=43200');
+  return res.json(payload);
+}
+
+function isRealDeezerImage(url) {
+  return Boolean(url) && !/\/artist\/\//.test(url) && !/\/images\/artist\/?$/.test(url);
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=43200'); // Cache for 24h
+  res.setHeader('Cache-Control', 'no-store');
 
   const { name } = req.query;
   if (!name) return res.status(400).json({ error: 'Query parameter "name" is required' });
@@ -78,7 +87,7 @@ export default async function handler(req, res) {
         const artist = pickMatchingArtist(items, name, 'name');
 
         if (artist && artist.images && artist.images.length > 0) {
-          return res.json({
+          return sendImage(res, {
             name:  artist.name,
             image: artist.images[0].url
           });
@@ -97,11 +106,9 @@ export default async function handler(req, res) {
       const dzItems = dzData.data || [];
       const artist = pickMatchingArtist(dzItems, name, 'name');
 
-      if (artist && (artist.picture_big || artist.picture_medium || artist.picture)) {
-        return res.json({
-          name: artist.name,
-          image: artist.picture_big || artist.picture_medium || artist.picture
-        });
+      const dzImage = artist && [artist.picture_xl, artist.picture_big, artist.picture_medium, artist.picture].find(isRealDeezerImage);
+      if (dzImage) {
+        return sendImage(res, { name: artist.name, image: dzImage });
       }
     }
   } catch (e) {
@@ -117,7 +124,7 @@ export default async function handler(req, res) {
       const match = pickMatchingArtist(itunesItems, name, 'artistName');
 
       if (match && match.artworkUrl100) {
-        return res.json({
+        return sendImage(res, {
           name: match.artistName,
           image: match.artworkUrl100.replace('100x100bb.jpg', '600x600bb.jpg')
         });

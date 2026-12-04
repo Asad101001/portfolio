@@ -1260,7 +1260,20 @@ function _starsHTML(starsStr) {
   var USER    = CONFIG.usernames.lastfm;
   var API_KEY = 'eccfb681fcf620a63fcb300d526544ba';
   var LIMIT   = 4;
-  var URL     = 'https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=' + USER + '&api_key=' + API_KEY + '&format=json&limit=' + LIMIT + '&_t=' + Date.now();
+  var POLL_MS = 30000;
+  var lastSig = '';
+  function buildUrl() {
+    return 'https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=' + encodeURIComponent(USER) + '&api_key=' + API_KEY + '&format=json&limit=' + LIMIT + '&_t=' + Date.now();
+  }
+  function signature(tracks) {
+    return (tracks || []).slice(0, 4).map(function(t) {
+      return [t.name, t.artist && t.artist['#text'], t.date && t.date.uts, t['@attr'] && t['@attr'].nowplaying].join('|');
+    }).join('~');
+  }
+  function refreshTimes() {
+    var els = container.querySelectorAll('.lastfm-track-time[data-ts]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = timeAgo(els[i].getAttribute('data-ts'));
+  }
 
   function timeAgo(ts) {
     if (!ts) return '';
@@ -1294,17 +1307,16 @@ function _starsHTML(starsStr) {
       imgContainer.className = 'lastfm-track-art-wrap';
       
       if (art) {
-        imgContainer.innerHTML = '<img class="lastfm-track-art" src="' + art + '" alt="" crossorigin="anonymous" loading="lazy" decoding="async" fetchpriority="low" />';
+        imgContainer.innerHTML = '<img class="lastfm-track-art" src="' + escHtml(art) + '" alt="" decoding="async" />';
       } else {
         imgContainer.innerHTML = '<div class="lastfm-track-art lastfm-track-art--placeholder"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>';
         // Fallback to Spotify API for artist picture
         _artistImage(t.artist && t.artist['#text'] ? t.artist['#text'] : '').then(function(u) {
+            if (!u) return;
             var img = document.createElement('img');
             img.className = 'lastfm-track-art';
             img.src = u;
             img.alt = '';
-            img.crossOrigin = 'anonymous';
-            img.loading = 'lazy';
             img.onerror = function() {
               img.src = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%23222%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2255%22%20font-family%3D%22sans-serif%22%20font-size%3D%2230%22%20text-anchor%3D%22middle%22%20fill%3D%22%23444%22%3E%F0%9F%8E%B5%3C%2Ftext%3E%3C%2Fsvg%3E';
             };
@@ -1315,7 +1327,7 @@ function _starsHTML(starsStr) {
 
       var timeHTML = nowPlaying
         ? '<span class="lastfm-now-playing"><span class="lastfm-eq"><span></span><span></span><span></span><span></span></span>&nbsp;now</span>'
-        : '<span class="lastfm-track-time">' + timeAgo(ts) + '</span>';
+        : '<span class="lastfm-track-time" data-ts="' + (ts || '') + '">' + timeAgo(ts) + '</span>';
       
       a.appendChild(imgContainer);
       var info = document.createElement('div');
@@ -1336,23 +1348,29 @@ function _starsHTML(starsStr) {
     '<div class="lastfm-track" style="pointer-events:none;"><div class="skeleton-box" style="width:38px;height:38px;border-radius:6px;flex-shrink:0;"></div><div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div class="skeleton-box" style="width:65%;height:12px;"></div><div class="skeleton-box" style="width:40%;height:10px;"></div></div></div>' +
   '</div>';
 
-  var cached = localStorage.getItem('asad_lastfm_cache');
-  if (cached) { try { render(JSON.parse(cached)); } catch(e) {} }
+  var cached = null;
+  try { cached = localStorage.getItem('asad_lastfm_cache'); } catch (e) {}
+  if (cached) { try { var cl = JSON.parse(cached); lastSig = signature(cl); render(cl); } catch (e) {} }
 
-  fetch(URL)
-    .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function(data) {
-      var tracks = data && data.recenttracks && data.recenttracks.track;
-      if (!tracks || !tracks.length) { container.innerHTML = '<p class="lastfm-error">No recent tracks.</p>'; return; }
-      var trackList = Array.isArray(tracks) ? tracks : [tracks];
-      localStorage.setItem('asad_lastfm_cache', JSON.stringify(trackList));
-      render(trackList);
-    })
-    .catch(function() {
-      if (!localStorage.getItem('asad_lastfm_cache')) {
-        container.innerHTML = '<p class="lastfm-error">Could not load scrobbles.</p>';
-      }
-    });
+  function load() {
+    fetch(buildUrl(), { cache: 'no-store' })
+      .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(data) {
+        var tracks = data && data.recenttracks && data.recenttracks.track;
+        if (!tracks || !tracks.length) { if (!lastSig) container.innerHTML = '<p class="lastfm-error">No recent tracks.</p>'; return; }
+        var trackList = Array.isArray(tracks) ? tracks : [tracks];
+        try { localStorage.setItem('asad_lastfm_cache', JSON.stringify(trackList)); } catch (e) {}
+        var sig = signature(trackList);
+        if (sig !== lastSig) { lastSig = sig; render(trackList); } else { refreshTimes(); }
+      })
+      .catch(function() {
+        if (!lastSig) container.innerHTML = '<p class="lastfm-error">Could not load scrobbles.</p>';
+      });
+  }
+
+  load();
+  setInterval(function() { if (!document.hidden) load(); }, POLL_MS);
+  document.addEventListener('visibilitychange', function() { if (!document.hidden) load(); });
 })();
 
 
@@ -1795,106 +1813,110 @@ function _starsHTML(starsStr) {
   /* ── TOP WEEKLY ARTISTS ── */
   var USER       = CONFIG.usernames.lastfm;
   var API_KEY    = 'eccfb681fcf620a63fcb300d526544ba';
-  // Fetch top 10 so we have room to normalize collab credits and still get 3 real artists
-  var LASTFM_URL = 'https://ws.audioscrobbler.com/2.0/?method=user.gettopartists&user=' + USER +
-                   '&api_key=' + API_KEY + '&format=json&period=7day&limit=10';
+  var PERIODS    = [
+    { key: '7day',    label: 'Top Artists This Week' },
+    { key: '1month',  label: 'Top Artists This Month' },
+    { key: 'overall', label: 'Top Artists All Time' }
+  ];
+  var REFRESH_MS = 15 * 60 * 1000;
   var artistThumbsEl = document.getElementById('big3-artist-thumbs');
+  var artistLabelEl  = artistsEl.parentNode ? artistsEl.parentNode.querySelector('.rotating-label') : null;
+  var COLLAB_RE      = /,|feat\.|ft\.|\s+&\s+|\s+x\s+|\s+×\s+|presents?/i;
 
-  /**
-   * Normalize a Last.fm artist name to its primary credited artist.
-   * Strips collaborative suffixes: "Future, Metro Boomin, The Weeknd" → "Future"
-   *                               "Drake & 21 Savage" → "Drake"
-   *                               "Travis Scott ft. The Weeknd" → "Travis Scott"
-   */
   function _primaryArtist(rawName) {
     if (!rawName) return '';
     return rawName
-      .split(/\s*,\s*/)[0]           // comma: "A, B, C" → "A"
-      .split(/\s+&\s+/)[0]           // ampersand: "A & B" → "A"
-      .split(/\s+x\s+/i)[0]          // "A x B" → "A"
-      .split(/\s+×\s+/)[0]           // "A × B" → "A"
-      .split(/\s+(?:ft\.?|feat\.?|with|presents?)\s+/i)[0]  // "A ft. B" → "A"
+      .split(/\s*,\s*/)[0]
+      .split(/\s+&\s+/)[0]
+      .split(/\s+x\s+/i)[0]
+      .split(/\s+×\s+/)[0]
+      .split(/\s+(?:ft\.?|feat\.?|with|presents?)\s+/i)[0]
       .trim();
   }
 
-  function fetchArtists() {
-    fetch(LASTFM_URL)
-      .then(function(r) { return r.json(); })
+  function _pickTop3(list) {
+    var seen = {};
+    var out  = [];
+    function push(name, playcount) {
+      var key = (name || '').toLowerCase();
+      if (!key || seen[key] || out.length >= 3) return;
+      seen[key] = true;
+      out.push({ name: name, playcount: playcount });
+    }
+    list.forEach(function(a) {
+      if (a && a.name && !COLLAB_RE.test(a.name)) push(a.name, a.playcount);
+    });
+    if (out.length < 3) {
+      list.forEach(function(a) {
+        if (a && a.name && COLLAB_RE.test(a.name)) push(_primaryArtist(a.name), a.playcount);
+      });
+    }
+    return out;
+  }
+
+  function _fetchTopArtists(period) {
+    var url = 'https://ws.audioscrobbler.com/2.0/?method=user.gettopartists&user=' + encodeURIComponent(USER) +
+              '&api_key=' + API_KEY + '&format=json&period=' + period + '&limit=15&_t=' + Date.now();
+    return fetch(url, { cache: 'no-store' })
+      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function(data) {
         if (data.error) throw new Error(data.message || 'Last.fm error');
-        if (!data.topartists || !data.topartists.artist) throw new Error('No artist data');
-
-        var rawArtists = data.topartists.artist;
-        var artistArr  = Array.isArray(rawArtists) ? rawArtists : [rawArtists];
-
-        // Skip collaborative credits entirely (e.g. "Future, Metro Boomin & The Weeknd")
-        // Normalising to the first name still inflates wrong solo artists.
-        // Only count entries that are genuinely a single artist.
-        var seen = {};
-        var top3 = [];
-        for (var i = 0; i < artistArr.length && top3.length < 3; i++) {
-          var a = artistArr[i];
-          if (!a || !a.name) continue;
-          // Detect collab: comma, ampersand, ft., feat., " x ", ×, presents
-          if (/,|feat\.|ft\.|\s+&\s+|\s+x\s+|\s+×\s+|presents?/i.test(a.name)) continue;
-          var key = a.name.toLowerCase();
-          if (seen[key]) continue;
-          seen[key] = true;
-          top3.push({ name: a.name, playcount: a.playcount });
-        }
-
-        if (top3 && top3.length) {
-          // 1. Render names text — use bullet separator to avoid confusion with artist names containing commas
-          var names = top3.map(function(a, idx) {
-            return (idx + 1) + '. ' + (a && a.name ? a.name : 'Unknown Artist');
-          }).join(' · ');
-          artistsEl.textContent = names;
-
-          if (artistThumbsEl) {
-            artistThumbsEl.innerHTML = '';
-
-            // 2. Prepare cards and fetch images in parallel
-            var promises = top3.map(function(a) {
-              if (!a) return Promise.resolve(null);
-              
-              var wrap = document.createElement('div');
-              wrap.className = 'artist-thumb-card';
-              wrap.title     = a.name;
-
-              var emojiEl = document.createElement('div');
-              emojiEl.className   = 'artist-thumb-emoji';
-              emojiEl.textContent = '\ud83c\udfb5';
-              wrap.appendChild(emojiEl);
-              artistThumbsEl.appendChild(wrap);
-
-              return _artistImage(a.name).then(function(imgUrl) {
-                return { wrap: wrap, emojiEl: emojiEl, imgUrl: imgUrl, name: a.name };
-              });
-            });
-
-            Promise.all(promises).then(function(results) {
-              results.forEach(function(res) {
-                if (res && res.imgUrl && res.emojiEl.parentNode) {
-                  var img = document.createElement('img');
-                  img.className = 'artist-thumb-img';
-                  img.src       = res.imgUrl;
-                  img.alt       = res.name;
-                  img.loading   = 'lazy';
-                  img.onerror   = function() { this.style.display = 'none'; };
-                  res.emojiEl.parentNode.replaceChild(img, res.emojiEl);
-                }
-              });
-            });
-          }
-        }
-      })
-      .catch(function(err) {
-        console.warn('Last.fm fetch failed:', err.message);
-        if (artistsEl) artistsEl.textContent = 'Refresh to load artists';
-        if (artistThumbsEl) artistThumbsEl.innerHTML = '<div class="currently-into-thumb-placeholder">\ud83c\udfb5</div>';
+        var raw = data.topartists && data.topartists.artist;
+        if (!raw) return [];
+        return _pickTop3(Array.isArray(raw) ? raw : [raw]);
       });
   }
+
+  function _renderArtists(top3, label) {
+    artistsEl.textContent = top3.map(function(a, idx) { return (idx + 1) + '. ' + a.name; }).join(' · ');
+    if (artistLabelEl) artistLabelEl.textContent = label;
+    if (!artistThumbsEl) return;
+
+    artistThumbsEl.innerHTML = '';
+    top3.forEach(function(a) {
+      var wrap = document.createElement('div');
+      wrap.className = 'artist-thumb-card';
+      wrap.title     = a.name;
+
+      var emojiEl = document.createElement('div');
+      emojiEl.className   = 'artist-thumb-emoji';
+      emojiEl.textContent = '\ud83c\udfb5';
+      wrap.appendChild(emojiEl);
+      artistThumbsEl.appendChild(wrap);
+
+      _artistImage(a.name).then(function(imgUrl) {
+        if (!imgUrl || !emojiEl.parentNode) return;
+        var img = document.createElement('img');
+        img.className = 'artist-thumb-img';
+        img.alt       = a.name;
+        img.decoding  = 'async';
+        img.referrerPolicy = 'no-referrer';
+        img.onload    = function() { if (emojiEl.parentNode) emojiEl.parentNode.replaceChild(img, emojiEl); };
+        img.onerror   = function() { img.remove(); };
+        img.src       = imgUrl;
+      });
+    });
+  }
+
+  function _loadArtists(i) {
+    var period = PERIODS[i];
+    return _fetchTopArtists(period.key).then(function(top3) {
+      if (top3.length < 3 && i < PERIODS.length - 1) return _loadArtists(i + 1);
+      if (!top3.length) throw new Error('No artists for any period');
+      _renderArtists(top3, period.label);
+    });
+  }
+
+  function fetchArtists() {
+    _loadArtists(0).catch(function(err) {
+      console.warn('Last.fm top artists failed:', err.message);
+      if (artistsEl.textContent.indexOf('1. ') === 0) return;
+      artistsEl.textContent = 'Could not load artists';
+      if (artistThumbsEl) artistThumbsEl.innerHTML = '<div class="currently-into-thumb-placeholder">\ud83c\udfb5</div>';
+    });
+  }
   fetchArtists();
+  setInterval(function() { if (!document.hidden) fetchArtists(); }, REFRESH_MS);
 
   /* ── WATCHLIST (Dynamic provider API + local fallback) ── */
   function mergeWatchlistItems(dynamicItems, fallbackItems) {

@@ -264,14 +264,38 @@ function createWaveEngine(canvas) {
   const ptr = { nx: 0, ny: 0, x: 0, y: 0, inside: false };
   attachPointerTracker(container || canvas, ptr);
 
-  const tags = ['API', 'RAG', 'SQL', 'C++', 'AWS'];
-  const ribbons = [
-    { ampNorm: 0.16, freq: 0.019, speed: 1.35, color: 'rgba(217, 119, 6, 0.78)', width: 2.0, phase: 0, tagIdx: 0, xNorm: 0.24 },
-    { ampNorm: 0.13, freq: 0.024, speed: 1.08, color: 'rgba(79, 70, 229, 0.62)', width: 1.6, phase: 1.4, tagIdx: 2, xNorm: 0.71 },
-    { ampNorm: 0.10, freq: 0.029, speed: 0.85, color: 'rgba(245, 158, 11, 0.34)', width: 1.15, phase: 2.8, tagIdx: 1, xNorm: 0.48 },
-    { ampNorm: 0.08, freq: 0.015, speed: 1.18, color: 'rgba(18, 18, 18, 0.24)', width: 1.0, phase: 4.1, tagIdx: 3, xNorm: 0.85 },
-    { ampNorm: 0.06, freq: 0.034, speed: 0.72, color: 'rgba(99, 102, 241, 0.24)', width: 0.9, phase: 5.3, tagIdx: 4, xNorm: 0.12 },
+  const TAG_POOLS = [
+    ['REST API', 'FastAPI', 'Node.js', 'Express', 'GraphQL', 'RAG', 'LLM', 'LangChain', 'Embeddings', 'Docker', 'AWS EC2', 'Vercel', 'TypeScript', 'React'],
+    ['SQL', 'PostgreSQL', 'MySQL', 'AWS RDS', 'Pandas', 'NumPy', 'scikit-learn', 'PyTorch', 'Python', 'Redis', 'ETL', 'Chart.js', 'C++', 'Git'],
   ];
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  };
+  const nextTag = (rib) => {
+    if (!rib.queue || !rib.queue.length) {
+      let q = shuffle(TAG_POOLS[rib.pool]);
+      if (q[q.length - 1] === rib.tag) q.reverse();
+      rib.queue = q;
+    }
+    rib.tag = rib.queue.pop();
+  };
+  const ribbons = [
+    { ampNorm: 0.16, freq: 0.019, speed: 1.35, color: 'rgba(217, 119, 6, 0.78)', width: 2.0, phase: 0, pool: 0, xNorm: 0.24 },
+    { ampNorm: 0.13, freq: 0.024, speed: 1.08, color: 'rgba(79, 70, 229, 0.62)', width: 1.6, phase: 1.4, pool: 1, xNorm: 0.71 },
+    { ampNorm: 0.10, freq: 0.029, speed: 0.85, color: 'rgba(245, 158, 11, 0.34)', width: 1.15, phase: 2.8, xNorm: 0.48 },
+    { ampNorm: 0.08, freq: 0.015, speed: 1.18, color: 'rgba(18, 18, 18, 0.24)', width: 1.0, phase: 4.1, xNorm: 0.85 },
+    { ampNorm: 0.06, freq: 0.034, speed: 0.72, color: 'rgba(99, 102, 241, 0.24)', width: 0.9, phase: 5.3, xNorm: 0.12 },
+  ];
+  ribbons.forEach((rib) => {
+    rib.t = rib.phase;
+    rib.prevX = rib.xNorm;
+    if (rib.pool !== undefined) nextTag(rib);
+  });
 
   return {
     resize() { fitCanvas(canvas, state); },
@@ -300,9 +324,12 @@ function createWaveEngine(canvas) {
 
       ribbons.forEach((rib, wi) => {
         if (!reduced) {
+          rib.prevX = rib.xNorm;
           rib.xNorm = (rib.xNorm + 0.11 * state.dirVel * dt + 10) % 1;
+          rib.t += dt * rib.speed * state.dirVel;
+          if (rib.pool !== undefined && Math.abs(rib.xNorm - rib.prevX) > 0.5) nextTag(rib);
         }
-        const t = reduced ? 0.5 : elapsed * rib.speed * state.dirVel + rib.phase;
+        const t = reduced ? 0.5 : rib.t;
         const amp = Math.max(7, h * rib.ampNorm);
         const freq = isStage ? rib.freq * 0.88 : rib.freq * 1.55;
         const deflectMag = isStage ? 32 : 9;
@@ -344,16 +371,14 @@ function createWaveEngine(canvas) {
             ctx.arc(hx, hy, isStage ? (wi === 0 ? 4.2 : 3.3) : 2.1, 0, Math.PI * 2);
             ctx.fill();
 
-            if (!reduced && rib.xNorm < 0.015) {
-              rib.tagIdx = (rib.tagIdx + 1) % tags.length;
-            }
             if (isStage) {
               ctx.shadowBlur = 0;
               ctx.font = '600 9.5px "JetBrains Mono", monospace';
               ctx.fillStyle = wi === 0 ? '#92400E' : '#3730A3';
               ctx.textBaseline = 'bottom';
-              const labelX = Math.min(w - 28, Math.max(10, hx - 10));
-              ctx.fillText(tags[rib.tagIdx], labelX, Math.max(14, hy - 8));
+              const tw = ctx.measureText(rib.tag).width;
+              const labelX = Math.min(w - tw - 6, Math.max(6, hx - 10));
+              ctx.fillText(rib.tag, labelX, Math.max(14, hy - 8));
             }
             ctx.restore();
           }
