@@ -33,7 +33,7 @@
   color: inherit; 
   transition: all 0.22s cubic-bezier(0.16,1,0.3,1); 
   position: relative; 
-  border-radius: 0px;
+  border-radius: 8px;
   border: 1.5px solid rgba(18, 18, 18, 0.08);
   background: rgba(255, 255, 255, 0.95);
   box-shadow: 2px 2px 0px rgba(18, 18, 18, 0.04);
@@ -46,7 +46,7 @@
   box-shadow: 3px 3px 0px #D51007; 
   transform: translateY(-1px); 
 }
-.lastfm-track-art-wrap { width: 38px; height: 38px; flex-shrink: 0; border-radius: 0px; overflow: hidden; border: 1.5px solid rgba(18, 18, 18, 0.10); background: rgba(18, 18, 18, 0.05); display: flex; align-items: center; justify-content: center; }
+.lastfm-track-art-wrap { width: 38px; height: 38px; flex-shrink: 0; border-radius: 6px; overflow: hidden; border: 1.5px solid rgba(18, 18, 18, 0.10); background: rgba(18, 18, 18, 0.05); display: flex; align-items: center; justify-content: center; }
 .lastfm-track-art { width: 100%; height: 100%; object-fit: cover; }
 .lastfm-track-art--placeholder { font-size: 1.1rem; opacity: 0.5; color: #121212; }
 
@@ -56,7 +56,7 @@
 .lastfm-track-time { font-size: 0.58rem; color: rgba(18, 18, 18, 0.50); font-family: 'JetBrains Mono', monospace; flex-shrink: 0; text-align: right; }
 .lastfm-now-playing { display: inline-flex; align-items: center; gap: 4px; font-size: 0.60rem; font-weight: 700; color: var(--lastfm-clr, #D51007); text-transform: uppercase; letter-spacing: 0.06em; }
 .lastfm-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; }
-.lastfm-eq span { display: inline-block; width: 2px; background: var(--lastfm-clr, #D51007); border-radius: 0px; animation: eq-bounce 0.8s ease-in-out infinite; }
+.lastfm-eq span { display: inline-block; width: 2px; background: var(--lastfm-clr, #D51007); border-radius: 1px; animation: eq-bounce 0.8s ease-in-out infinite; }
 .lastfm-eq span:nth-child(1) { animation-delay: 0s;    height: 40%; }
 .lastfm-eq span:nth-child(2) { animation-delay: 0.15s; height: 80%; }
 .lastfm-eq span:nth-child(3) { animation-delay: 0.3s;  height: 60%; }
@@ -64,7 +64,7 @@
 @keyframes eq-bounce { 0%, 100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
 .lastfm-loading { display: flex; align-items: center; gap: 10px; padding: 14px 14px; font-size: 0.74rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
 .lastfm-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 14px; }
-.lastfm-bars span { display: inline-block; width: 2.5px; background: #D51007; border-radius: 0px; opacity: 0.6; animation: eq-bounce 0.7s ease-in-out infinite; }
+.lastfm-bars span { display: inline-block; width: 2.5px; background: #D51007; border-radius: 2px; opacity: 0.6; animation: eq-bounce 0.7s ease-in-out infinite; }
 .lastfm-bars span:nth-child(1) { animation-delay: 0s; }
 .lastfm-bars span:nth-child(2) { animation-delay: 0.18s; }
 .lastfm-bars span:nth-child(3) { animation-delay: 0.36s; }

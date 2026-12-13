@@ -1080,8 +1080,35 @@
     min-height: 30px !important;
   }
 
+  .barca-top-row {
+    gap: 5px !important;
+    margin-bottom: 2px !important;
+    padding: 0 !important;
+  }
+
+  .barca-comp-logo {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
+  }
+
+  .barca-top-row .rotating-label {
+    font-size: 0.56rem !important;
+  }
+
+  .match-timeframe {
+    font-size: 0.48rem !important;
+    padding: 1px 4px !important;
+  }
+
+  .barca-result-pill {
+    font-size: 0.52rem !important;
+    padding: 1.5px 6px !important;
+  }
+
   .score-team-info {
-    max-width: 90px !important;
+    flex: 0 1 auto !important;
+    max-width: 58% !important;
     gap: 4px !important;
   }
 
@@ -1105,9 +1132,11 @@
   }
 
   .score-row-scorer {
-    font-size: 0.45rem !important;
-    max-width: 100px !important;
-    margin: 0 4px !important;
+    font-size: 0.46rem !important;
+    flex: 1 1 auto !important;
+    max-width: none !important;
+    text-align: right !important;
+    margin: 0 3px !important;
     color: #4A5568 !important;
     font-weight: 700 !important;
   }

@@ -1079,14 +1079,6 @@ function _starsHTML(starsStr) {
     // Identity column layout: competition logo + dynamic headline on left, emphasized status tag on right
     barcaItem.innerHTML =
       '<div class="barca-scorecard-wrap">' +
-        '<div class="barca-top-row">' +
-          '<div class="barca-top-left">' +
-            compLogoHtml +
-            '<span class="rotating-label currently-into-label">' + headerLabel + '</span>' +
-            (subInfoLine ? '<span class="match-timeframe">' + subInfoLine + '</span>' : '') +
-          '</div>' +
-          resultBadgeHtml +
-        '</div>' +
         '<div class="barca-content-layout-hybrid">' +
           '<div class="barca-identity-side">' +
             '<div class="barca-logo-wrap">' +
@@ -1099,6 +1091,14 @@ function _starsHTML(starsStr) {
              '</div>' +
           '</div>' +
           '<div class="barca-score-rows-side">' +
+            '<div class="barca-top-row">' +
+              '<div class="barca-top-left">' +
+                compLogoHtml +
+                '<span class="rotating-label currently-into-label">' + headerLabel + '</span>' +
+                (subInfoLine ? '<span class="match-timeframe">' + subInfoLine + '</span>' : '') +
+              '</div>' +
+              resultBadgeHtml +
+            '</div>' +
             '<div class="score-row-mini is-home-row is-host">' +
               '<div class="score-team-info">' +
                 '<img src="' + logo1 + '" class="tiny-logo" alt="' + team1 + '">' +

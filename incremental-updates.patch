@@ -1,0 +1,1104 @@
+diff --git a/components/contact.html b/components/contact.html
+index 02bed08..721c96b 100644
+--- a/components/contact.html
++++ b/components/contact.html
+@@ -82,18 +82,18 @@
+                     </div>
+                     <div class="spotify-track-wrap" id="spotify-track-wrap">
+                         <div class="spotify-skeleton-wrap">
+-                            <div class="skeleton-box" style="width:min(210px, 58vw); height:min(210px, 58vw); border-radius:0px; border:1.5px solid rgba(18,18,18,0.08);"></div>
++                            <div class="skeleton-box" style="width:min(210px, 58vw); height:min(210px, 58vw); border-radius:12px; border:1.5px solid rgba(18,18,18,0.08);"></div>
+                             <div style="width:100%; display:flex; flex-direction:column; align-items:center; gap:8px; margin:16px 0 10px;">
+                                 <div class="skeleton-box" style="width:65%; height:16px;"></div>
+                                 <div class="skeleton-box" style="width:40%; height:12px;"></div>
+                             </div>
+-                            <div class="skeleton-box" style="width:100%; height:6px; border-radius:0px; margin-bottom:14px;"></div>
++                            <div class="skeleton-box" style="width:100%; height:6px; border-radius:99px; margin-bottom:14px;"></div>
+                             <div style="width:100%; display:flex; align-items:center; justify-content:space-around; padding:0 8px;">
+-                                <div class="skeleton-box" style="width:18px; height:18px; border-radius:0px;"></div>
+-                                <div class="skeleton-box" style="width:20px; height:20px; border-radius:0px;"></div>
+-                                <div class="skeleton-box" style="width:46px; height:46px; border-radius:0px;"></div>
+-                                <div class="skeleton-box" style="width:20px; height:20px; border-radius:0px;"></div>
+-                                <div class="skeleton-box" style="width:18px; height:18px; border-radius:0px;"></div>
++                                <div class="skeleton-box" style="width:18px; height:18px; border-radius:4px;"></div>
++                                <div class="skeleton-box" style="width:20px; height:20px; border-radius:4px;"></div>
++                                <div class="skeleton-box" style="width:46px; height:46px; border-radius:50%;"></div>
++                                <div class="skeleton-box" style="width:20px; height:20px; border-radius:4px;"></div>
++                                <div class="skeleton-box" style="width:18px; height:18px; border-radius:4px;"></div>
+                             </div>
+                         </div>
+                     </div>
+@@ -168,11 +168,11 @@
+                             <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                         </svg>
+                         <span style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#121212;">Latest Post</span>
+-                        <span class="li-live-dot" style="width:6px;height:6px;border-radius:0px;background:#0A66C2;box-shadow:0 0 6px #0A66C2;margin-left:auto;flex-shrink:0;"></span>
++                        <span class="li-live-dot" style="width:6px;height:6px;border-radius:50%;background:#0A66C2;box-shadow:0 0 6px #0A66C2;margin-left:auto;flex-shrink:0;"></span>
+                     </div>
+                     <div id="li-post-snippet" style="display:flex;flex-direction:column;gap:6px;">
+                         <div class="li-profile-mini" style="display:flex;align-items:center;gap:8px;">
+-                            <div class="li-avatar-wrap" style="width:26px;height:26px;border-radius:0px;background:#0A66C2;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;flex-shrink:0;">MA</div>
++                            <div class="li-avatar-wrap" style="width:26px;height:26px;border-radius:50%;background:#0A66C2;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;flex-shrink:0;">MA</div>
+                             <div style="min-width:0;flex:1;">
+                                 <div class="li-profile-name" style="font-size:0.68rem;font-weight:700;color:#121212;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Muhammad Asad Khan</div>
+                                 <div class="li-profile-headline" style="font-size:0.55rem;color:rgba(18,18,18,0.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">CS Student @ UBIT · <span class="li-post-time">recently</span></div>
+@@ -190,10 +190,10 @@
+                 <div class="xp-widget glass-card" id="xp-widget" style="padding:10px 14px;">
+                     <div class="xp-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                         <span class="xp-label" style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#121212;">Visitor XP</span>
+-                        <span class="xp-level" id="xp-level-badge" style="font-size:0.72rem;font-weight:800;color:#B45309;background:rgba(245,158,11,0.12);padding:2px 8px;border-radius:0px;border:1px solid rgba(245,158,11,0.25);">Lv.5</span>
++                        <span class="xp-level" id="xp-level-badge" style="font-size:0.72rem;font-weight:800;color:#B45309;background:rgba(245,158,11,0.12);padding:2px 8px;border-radius:12px;border:1px solid rgba(245,158,11,0.25);">Lv.5</span>
+                     </div>
+-                    <div class="xp-bar-wrap" style="height:6px;background:rgba(18,18,18,0.08);border-radius:0px;overflow:hidden;margin-bottom:6px;">
+-                        <div class="xp-bar-fill" id="xp-bar" style="height:100%;background:#F59E0B;border-radius:0px;width:25%;transition:width 0.4s ease;"></div>
++                    <div class="xp-bar-wrap" style="height:6px;background:rgba(18,18,18,0.08);border-radius:3px;overflow:hidden;margin-bottom:6px;">
++                        <div class="xp-bar-fill" id="xp-bar" style="height:100%;background:#F59E0B;border-radius:3px;width:25%;transition:width 0.4s ease;"></div>
+                     </div>
+                     <div class="xp-meta" style="display:flex;justify-content:space-between;font-size:0.65rem;color:rgba(18,18,18,0.55);font-family:'JetBrains Mono',monospace;">
+                         <span id="xp-count-label">Visit #13 on this device</span>
+@@ -210,10 +210,10 @@
+             <div class="card glass-card currently-into-card activity-bar-fullwidth" id="activity-hub-card" style="padding:14px 18px; width:100%; box-sizing:border-box;">
+                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                     <div style="display:flex;align-items:center;gap:8px;">
+-                        <span class="status-dot" style="width:7px;height:7px;border-radius:0px;background:#F59E0B;box-shadow:0 0 8px #F59E0B;display:inline-block;"></span>
++                        <span class="status-dot" style="width:7px;height:7px;border-radius:50%;background:#F59E0B;box-shadow:0 0 8px #F59E0B;display:inline-block;"></span>
+                         <p class="card-label" style="color:#B45309;font-weight:700;margin:0;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;">Currently Into</p>
+                     </div>
+-                    <span class="pulse-tag live-tag" style="background:rgba(245,158,11,0.12);color:#B45309;border:1px solid rgba(245,158,11,0.3);padding:2px 8px;border-radius:0px;font-size:0.62rem;font-weight:700;letter-spacing:0.06em;">LIVE FEED</span>
++                    <span class="pulse-tag live-tag" style="background:rgba(245,158,11,0.12);color:#B45309;border:1px solid rgba(245,158,11,0.3);padding:2px 8px;border-radius:20px;font-size:0.62rem;font-weight:700;letter-spacing:0.06em;">LIVE FEED</span>
+                 </div>
+ 
+                 <div class="rotating-widget" id="rotating-widget">
+@@ -254,8 +254,8 @@
+                             <span class="rotating-label currently-into-label" id="tv-tracking-status">Currently Watching Series</span>
+                             <h3 class="rotating-value currently-into-value" id="tv-tracking-title">Young Justice</h3>
+                             <div class="tv-progress-container" id="tv-progress-wrap" style="margin-top:6px;">
+-                                <div class="tv-progress-bar" style="height:5px;background:rgba(18,18,18,0.08);border-radius:0px;width:100%;overflow:hidden;">
+-                                    <div id="tv-progress-fill" style="height:100%;background:#F59E0B;width:60%;border-radius:0px;transition:width 0.5s ease;"></div>
++                                <div class="tv-progress-bar" style="height:5px;background:rgba(18,18,18,0.08);border-radius:3px;width:100%;overflow:hidden;">
++                                    <div id="tv-progress-fill" style="height:100%;background:#F59E0B;width:60%;border-radius:3px;transition:width 0.5s ease;"></div>
+                                 </div>
+                             </div>
+                         </div>
+@@ -280,7 +280,7 @@
+                             <h3 class="rotating-value currently-into-value" id="reading-title">Designing Data-Intensive Applications</h3>
+                         </div>
+                         <div class="currently-into-action desktop-only">
+-                            <span class="activity-status-tag" style="color:#B45309;border:1px solid rgba(245,158,11,0.3);padding:4px 10px;border-radius:0px;font-size:0.7rem;font-weight:600;">In Progress</span>
++                            <span class="activity-status-tag" style="color:#B45309;border:1px solid rgba(245,158,11,0.3);padding:4px 10px;border-radius:4px;font-size:0.7rem;font-weight:600;">In Progress</span>
+                         </div>
+                     </div>
+ 
+@@ -295,12 +295,12 @@
+                             <span class="rotating-label currently-into-label">Watching Football</span>
+                             <h3 class="rotating-value currently-into-value" id="barca-score-static">FC Barcelona Matchday</h3>
+                             <div class="currently-into-meta">
+-                                <span class="currently-into-pill" style="color:#004D98;border-color:rgba(0,77,152,0.25);background:rgba(0,77,152,0.06);font-size:0.7rem;padding:2px 8px;border-radius:0px;">Culér &middot; Blaugrana</span>
++                                <span class="currently-into-pill" style="color:#004D98;border-color:rgba(0,77,152,0.25);background:rgba(0,77,152,0.06);font-size:0.7rem;padding:2px 8px;border-radius:4px;">Culér &middot; Blaugrana</span>
+                                 <span class="currently-into-sub" style="font-size:0.7rem;color:rgba(18,18,18,0.55);">La Liga / UCL</span>
+                             </div>
+                         </div>
+                         <div class="currently-into-action desktop-only">
+-                            <span class="activity-status-tag" style="color:#004D98;border:1px solid rgba(0,77,152,0.25);padding:4px 10px;border-radius:0px;font-size:0.7rem;font-weight:600;">Official Supporter</span>
++                            <span class="activity-status-tag" style="color:#004D98;border:1px solid rgba(0,77,152,0.25);padding:4px 10px;border-radius:4px;font-size:0.7rem;font-weight:600;">Official Supporter</span>
+                         </div>
+                     </div>
+ 
+diff --git a/css/mobile.css b/css/mobile.css
+index ad017d1..b565d25 100644
+--- a/css/mobile.css
++++ b/css/mobile.css
+@@ -1080,8 +1080,35 @@
+     min-height: 30px !important;
+   }
+ 
++  .barca-top-row {
++    gap: 5px !important;
++    margin-bottom: 2px !important;
++    padding: 0 !important;
++  }
++
++  .barca-comp-logo {
++    width: 15px !important;
++    height: 15px !important;
++    min-width: 15px !important;
++  }
++
++  .barca-top-row .rotating-label {
++    font-size: 0.56rem !important;
++  }
++
++  .match-timeframe {
++    font-size: 0.48rem !important;
++    padding: 1px 4px !important;
++  }
++
++  .barca-result-pill {
++    font-size: 0.52rem !important;
++    padding: 1.5px 6px !important;
++  }
++
+   .score-team-info {
+-    max-width: 90px !important;
++    flex: 0 1 auto !important;
++    max-width: 58% !important;
+     gap: 4px !important;
+   }
+ 
+@@ -1105,9 +1132,11 @@
+   }
+ 
+   .score-row-scorer {
+-    font-size: 0.45rem !important;
+-    max-width: 100px !important;
+-    margin: 0 4px !important;
++    font-size: 0.46rem !important;
++    flex: 1 1 auto !important;
++    max-width: none !important;
++    text-align: right !important;
++    margin: 0 3px !important;
+     color: #4A5568 !important;
+     font-weight: 700 !important;
+   }
+diff --git a/css/modules/barca.css b/css/modules/barca.css
+index bafee5a..5b7be96 100644
+--- a/css/modules/barca.css
++++ b/css/modules/barca.css
+@@ -32,15 +32,15 @@
+   color: #1F2328 !important;
+ }
+ 
+-/* Top header row */
++/* Match context bar aligned directly above scoreboard rows */
+ .barca-top-row {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+-  gap: 10px;
++  gap: 8px;
+   width: 100%;
+-  max-width: 820px;
+-  margin: 0 auto 8px;
++  margin-bottom: 2px;
++  padding: 0 2px;
+   position: relative;
+   box-sizing: border-box;
+ }
+@@ -48,16 +48,16 @@
+ .barca-top-left {
+   display: flex;
+   align-items: center;
+-  gap: 8px;
++  gap: 7px;
+   min-width: 0;
+   flex: 1 1 auto;
+   flex-wrap: wrap;
+ }
+ 
+ .barca-comp-logo {
+-  width: 22px !important;
+-  height: 22px !important;
+-  min-width: 22px !important;
++  width: 20px !important;
++  height: 20px !important;
++  min-width: 20px !important;
+   object-fit: contain !important;
+   flex-shrink: 0;
+   display: block;
+@@ -68,9 +68,10 @@
+   align-items: center;
+   justify-content: center;
+   font-family: 'DM Mono', monospace !important;
+-  font-size: 0.56rem !important;
++  font-size: 0.54rem !important;
+   font-weight: 900 !important;
+   padding: 2px 5px !important;
++  border-radius: 3px !important;
+   background: rgba(0, 77, 152, 0.10) !important;
+   border: 1.5px solid #004D98 !important;
+   color: #004D98 !important;
+@@ -78,9 +79,12 @@
+ }
+ 
+ .barca-top-row .rotating-label {
+-  margin-bottom: 0;
++  margin-bottom: 0 !important;
+   display: inline-flex;
+   align-items: center;
++  font-size: 0.68rem !important;
++  letter-spacing: 0.08em !important;
++  white-space: nowrap;
+ }
+ 
+ .barca-top-row .currently-into-label::before {
+@@ -89,17 +93,17 @@
+ }
+ 
+ .match-timeframe {
+-  color: #1F2328 !important;
+-  background: #FFC700 !important;
+-  border: 1.5px solid #1F2328 !important;
+-  font-weight: 900 !important;
++  color: #4A5568 !important;
++  background: rgba(31, 35, 40, 0.06) !important;
++  border: 1px solid rgba(31, 35, 40, 0.15) !important;
++  font-weight: 700 !important;
+   font-size: 0.58rem !important;
+-  padding: 1.5px 7px !important;
+-  border-radius: 0px !important;
+-  box-shadow: 1px 1px 0px #1F2328 !important;
++  padding: 1.5px 6px !important;
++  border-radius: 4px !important;
+   text-transform: uppercase !important;
+   font-family: 'DM Mono', 'JetBrains Mono', monospace !important;
+   letter-spacing: 0.04em !important;
++  white-space: nowrap;
+ }
+ 
+ /* Emotion badge in top right corner */
+@@ -161,7 +165,7 @@
+   font-size: 0.70rem !important;
+   font-weight: 900 !important;
+   padding: 3px 12px !important;
+-  border-radius: 0px !important;
++  border-radius: 4px !important;
+   background: #FFC700 !important;
+   border: 1.5px solid #1F2328 !important;
+   color: #1F2328 !important;
+@@ -229,7 +233,7 @@
+   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03) !important;
+   color: #1F2328 !important;
+   padding: 8px 16px !important;
+-  border-radius: 0px !important;
++  border-radius: 8px !important;
+   width: 100%;
+   box-sizing: border-box;
+   min-height: 44px;
+@@ -281,7 +285,7 @@
+   font-size: 0.48rem !important;
+   font-weight: 900 !important;
+   padding: 1px 5px !important;
+-  border-radius: 0px !important;
++  border-radius: 3px !important;
+   background: #FFC700 !important;
+   border: 1.5px solid #1F2328 !important;
+   box-shadow: 1px 1px 0px #1F2328 !important;
+@@ -331,7 +335,7 @@
+   height: 10px;
+   background: #D32F2F !important;
+   border: 1px solid #1F2328 !important;
+-  border-radius: 0px;
++  border-radius: 1.5px;
+   vertical-align: middle;
+ }
+ 
+@@ -353,7 +357,7 @@
+   font-size: 0.54rem !important;
+   font-weight: 900 !important;
+   padding: 2px 7px !important;
+-  border-radius: 0px !important;
++  border-radius: 4px !important;
+   margin-left: 6px !important;
+   background: #A50044 !important;
+   color: #FFFFFF !important;
+@@ -428,10 +432,31 @@
+     min-height: 32px !important;
+   }
+ 
++  .barca-top-row {
++    gap: 6px;
++    margin-bottom: 2px;
++    padding: 0;
++  }
++  .barca-comp-logo {
++    width: 16px !important;
++    height: 16px !important;
++    min-width: 16px !important;
++  }
++  .barca-top-row .rotating-label {
++    font-size: 0.58rem !important;
++  }
++  .match-timeframe {
++    font-size: 0.50rem !important;
++    padding: 1px 4px !important;
++  }
++  .barca-result-pill {
++    font-size: 0.54rem !important;
++    padding: 2px 6px !important;
++  }
+   .score-team-info {
+-    flex: 1 1 auto !important;
++    flex: 0 1 auto !important;
+     min-width: 0 !important;
+-    max-width: none !important;
++    max-width: 55% !important;
+     gap: 5px !important;
+   }
+ 
+@@ -487,7 +512,7 @@
+   }
+ 
+   .score-team-info {
+-    max-width: 86px;
++    max-width: 58% !important;
+   }
+ 
+   .score-team-abbr {
+@@ -516,16 +541,16 @@
+   }
+ }
+ 
+ /* ── Result Pill (Emphasized Status Tag aligned with right edge of scoreboard) ── */
+ .barca-result-pill {
+   display: inline-flex;
+   align-items: center;
+   gap: 5px;
+   font-family: 'DM Mono', 'JetBrains Mono', monospace !important;
+-  font-size: 0.64rem !important;
++  font-size: 0.62rem !important;
+   font-weight: 900 !important;
+-  padding: 3px 10px !important;
+-  border-radius: 0px !important;
++  padding: 2.5px 9px !important;
++  border-radius: 4px !important;
+   letter-spacing: 0.06em !important;
+   line-height: 1.15;
+   text-transform: uppercase !important;
+diff --git a/css/modules/clock-widget.css b/css/modules/clock-widget.css
+index 44f0fb0..6a7dde3 100644
+--- a/css/modules/clock-widget.css
++++ b/css/modules/clock-widget.css
+@@ -22,7 +22,7 @@
+   width: 58px; height: 58px; 
+   flex-shrink: 0; 
+   background: radial-gradient(circle at center, rgba(245, 158, 11, 0.12) 0%, transparent 70%);
+-  border-radius: 0px;
++  border-radius: 50%;
+   padding: 2px;
+ }
+ .clock-face svg { width: 100%; height: 100%; filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.35)); }
+@@ -32,6 +32,6 @@
+ .clock-time-label { font-size: 0.65rem; color: #F59E0B; font-family: 'JetBrains Mono', monospace; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+ .clock-prime-time { font-size: 1.4rem; font-weight: 800; color: #121212; letter-spacing: -0.01em; font-family: 'JetBrains Mono', monospace; }
+ .clock-sub { font-size: 0.72rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-top: 4px; line-height: 1.4; border-left: 2px solid #F59E0B; padding-left: 8px; }
+-.clock-bar-row { display: flex; gap: 3px; margin-top: 8px; height: 3px; border-radius: 0px; overflow: hidden; background: rgba(18, 18, 18, 0.08); }
++.clock-bar-row { display: flex; gap: 3px; margin-top: 8px; height: 3px; border-radius: 2px; overflow: hidden; background: rgba(18, 18, 18, 0.08); }
+ .clock-bar-seg { flex: 1; transition: background 0.6s; }
+ .clock-bar-seg.active { background: #F59E0B; box-shadow: 0 0 6px #F59E0B; }
+diff --git a/css/modules/currently-into.css b/css/modules/currently-into.css
+index 37e3d38..bf15c23 100644
+--- a/css/modules/currently-into.css
++++ b/css/modules/currently-into.css
+@@ -71,7 +71,7 @@
+ .currently-into-thumb {
+   width: 60px;
+   height: 86px;
+-  border-radius: 0px;
++  border-radius: 6px;
+   object-fit: cover;
+   flex-shrink: 0;
+   border: 1.5px solid rgba(18, 18, 18, 0.12);
+@@ -87,7 +87,7 @@
+ .currently-into-thumb-placeholder {
+   width: 60px;
+   height: 86px;
+-  border-radius: 0px;
++  border-radius: 6px;
+   background: rgba(245, 158, 11, 0.08);
+   border: 1.5px solid rgba(245, 158, 11, 0.30);
+   box-shadow: 2.5px 2.5px 0px #F59E0B;
+@@ -162,7 +162,7 @@
+   font-weight: 700;
+   font-family: 'DM Mono', 'JetBrains Mono', monospace;
+   padding: 3px 10px;
+-  border-radius: 0px;
++  border-radius: 999px;
+   background: rgba(245, 158, 11, 0.10);
+   color: #92400E;
+   border: 1px solid rgba(245, 158, 11, 0.30);
+@@ -208,7 +208,7 @@
+   align-items: center;
+   gap: 8px;
+   padding: 10px 18px;
+-  border-radius: 0px;
++  border-radius: 999px;
+   font-size: 0.76rem;
+   font-weight: 700;
+   font-family: 'DM Mono', 'JetBrains Mono', monospace;
+@@ -232,7 +232,7 @@
+   font-weight: 700;
+   font-family: 'DM Mono', monospace;
+   padding: 6px 14px;
+-  border-radius: 0px;
++  border-radius: 999px;
+   background: rgba(18, 18, 18, 0.04);
+   color: rgba(18, 18, 18, 0.65);
+   border: 1px solid rgba(18, 18, 18, 0.12);
+@@ -278,7 +278,7 @@
+   content: '';
+   width: 7px; 
+   height: 7px; 
+-  border-radius: 0px; 
++  border-radius: 99px; 
+   background: rgba(18, 18, 18, 0.22);
+   transition: 
+     background 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
+@@ -298,7 +298,7 @@
+   background: #F59E0B;
+   width: 22px;
+   height: 7px;
+-  border-radius: 0px;
++  border-radius: 99px;
+   box-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
+ }
+ .r-dot:hover:not(.active)::before { 
+@@ -346,7 +346,7 @@
+ #big3-social-widget .media-thumb-card {
+   width: 44px !important;
+   height: 64px !important;
+-  border-radius: 0px !important;
++  border-radius: 6px !important;
+   border: 1.5px solid rgba(18, 18, 18, 0.12) !important;
+   box-shadow: 1.5px 1.5px 0px #F59E0B !important;
+   flex-shrink: 0 !important;
+@@ -395,7 +395,7 @@
+   align-items: center !important;
+   justify-content: center !important;
+   padding: 0 !important;
+-  border-radius: 0px !important;
++  border-radius: 50% !important;
+   position: relative !important;
+   overflow: visible !important;
+   box-sizing: border-box !important;
+@@ -435,7 +435,7 @@
+   font-weight: 800 !important;
+   line-height: 1 !important;
+   padding: 2px 5px !important;
+-  border-radius: 0px !important;
++  border-radius: 999px !important;
+   letter-spacing: 0.02em !important;
+   border: 1.5px solid #FFFFFF !important;
+   box-shadow: 0 2px 5px rgba(18, 18, 18, 0.18) !important;
+@@ -462,7 +462,7 @@
+ #big3-social-widget .footballer-emoji-avatar {
+   width: 100% !important;
+   height: 100% !important;
+-  border-radius: 0px !important;
++  border-radius: 50% !important;
+   border: none !important;
+   box-shadow: none !important;
+   object-fit: cover !important;
+@@ -479,7 +479,7 @@
+   text-align: center !important;
+   white-space: nowrap !important;
+   padding: 1px 5px !important;
+-  border-radius: 0px !important;
++  border-radius: 4px !important;
+ }
+ 
+ #big3-social-widget .medal-gold .footballer-name-label {
+@@ -520,7 +520,7 @@
+ #big3-social-widget .artist-thumb-emoji {
+   width: 44px !important;
+   height: 44px !important;
+-  border-radius: 0px !important;
++  border-radius: 8px !important;
+   border: 1.5px solid rgba(18, 18, 18, 0.15) !important;
+   box-shadow: 1.5px 1.5px 0px #F59E0B !important;
+   object-fit: cover !important;
+diff --git a/css/modules/lastfm-widget.css b/css/modules/lastfm-widget.css
+index 8003c3d..8f08e48 100644
+--- a/css/modules/lastfm-widget.css
++++ b/css/modules/lastfm-widget.css
+@@ -33,7 +33,7 @@
+   color: inherit; 
+   transition: all 0.22s cubic-bezier(0.16,1,0.3,1); 
+   position: relative; 
+-  border-radius: 0px;
++  border-radius: 8px;
+   border: 1.5px solid rgba(18, 18, 18, 0.08);
+   background: rgba(255, 255, 255, 0.95);
+   box-shadow: 2px 2px 0px rgba(18, 18, 18, 0.04);
+@@ -46,7 +46,7 @@
+   box-shadow: 3px 3px 0px #D51007; 
+   transform: translateY(-1px); 
+ }
+-.lastfm-track-art-wrap { width: 38px; height: 38px; flex-shrink: 0; border-radius: 0px; overflow: hidden; border: 1.5px solid rgba(18, 18, 18, 0.10); background: rgba(18, 18, 18, 0.05); display: flex; align-items: center; justify-content: center; }
++.lastfm-track-art-wrap { width: 38px; height: 38px; flex-shrink: 0; border-radius: 6px; overflow: hidden; border: 1.5px solid rgba(18, 18, 18, 0.10); background: rgba(18, 18, 18, 0.05); display: flex; align-items: center; justify-content: center; }
+ .lastfm-track-art { width: 100%; height: 100%; object-fit: cover; }
+ .lastfm-track-art--placeholder { font-size: 1.1rem; opacity: 0.5; color: #121212; }
+ 
+@@ -56,7 +56,7 @@
+ .lastfm-track-time { font-size: 0.58rem; color: rgba(18, 18, 18, 0.50); font-family: 'JetBrains Mono', monospace; flex-shrink: 0; text-align: right; }
+ .lastfm-now-playing { display: inline-flex; align-items: center; gap: 4px; font-size: 0.60rem; font-weight: 700; color: var(--lastfm-clr, #D51007); text-transform: uppercase; letter-spacing: 0.06em; }
+ .lastfm-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; }
+-.lastfm-eq span { display: inline-block; width: 2px; background: var(--lastfm-clr, #D51007); border-radius: 0px; animation: eq-bounce 0.8s ease-in-out infinite; }
++.lastfm-eq span { display: inline-block; width: 2px; background: var(--lastfm-clr, #D51007); border-radius: 1px; animation: eq-bounce 0.8s ease-in-out infinite; }
+ .lastfm-eq span:nth-child(1) { animation-delay: 0s;    height: 40%; }
+ .lastfm-eq span:nth-child(2) { animation-delay: 0.15s; height: 80%; }
+ .lastfm-eq span:nth-child(3) { animation-delay: 0.3s;  height: 60%; }
+@@ -64,7 +64,7 @@
+ @keyframes eq-bounce { 0%, 100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
+ .lastfm-loading { display: flex; align-items: center; gap: 10px; padding: 14px 14px; font-size: 0.74rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+ .lastfm-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 14px; }
+-.lastfm-bars span { display: inline-block; width: 2.5px; background: #D51007; border-radius: 0px; opacity: 0.6; animation: eq-bounce 0.7s ease-in-out infinite; }
++.lastfm-bars span { display: inline-block; width: 2.5px; background: #D51007; border-radius: 2px; opacity: 0.6; animation: eq-bounce 0.7s ease-in-out infinite; }
+ .lastfm-bars span:nth-child(1) { animation-delay: 0s; }
+ .lastfm-bars span:nth-child(2) { animation-delay: 0.18s; }
+ .lastfm-bars span:nth-child(3) { animation-delay: 0.36s; }
+diff --git a/css/modules/media-cards.css b/css/modules/media-cards.css
+index 2dd0357..06df274 100644
+--- a/css/modules/media-cards.css
++++ b/css/modules/media-cards.css
+@@ -7,7 +7,7 @@
+ .tv-progress-bar {
+     height: 4px;
+     background: rgba(255, 255, 255, 0.1);
+-    border-radius: 0px;
++    border-radius: 2px;
+     width: 100%;
+     overflow: hidden;
+ }
+@@ -17,7 +17,7 @@
+     width: 100%;
+     transform-origin: left center;
+     transform: scaleX(0);
+-    border-radius: 0px;
++    border-radius: 2px;
+     transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+     will-change: transform;
+     box-shadow: 0 0 8px var(--cyan);
+@@ -33,7 +33,7 @@
+ .player-headshot-thumb {
+     width: 48px;
+     height: 48px;
+-    border-radius: 0px;
++    border-radius: 50%;
+     border: 2px solid rgba(255, 255, 255, 0.15);
+     background: rgba(0, 0, 0, 0.3);
+     object-fit: cover;
+@@ -114,7 +114,7 @@
+ .footballer-headshot-img {
+     width: 60px;
+     height: 60px;
+-    border-radius: 0px;
++    border-radius: 50%;
+     border: 2px solid rgba(16, 185, 129, 0.3);
+     background: rgba(0, 0, 0, 0.4);
+     object-fit: cover;
+@@ -131,7 +131,7 @@
+ .footballer-emoji-avatar {
+     width: 60px;
+     height: 60px;
+-    border-radius: 0px;
++    border-radius: 50%;
+     border: 2px solid rgba(16, 185, 129, 0.3);
+     background: rgba(16, 185, 129, 0.08);
+     display: flex;
+@@ -179,7 +179,7 @@
+ .artist-thumb-img {
+     width: 52px;
+     height: 52px;
+-    border-radius: 0px;
++    border-radius: 8px;
+     border: 2px solid rgba(255, 255, 255, 0.1);
+     background: rgba(0, 0, 0, 0.4);
+     object-fit: cover;
+@@ -195,7 +195,7 @@
+ .artist-thumb-emoji {
+     width: 52px;
+     height: 52px;
+-    border-radius: 0px;
++    border-radius: 8px;
+     border: 2px solid rgba(255, 255, 255, 0.1);
+     background: rgba(239, 68, 68, 0.08);
+     display: flex;
+@@ -237,7 +237,7 @@
+     background: rgba(0,0,0,0.22);
+     backdrop-filter: blur(10px);
+     padding: 12px 4px;
+-    border-radius: 0px;
++    border-radius: 20px;
+     border: 1px solid rgba(255,255,255,0.06);
+     box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+     z-index: 1000 !important;
+@@ -257,7 +257,7 @@
+   .section-dot.nearby, .section-dot.active {
+     width: 32px !important;
+     height: 32px !important;
+-    border-radius: 0px !important;
++    border-radius: 10px !important;
+     background: rgba(16,185,129,0.18) !important;
+     border: 1px solid var(--cyan) !important;
+   }
+@@ -296,7 +296,7 @@
+ .x-full-media {
+   width: 100%;
+   margin-top: 10px;
+-  border-radius: 0px;
++  border-radius: 10px;
+   overflow: hidden;
+   border: 1px solid rgba(255,255,255,0.07);
+   background: rgba(0,0,0,0.25);
+@@ -331,7 +331,7 @@
+   height: 60px;
+   font-size: 1.5rem;
+   border: 1px solid rgba(16,185,129,0.2);
+-  border-radius: 0px;
++  border-radius: 50%;
+   background: rgba(16,185,129,0.06);
+   display: flex;
+   align-items: center;
+@@ -351,14 +351,14 @@
+ .artist-thumbs-row .artist-thumb-img {
+   width: 54px;
+   height: 54px;
+-  border-radius: 0px;
++  border-radius: 8px;
+   object-fit: cover;
+   border: 1px solid rgba(255,255,255,0.1);
+ }
+ .artist-thumbs-row .artist-thumb-emoji {
+   width: 54px;
+   height: 54px;
+-  border-radius: 0px;
++  border-radius: 8px;
+   border: 1px solid rgba(255,255,255,0.08);
+   background: rgba(255,255,255,0.04);
+   display: flex;
+diff --git a/css/modules/social.css b/css/modules/social.css
+index 4f17853..4272c82 100644
+--- a/css/modules/social.css
++++ b/css/modules/social.css
+@@ -22,7 +22,7 @@
+   align-items: center;
+   gap: 7px;
+   padding: 5px 12px;
+-  border-radius: 0px;
++  border-radius: 999px;
+   border: 1px solid rgba(18, 18, 18, 0.12);
+   background: rgba(255, 255, 255, 0.90);
+   box-shadow: 2px 2px 0px rgba(18, 18, 18, 0.06);
+@@ -79,7 +79,7 @@
+   justify-content: center;
+   gap: 8px;
+   padding: 8px 22px;
+-  border-radius: 0px;
++  border-radius: 999px;
+   background: #F59E0B;
+   color: #121212;
+   font-size: 0.78rem;
+@@ -363,7 +363,7 @@
+   border: 1.5px solid rgba(18, 18, 18, 0.16) !important;
+   background: #FFFFFF !important;
+   box-shadow: 2px 2px 0px rgba(18, 18, 18, 0.08) !important;
+-  border-radius: 0px !important;
++  border-radius: 999px !important;
+   transition: all 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+   min-width: 130px;
+ }
+@@ -443,7 +443,7 @@
+ .contact-card {
+   padding: 44px 36px;
+   text-align: center;
+-  border-radius: 0px;
++  border-radius: var(--radius-lg, 16px);
+   border: 1.5px solid rgba(18, 18, 18, 0.12);
+   box-shadow: 4px 4px 0px #F59E0B;
+   background: #FFFFFF !important;
+@@ -456,7 +456,7 @@
+   align-items: center;
+   gap: 7px;
+   padding: 4px 14px;
+-  border-radius: 0px;
++  border-radius: 999px;
+   background: rgba(16, 185, 129, 0.1);
+   border: 1px solid rgba(16, 185, 129, 0.3);
+   margin-bottom: 20px;
+@@ -504,7 +504,7 @@
+   justify-content: center;
+   gap: 9px;
+   padding: 12px 26px;
+-  border-radius: 0px;
++  border-radius: 10px;
+   font-size: 0.88rem;
+   font-weight: 800;
+   text-decoration: none;
+@@ -602,7 +602,7 @@
+   align-items: center;
+   gap: 8px;
+   padding: 9px 18px;
+-  border-radius: 0px;
++  border-radius: 999px;
+   font-size: 0.8rem;
+   font-weight: 700;
+   text-decoration: none;
+@@ -681,7 +681,7 @@
+   position: relative;
+   overflow: hidden;
+   background: rgba(18, 18, 18, 0.06);
+-  border-radius: 0px;
++  border-radius: 6px;
+   display: block;
+ }
+ .skeleton-box::after {
+diff --git a/css/modules/spotify-widget.css b/css/modules/spotify-widget.css
+index a7701c0..9da54d4 100644
+--- a/css/modules/spotify-widget.css
++++ b/css/modules/spotify-widget.css
+@@ -36,7 +36,7 @@
+   max-width: 220px; 
+   aspect-ratio: 1; 
+   margin: 4px auto 14px; 
+-  border-radius: 0px; 
++  border-radius: 12px; 
+   overflow: hidden; 
+   box-shadow: 0 8px 24px rgba(18, 18, 18, 0.12); 
+   border: 1.5px solid rgba(18, 18, 18, 0.10); 
+@@ -52,7 +52,7 @@
+ .spotify-artist-expanded { font-size: 0.88rem; color: rgba(18, 18, 18, 0.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; font-weight: 500; }
+ 
+ .spotify-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+-.spotify-eq span { display: inline-block; width: 2.5px; background: #1DB954; border-radius: 0px; animation: eq-bounce 0.7s ease-in-out infinite; }
++.spotify-eq span { display: inline-block; width: 2.5px; background: #1DB954; border-radius: 1px; animation: eq-bounce 0.7s ease-in-out infinite; }
+ .spotify-eq span:nth-child(1) { animation-delay: 0s;    height: 40%; }
+ .spotify-eq span:nth-child(2) { animation-delay: 0.1s;  height: 80%; }
+ .spotify-eq span:nth-child(3) { animation-delay: 0.2s;  height: 60%; }
+@@ -61,8 +61,8 @@
+ .spotify-paused-icon { opacity: 0.6; }
+ 
+ .spotify-progress-wrap-expanded { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+-.spotify-bar-expanded { height: 4px; border-radius: 0px; background: rgba(18, 18, 18, 0.08); overflow: hidden; position: relative; }
+-.spotify-bar-fill-expanded { height: 100%; background: #1DB954; border-radius: 0px; transition: width 0.5s ease; position: relative; }
++.spotify-bar-expanded { height: 4px; border-radius: 99px; background: rgba(18, 18, 18, 0.08); overflow: hidden; position: relative; }
++.spotify-bar-fill-expanded { height: 100%; background: #1DB954; border-radius: 99px; transition: width 0.5s ease; position: relative; }
+ .spotify-bar-fill-expanded::after { content: ''; position: absolute; right: 0; top: 50%; transform: translateY(-50%) translateX(50%); width: 8px; height: 8px; background: #1DB954; border-radius: 50%; box-shadow: 0 0 4px rgba(0,0,0,0.3); opacity: 0; transition: opacity 0.2s; }
+ .spotify-track-expanded:hover .spotify-bar-fill-expanded { background: #1DB954; }
+ .spotify-track-expanded:hover .spotify-bar-fill-expanded::after { opacity: 1; }
+@@ -72,15 +72,15 @@
+ .spotify-controls-expanded { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
+ .spotify-controls-icon { color: rgba(18, 18, 18, 0.60); transition: color 0.2s, transform 0.2s; cursor: pointer; }
+ .spotify-controls-icon:hover { color: #121212; transform: scale(1.1); }
+-.spotify-play-btn { width: 50px; height: 50px; border-radius: 0px; background: #121212; display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 4px 14px rgba(18, 18, 18, 0.20); transition: transform 0.2s, background 0.2s; margin: 0 12px; flex-shrink: 0; cursor: pointer; }
++.spotify-play-btn { width: 50px; height: 50px; border-radius: 50%; background: #121212; display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 4px 14px rgba(18, 18, 18, 0.20); transition: transform 0.2s, background 0.2s; margin: 0 12px; flex-shrink: 0; cursor: pointer; }
+ .spotify-play-btn:hover { transform: scale(1.06); background: #262626; }
+ .spotify-play-btn.paused-state { background: rgba(18, 18, 18, 0.08); color: #121212; border: 1.5px solid rgba(18, 18, 18, 0.15); box-shadow: none; }
+ .spotify-play-btn.paused-state:hover { background: rgba(18, 18, 18, 0.14); }
+ 
+ .spotify-offline { flex: 1; padding: 24px 16px; font-size: 0.82rem; color: rgba(18, 18, 18, 0.55); font-family: 'JetBrains Mono', monospace; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 10px; }
+-.spotify-offline-art { width: 90px; height: 90px; border-radius: 0px; background: rgba(29, 185, 84, 0.08); border: 2px dashed rgba(29, 185, 84, 0.3); display: flex; align-items: center; justify-content: center; }
++.spotify-offline-art { width: 90px; height: 90px; border-radius: 50%; background: rgba(29, 185, 84, 0.08); border: 2px dashed rgba(29, 185, 84, 0.3); display: flex; align-items: center; justify-content: center; }
+ .spotify-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 14px; }
+-.spotify-bars span { display: inline-block; width: 2.5px; background: #1DB954; border-radius: 0px; opacity: 0.6; animation: eq-bounce 0.7s ease-in-out infinite; }
++.spotify-bars span { display: inline-block; width: 2.5px; background: #1DB954; border-radius: 2px; opacity: 0.6; animation: eq-bounce 0.7s ease-in-out infinite; }
+ .spotify-loading { flex: 1; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; padding: 24px 16px; font-size: 0.78rem; color: rgba(18, 18, 18, 0.55); font-family: 'JetBrains Mono', monospace; height: 100%; text-align: center; }
+ .spotify-bars span:nth-child(1) { animation-delay: 0s; }
+ .spotify-bars span:nth-child(2) { animation-delay: 0.18s; }
+diff --git a/css/modules/twitter.css b/css/modules/twitter.css
+index 9a25246..24bc4cf 100644
+--- a/css/modules/twitter.css
++++ b/css/modules/twitter.css
+@@ -14,7 +14,7 @@
+ .x-post-container {
+     position: relative;
+     padding: 14px 16px;
+-    border-radius: 0px;
++    border-radius: 12px;
+     background: rgba(255, 255, 255, 0.025);
+     border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+     display: flex;
+@@ -51,7 +51,7 @@
+ .x-avatar {
+     width: 36px;
+     height: 36px;
+-    border-radius: 0px;
++    border-radius: 50%;
+     overflow: hidden;
+     flex-shrink: 0;
+     background: rgba(255, 255, 255, 0.06);
+@@ -185,7 +185,7 @@
+ .x-card-media {
+     position: relative;
+     width: 100%;
+-    border-radius: 0px;
++    border-radius: 10px;
+     overflow: hidden;
+     margin-top: 4px;
+     background: rgba(0, 0, 0, 0.35);
+@@ -212,7 +212,7 @@
+     font-size: 0.65rem;
+     font-weight: 800;
+     padding: 2px 6px;
+-    border-radius: 0px;
++    border-radius: 4px;
+     letter-spacing: 0.05em;
+     font-family: 'JetBrains Mono', monospace;
+     pointer-events: none;
+@@ -245,7 +245,7 @@
+     pointer-events: all;
+     width: 44px;
+     height: 44px;
+-    border-radius: 0px;
++    border-radius: 50%;
+     background: rgba(0, 0, 0, 0.65);
+     backdrop-filter: blur(8px);
+     -webkit-backdrop-filter: blur(8px);
+@@ -278,7 +278,7 @@
+     right: 8px;
+     width: 28px;
+     height: 28px;
+-    border-radius: 0px;
++    border-radius: 50%;
+     background: rgba(0, 0, 0, 0.65);
+     backdrop-filter: blur(6px);
+     -webkit-backdrop-filter: blur(6px);
+@@ -319,7 +319,7 @@
+     align-items: center;
+     gap: 6px;
+     cursor: pointer;
+-    border-radius: 0px;
++    border-radius: 4px;
+     transition: color 0.2s ease, background 0.2s ease;
+ }
+ 
+@@ -353,7 +353,7 @@
+   padding: 12px 28px;
+   background: rgba(0,255,65,0.05);
+   border: 1px solid rgba(0,255,65,0.2);
+-  border-radius: 0px;
++  border-radius: 4px;
+   color: var(--cyan);
+   font-family: 'JetBrains Mono', monospace;
+   font-size: 0.85rem;
+@@ -390,7 +390,7 @@
+   gap: 10px;
+   background: rgba(255, 255, 255, 0.02);
+   border: 1px solid rgba(255, 255, 255, 0.08);
+-  border-radius: 0px;
++  border-radius: 12px;
+   margin: 10px 0;
+ }
+ 
+@@ -424,7 +424,7 @@
+   gap: 8px;
+   margin-top: 6px;
+   padding: 8px 18px;
+-  border-radius: 0px;
++  border-radius: 6px;
+   font-size: 0.78rem;
+   font-weight: 700;
+   background: var(--cyan, #00f2ff);
+@@ -498,7 +498,7 @@
+   justify-content: center;
+   padding: 38px 24px;
+   text-align: center;
+-  border-radius: 0px;
++  border-radius: 12px;
+   background: rgba(255, 255, 255, 0.02);
+   border: 1px dashed var(--border, rgba(255, 255, 255, 0.12));
+   gap: 12px;
+@@ -525,7 +525,7 @@
+   align-items: center;
+   gap: 8px;
+   padding: 8px 18px;
+-  border-radius: 0px;
++  border-radius: 9999px;
+   background: var(--text, #ffffff);
+   color: var(--bg, #000000);
+   font-weight: 700;
+@@ -561,7 +561,7 @@
+ .x-quoted-card {
+   margin-top: 8px;
+   border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+-  border-radius: 0px;
++  border-radius: 12px;
+   padding: 10px 12px;
+   background: rgba(255, 255, 255, 0.02);
+   cursor: pointer;
+@@ -590,7 +590,7 @@
+ .x-quoted-avatar {
+   width: 20px;
+   height: 20px;
+-  border-radius: 0px;
++  border-radius: 50%;
+   flex-shrink: 0;
+   object-fit: cover;
+   background: rgba(255, 255, 255, 0.06);
+@@ -623,7 +623,7 @@
+ 
+ .x-quoted-media {
+   margin-top: 4px;
+-  border-radius: 0px;
++  border-radius: 8px;
+   overflow: hidden;
+   max-height: 180px;
+   border: 1px solid rgba(255, 255, 255, 0.08);
+diff --git a/css/modules/xp-widget.css b/css/modules/xp-widget.css
+index 2f1494a..9de6e14 100644
+--- a/css/modules/xp-widget.css
++++ b/css/modules/xp-widget.css
+@@ -2,7 +2,7 @@
+ .xp-widget { padding: 20px 24px; border-radius: 0px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--card-shadow); }
+ .xp-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+ .xp-label  { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; }
+-.xp-level  { font-size: 0.7rem; font-weight: 700; padding: 3px 12px; border-radius: 0px; background: rgba(245,158,11,0.12); color: #92400E; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.06em; border: 1px solid rgba(245,158,11,0.35); }
+-.xp-bar-wrap { width: 100%; height: 4px; border-radius: 0px; background: rgba(18, 18, 18, 0.08); overflow: hidden; margin-bottom: 10px; }
+-.xp-bar-fill { height: 100%; border-radius: 0px; background: linear-gradient(90deg, #F59E0B, #D97706); width: 0%; transition: width 1.4s cubic-bezier(0.34,1.56,0.64,1); box-shadow: 0 0 6px rgba(245,158,11,0.4); }
++.xp-level  { font-size: 0.7rem; font-weight: 700; padding: 3px 12px; border-radius: 999px; background: rgba(245,158,11,0.12); color: #92400E; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.06em; border: 1px solid rgba(245,158,11,0.35); }
++.xp-bar-wrap { width: 100%; height: 4px; border-radius: 99px; background: rgba(18, 18, 18, 0.08); overflow: hidden; margin-bottom: 10px; }
++.xp-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #F59E0B, #D97706); width: 0%; transition: width 1.4s cubic-bezier(0.34,1.56,0.64,1); box-shadow: 0 0 6px rgba(245,158,11,0.4); }
+ .xp-meta { display: flex; justify-content: space-between; font-size: 0.67rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+diff --git a/css/themes/komik/widgets.css b/css/themes/komik/widgets.css
+index 4efa1c6..384f962 100644
+--- a/css/themes/komik/widgets.css
++++ b/css/themes/komik/widgets.css
+@@ -65,7 +65,7 @@ body.theme-komik .spotify-play-btn {
+     background: #2E7D32 !important;
+     color: #FFFFFF !important;
+     border: 2px solid #23272F !important;
+-    border-radius: 0px !important;
++    border-radius: 50% !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+ }
+ 
+@@ -202,14 +202,14 @@ body.theme-komik .movie-timeline-label {
+ body.theme-komik .r-dot::before {
+     border: 1.5px solid #23272F !important;
+     background: #EBE3D3 !important;
+-    border-radius: 0px !important;
++    border-radius: 3px !important;
+     width: 10px !important;
+     height: 8px !important;
+ }
+ body.theme-komik .r-dot.active::before {
+     background: #FFC700 !important;
+     width: 24px !important;
+-    border-radius: 0px !important;
++    border-radius: 4px !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+ }
+ 
+@@ -243,7 +243,7 @@ body.theme-komik .barca-supporter-badge {
+     box-shadow: 1.5px 1.5px 0px #23272F !important;
+     font-size: 0.52rem !important;
+     padding: 1.5px 6px !important;
+-    border-radius: 0px !important;
++    border-radius: 3px !important;
+     letter-spacing: 0.06em !important;
+ }
+ 
+@@ -274,7 +274,7 @@ body.theme-komik .score-row-mini {
+     color: #23272F !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+     padding: 4px 10px !important;
+-    border-radius: 0px !important;
++    border-radius: 4px !important;
+     max-width: 100% !important;
+     box-sizing: border-box !important;
+     overflow: hidden !important;
+@@ -300,7 +300,7 @@ body.theme-komik .match-timeframe {
+     font-weight: 900 !important;
+     font-size: 0.54rem !important;
+     padding: 1px 5px !important;
+-    border-radius: 0px !important;
++    border-radius: 2px !important;
+     box-shadow: 1px 1px 0px #23272F !important;
+     margin-left: 0 !important;
+     text-transform: uppercase !important;
+@@ -323,7 +323,7 @@ body.theme-komik .host-pill {
+     font-size: 0.48rem !important;
+     box-shadow: 1px 1px 0px #23272F !important;
+     padding: 1px 4px !important;
+-    border-radius: 0px !important;
++    border-radius: 2px !important;
+ }
+ 
+ /* Micro typography for scorers utilizing space gracefully without icons */
+@@ -403,7 +403,7 @@ body.theme-komik .xp-level {
+     background: #FFC700 !important;
+     color: #23272F !important;
+     border: 1.5px solid #23272F !important;
+-    border-radius: 0px !important;
++    border-radius: 6px !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+     font-weight: 900 !important;
+ }
+@@ -413,7 +413,7 @@ body.theme-komik .wip-bar-wrap {
+     border: 1.5px solid #23272F !important;
+     background: #EBE3D3 !important;
+     height: 12px !important;
+-    border-radius: 0px !important;
++    border-radius: 6px !important;
+ }
+ 
+ body.theme-komik .xp-bar-fill {
+@@ -442,7 +442,7 @@ body.theme-komik .x-post-container {
+     border: 1.5px solid #23272F !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+     margin-bottom: 8px !important;
+-    border-radius: 0px !important;
++    border-radius: 6px !important;
+ }
+ 
+ body.theme-komik .x-post-container:hover {
+@@ -485,7 +485,7 @@ body.theme-komik .x-text-tag {
+ 
+ body.theme-komik .x-card-media {
+     border: 1.5px solid #23272F !important;
+-    border-radius: 0px !important;
++    border-radius: 4px !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+     background: #23272F !important;
+ }
+@@ -528,7 +528,7 @@ body.theme-komik .x-error-btn {
+     color: #23272F !important;
+     border: 2px solid #23272F !important;
+     box-shadow: 3px 3px 0px #23272F !important;
+-    border-radius: 0px !important;
++    border-radius: 6px !important;
+     font-weight: 900 !important;
+     font-family: 'Bangers', cursive !important;
+     font-size: 1rem !important;
+@@ -582,7 +582,7 @@ body.theme-komik .lastfm-track {
+     background: #FCFAF5 !important;
+     border: 2px solid #23272F !important;
+     box-shadow: 3px 3px 0px #23272F !important;
+-    border-radius: 0px !important;
++    border-radius: 6px !important;
+     box-sizing: border-box !important;
+     min-height: 64px !important;
+     padding: 10px 12px !important;
+diff --git a/js/modules/widgets.js b/js/modules/widgets.js
+index 4d9d7ac..cb640ea 100644
+--- a/js/modules/widgets.js
++++ b/js/modules/widgets.js
+@@ -1079,14 +1079,6 @@ function _starsHTML(starsStr) {
+     // Identity column layout: competition logo + dynamic headline on left, emphasized status tag on right
+     barcaItem.innerHTML =
+       '<div class="barca-scorecard-wrap">' +
+-        '<div class="barca-top-row">' +
+-          '<div class="barca-top-left">' +
+-            compLogoHtml +
+-            '<span class="rotating-label currently-into-label">' + headerLabel + '</span>' +
+-            (subInfoLine ? '<span class="match-timeframe">' + subInfoLine + '</span>' : '') +
+-          '</div>' +
+-          resultBadgeHtml +
+-        '</div>' +
+         '<div class="barca-content-layout-hybrid">' +
+           '<div class="barca-identity-side">' +
+             '<div class="barca-logo-wrap">' +
+@@ -1099,6 +1091,14 @@ function _starsHTML(starsStr) {
+              '</div>' +
+           '</div>' +
+           '<div class="barca-score-rows-side">' +
++            '<div class="barca-top-row">' +
++              '<div class="barca-top-left">' +
++                compLogoHtml +
++                '<span class="rotating-label currently-into-label">' + headerLabel + '</span>' +
++                (subInfoLine ? '<span class="match-timeframe">' + subInfoLine + '</span>' : '') +
++              '</div>' +
++              resultBadgeHtml +
++            '</div>' +
+             '<div class="score-row-mini is-home-row is-host">' +
+               '<div class="score-team-info">' +
+                 '<img src="' + logo1 + '" class="tiny-logo" alt="' + team1 + '">' +

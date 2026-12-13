@@ -71,7 +71,7 @@
 .currently-into-thumb {
   width: 60px;
   height: 86px;
-  border-radius: 0px;
+  border-radius: 6px;
   object-fit: cover;
   flex-shrink: 0;
   border: 1.5px solid rgba(18, 18, 18, 0.12);
@@ -87,7 +87,7 @@
 .currently-into-thumb-placeholder {
   width: 60px;
   height: 86px;
-  border-radius: 0px;
+  border-radius: 6px;
   background: rgba(245, 158, 11, 0.08);
   border: 1.5px solid rgba(245, 158, 11, 0.30);
   box-shadow: 2.5px 2.5px 0px #F59E0B;
@@ -162,7 +162,7 @@
   font-weight: 700;
   font-family: 'DM Mono', 'JetBrains Mono', monospace;
   padding: 3px 10px;
-  border-radius: 0px;
+  border-radius: 999px;
   background: rgba(245, 158, 11, 0.10);
   color: #92400E;
   border: 1px solid rgba(245, 158, 11, 0.30);
@@ -208,7 +208,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 18px;
-  border-radius: 0px;
+  border-radius: 999px;
   font-size: 0.76rem;
   font-weight: 700;
   font-family: 'DM Mono', 'JetBrains Mono', monospace;
@@ -232,7 +232,7 @@
   font-weight: 700;
   font-family: 'DM Mono', monospace;
   padding: 6px 14px;
-  border-radius: 0px;
+  border-radius: 999px;
   background: rgba(18, 18, 18, 0.04);
   color: rgba(18, 18, 18, 0.65);
   border: 1px solid rgba(18, 18, 18, 0.12);
@@ -278,7 +278,7 @@
   content: '';
   width: 7px; 
   height: 7px; 
-  border-radius: 0px; 
+  border-radius: 99px; 
   background: rgba(18, 18, 18, 0.22);
   transition: 
     background 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
@@ -298,7 +298,7 @@
   background: #F59E0B;
   width: 22px;
   height: 7px;
-  border-radius: 0px;
+  border-radius: 99px;
   box-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
 }
 .r-dot:hover:not(.active)::before { 
@@ -346,7 +346,7 @@
 #big3-social-widget .media-thumb-card {
   width: 44px !important;
   height: 64px !important;
-  border-radius: 0px !important;
+  border-radius: 6px !important;
   border: 1.5px solid rgba(18, 18, 18, 0.12) !important;
   box-shadow: 1.5px 1.5px 0px #F59E0B !important;
   flex-shrink: 0 !important;
@@ -395,7 +395,7 @@
   align-items: center !important;
   justify-content: center !important;
   padding: 0 !important;
-  border-radius: 0px !important;
+  border-radius: 50% !important;
   position: relative !important;
   overflow: visible !important;
   box-sizing: border-box !important;
@@ -435,7 +435,7 @@
   font-weight: 800 !important;
   line-height: 1 !important;
   padding: 2px 5px !important;
-  border-radius: 0px !important;
+  border-radius: 999px !important;
   letter-spacing: 0.02em !important;
   border: 1.5px solid #FFFFFF !important;
   box-shadow: 0 2px 5px rgba(18, 18, 18, 0.18) !important;
@@ -462,7 +462,7 @@
 #big3-social-widget .footballer-emoji-avatar {
   width: 100% !important;
   height: 100% !important;
-  border-radius: 0px !important;
+  border-radius: 50% !important;
   border: none !important;
   box-shadow: none !important;
   object-fit: cover !important;
@@ -479,7 +479,7 @@
   text-align: center !important;
   white-space: nowrap !important;
   padding: 1px 5px !important;
-  border-radius: 0px !important;
+  border-radius: 4px !important;
 }
 
 #big3-social-widget .medal-gold .footballer-name-label {
@@ -520,7 +520,7 @@
 #big3-social-widget .artist-thumb-emoji {
   width: 44px !important;
   height: 44px !important;
-  border-radius: 0px !important;
+  border-radius: 8px !important;
   border: 1.5px solid rgba(18, 18, 18, 0.15) !important;
   box-shadow: 1.5px 1.5px 0px #F59E0B !important;
   object-fit: cover !important;
