@@ -5,7 +5,7 @@
 #certs-drawer.open { pointer-events: all !important; visibility: visible !important; }
 #certs-drawer.open #certs-backdrop { opacity: 1; pointer-events: auto; }
 #certs-drawer.open #certs-panel { transform: translateX(0); }
-#certs-close { position: sticky; top: 0; float: right; margin-bottom: 1rem; padding: 7px 16px; border-radius: 999px; border: 1.5px solid rgba(18, 18, 18, 0.12); background: rgba(255, 255, 255, 0.90); color: #121212; cursor: pointer; font-size: 0.78rem; font-weight: 700; transition: background 0.22s, color 0.22s, transform 0.22s; z-index: 10; }
+#certs-close { position: sticky; top: 0; float: right; margin-bottom: 1rem; padding: 7px 16px; border-radius: 0px; border: 1.5px solid rgba(18, 18, 18, 0.12); background: rgba(255, 255, 255, 0.90); color: #121212; cursor: pointer; font-size: 0.78rem; font-weight: 700; transition: background 0.22s, color 0.22s, transform 0.22s; z-index: 10; }
 #certs-close:hover { background: #F59E0B; color: #121212; border-color: #D97706; transform: translateY(-1px); }
 .drawer-title { font-size: 1.6rem; font-weight: 800; color: #121212; margin: 8px 0 4px; }
 .certs-grid { 
@@ -20,7 +20,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  border-radius: 12px; 
+  border-radius: 0px; 
   border: 1.5px solid rgba(18, 18, 18, 0.10); 
   background: rgba(255, 255, 255, 0.92); 
   padding: 24px; 
@@ -41,7 +41,7 @@
 .cert-card:hover::before { opacity: 1; }
 .cert-thumb { 
   height: 140px; 
-  border-radius: 8px; 
+  border-radius: 0px; 
   border: 1px solid rgba(18, 18, 18, 0.10); 
   background: rgba(255, 255, 255, 0.95); 
   display: flex; 
@@ -57,9 +57,9 @@
 .cert-issuer { font-size: 0.75rem; color: rgba(18, 18, 18, 0.65); margin-bottom: 4px; font-weight: 600; }
 .cert-meta   { font-size: 0.68rem; color: rgba(18, 18, 18, 0.45); margin-bottom: 16px; font-family: 'JetBrains Mono', monospace; }
 .cert-skills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; flex-grow: 1; }
-.cert-skill  { font-size: 0.65rem; padding: 4px 10px; border-radius: 999px; background: rgba(18, 18, 18, 0.05); color: rgba(18, 18, 18, 0.70); border: 1px solid rgba(18, 18, 18, 0.10); transition: all 0.2s; }
+.cert-skill  { font-size: 0.65rem; padding: 4px 10px; border-radius: 0px; background: rgba(18, 18, 18, 0.05); color: rgba(18, 18, 18, 0.70); border: 1px solid rgba(18, 18, 18, 0.10); transition: all 0.2s; }
 .cert-card:hover .cert-skill { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); color: #B45309; }
-.cert-badge  { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; padding: 6px 14px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-weight: 700; text-transform: uppercase; width: fit-content; }
+.cert-badge  { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; padding: 6px 14px; border-radius: 0px; font-family: 'JetBrains Mono', monospace; font-weight: 700; text-transform: uppercase; width: fit-content; }
 .cert-badge.completed  { background: rgba(245, 158, 11, 0.15); color: #B45309; border: 1px solid rgba(245, 158, 11, 0.4); }
 .cert-badge.inprogress { background: rgba(18, 18, 18, 0.06); color: #121212; border: 1px solid rgba(18, 18, 18, 0.15); }
 .cert-badge::before { content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:currentColor; animation: pulse-dot 2s infinite; }
@@ -74,7 +74,7 @@
   background: rgba(245, 158, 11, 0.12);
   border: 1.5px solid rgba(245, 158, 11, 0.35);
   padding: 6px 14px;
-  border-radius: 8px;
+  border-radius: 0px;
   letter-spacing: 0.08em;
 }
 

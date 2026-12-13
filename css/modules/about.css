@@ -10,15 +10,15 @@
 .working-on-pulse { display: inline-flex; align-items: center; gap: 5px; font-size: 0.65rem; color: #22c55e; font-weight: 700; margin-left: auto; text-transform: lowercase; letter-spacing: 0.03em; }
 .working-on-pulse span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 6px #22c55e; animation: pulse-dot 1.8s ease-in-out infinite; }
 .working-on-grid { display: flex; flex-direction: column; gap: 14px; }
-.wip-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); transition: border-color var(--transition), background var(--transition); }
+.wip-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 0px; border: 1px solid var(--border); background: var(--surface); transition: border-color var(--transition), background var(--transition); }
 .wip-card:hover { border-color: var(--border-h); background: var(--surface); }
-.wip-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+.wip-icon { width: 36px; height: 36px; border-radius: 0px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
 .wip-info { flex: 1; min-width: 0; }
 .wip-title { font-size: 0.82rem; font-weight: 700; color: var(--text); }
 .wip-desc  { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
-.wip-bar-wrap { width: 80px; height: 5px; border-radius: 99px; background: rgba(18, 18, 18, 0.08); flex-shrink: 0; overflow: hidden; }
+.wip-bar-wrap { width: 80px; height: 5px; border-radius: 0px; background: rgba(18, 18, 18, 0.08); flex-shrink: 0; overflow: hidden; }
 /* GPU-composited: scaleX avoids layout triggers vs width animation */
-.wip-bar { height: 100%; border-radius: 99px; background: var(--clr, var(--cyan)); width: var(--pct, 0%); box-shadow: 0 0 6px var(--clr, var(--cyan)); transform: scaleX(0); transform-origin: left; will-change: transform; animation: wip-fill 1.4s cubic-bezier(0.34,1.56,0.64,1) both; animation-delay: 0.5s; }
+.wip-bar { height: 100%; border-radius: 0px; background: var(--clr, var(--cyan)); width: var(--pct, 0%); box-shadow: 0 0 6px var(--clr, var(--cyan)); transform: scaleX(0); transform-origin: left; will-change: transform; animation: wip-fill 1.4s cubic-bezier(0.34,1.56,0.64,1) both; animation-delay: 0.5s; }
 @keyframes wip-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* ── Section 03: About & Skills 2-Column Layout ────────────────── */
@@ -38,7 +38,7 @@
 .about-col,
 .concurrent-focus-col {
   padding: 28px 26px;
-  border-radius: var(--radius-lg, 16px);
+  border-radius: 0px;
   background: var(--surface, #FFFFFF);
   border: 1.5px solid var(--border, #121212);
   box-shadow: var(--card-shadow, 4px 4px 0px #F59E0B);
@@ -71,7 +71,7 @@
   color: #92400E;
   background: rgba(245, 158, 11, 0.1);
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 0px;
   border: 1px solid rgba(245, 158, 11, 0.25);
   letter-spacing: 0.04em;
 }
@@ -133,7 +133,7 @@
   align-items: flex-start;
   gap: 14px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: 0px;
   background: rgba(18, 18, 18, 0.02);
   border: 1.5px solid rgba(18, 18, 18, 0.10);
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
@@ -149,7 +149,7 @@
 .cef-icon {
   width: 36px;
   height: 36px;
-  border-radius: 9px;
+  border-radius: 0px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -209,7 +209,7 @@
   .about-col,
   .skills-col {
     padding: 22px 18px;
-    border-radius: 12px;
+    border-radius: 0px;
   }
   .about-lead {
     font-size: 0.94rem;

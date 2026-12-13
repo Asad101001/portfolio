@@ -53,7 +53,7 @@
   align-items: center;
   gap: 8px;
   padding: 6px 14px;
-  border-radius: 999px;
+  border-radius: 0px;
   background: rgba(245, 158, 11, 0.10);
   border: 1.5px solid rgba(245, 158, 11, 0.38);
   color: #92400E;
@@ -201,7 +201,7 @@
   align-items: center;
   gap: 8px;
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 0px;
   background: rgba(245, 158, 11, 0.08);
   border: 1px dashed rgba(245, 158, 11, 0.45);
   font-family: 'JetBrains Mono', monospace;
@@ -275,7 +275,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
-  border-radius: 999px;
+  border-radius: 0px;
   background: #121212;
   color: #FFFFFF !important;
   border: 1.5px solid #F59E0B;
@@ -299,7 +299,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 18px;
-  border-radius: 999px;
+  border-radius: 0px;
   background: #FFFFFF;
   color: #121212 !important;
   border: 1.5px solid rgba(18, 18, 18, 0.20);
@@ -459,7 +459,7 @@
   width: 1.5px;
   height: 22px;
   background: linear-gradient(to bottom, #F59E0B, transparent);
-  border-radius: 2px;
+  border-radius: 0px;
 }
 
 /* Responsive (Mobile styles are authored comprehensively in css/mobile.css) */

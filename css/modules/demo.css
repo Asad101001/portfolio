@@ -103,7 +103,7 @@
   font-size: 0.7rem;
   font-weight: 700;
   padding: 4px 10px;
-  border-radius: 4px;
+  border-radius: 0px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: var(--text-muted, #ccc);
@@ -149,7 +149,7 @@
   align-items: center;
   gap: 6px;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: 0px;
   background: rgba(251, 191, 36, 0.12);
   border: 1px solid rgba(251, 191, 36, 0.3);
   color: #fbbf24;
@@ -196,7 +196,7 @@ body.theme-komik .experience-construction-card {
   background: #FCFAF5 !important;
   border: 2.5px solid #23272F !important;
   box-shadow: 5px 5px 0px #23272F !important;
-  border-radius: 8px !important;
+  border-radius: 0px !important;
 }
 
 body.theme-komik .construction-stage {

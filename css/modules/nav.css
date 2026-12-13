@@ -33,7 +33,7 @@ nav.nav-hidden {
   -webkit-backdrop-filter: none !important;
   border: 1.5px solid rgba(18, 18, 18, 0.12) !important;
   box-shadow: 3px 3px 0px #F59E0B !important;
-  border-radius: 999px;
+  border-radius: 0px;
   position: relative;
   overflow: hidden;
   transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
@@ -82,7 +82,7 @@ nav.nav-hidden {
   padding: 6px 13px;
   font-size: 0.81rem;
   color: rgba(18, 18, 18, 0.70);
-  border-radius: 999px;
+  border-radius: 0px;
   transition: color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
   font-weight: 600;
   white-space: nowrap;
@@ -108,7 +108,7 @@ nav.nav-hidden {
   transform: translateX(-50%);
   width: 60%;
   height: 2px;
-  border-radius: 999px;
+  border-radius: 0px;
   background: var(--cyan, #F59E0B);
   box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
   animation: nav-active-bar 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -124,7 +124,7 @@ nav.nav-hidden {
   align-items: center;
   gap: 7px;
   padding: 8px 18px;
-  border-radius: 999px;
+  border-radius: 0px;
   font-size: 0.8rem;
   font-weight: 700;
   color: #121212;
@@ -170,7 +170,7 @@ nav.nav-hidden {
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
   border: 1.5px solid rgba(18, 18, 18, 0.12);
-  border-radius: 999px;
+  border-radius: 0px;
   box-shadow: 0 4px 20px rgba(18, 18, 18, 0.08);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -246,7 +246,7 @@ nav.nav-hidden {
   border: 1.5px solid #000000 !important;
   box-shadow: 2px 2px 0px #F59E0B !important;
   padding: 4px 10px !important;
-  border-radius: 6px !important;
+  border-radius: 0px !important;
   font-size: 0.72rem !important;
   font-weight: 700 !important;
   color: #FFFFFF !important;
@@ -313,7 +313,7 @@ nav.nav-hidden {
     z-index: 1000 !important;
     pointer-events: auto !important;
     padding: 6px 8px;
-    border-radius: 9999px;
+    border-radius: 0px;
     background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(24px) saturate(180%);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
@@ -337,7 +337,7 @@ nav.nav-hidden {
     justify-content: center;
     gap: 3px;
     padding: 7px 4px;
-    border-radius: 9999px;
+    border-radius: 0px;
     color: rgba(18, 18, 18, 0.58);
     flex: 1;
     min-width: 0;
@@ -426,7 +426,7 @@ nav.nav-hidden {
     transform: translateX(-50%) scaleX(1);
     width: 16px;
     height: 3px;
-    border-radius: 9999px;
+    border-radius: 0px;
     background: #F59E0B;
     box-shadow: 0 0 6px rgba(245, 158, 11, 0.7);
     animation: mbn-indicator-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -442,7 +442,7 @@ nav.nav-hidden {
     color: #121212;
     background: #F59E0B;
     border: 1.5px solid #121212;
-    border-radius: 9999px;
+    border-radius: 0px;
     box-shadow: 2px 2px 0px #121212;
     padding: 6px 12px;
   }

@@ -9,7 +9,7 @@ export default async function handler(req, res) {
   const TMDB_API_KEY = process.env.TMDB_API_KEY;
   const TRAKT_USERNAME = process.env.TRAKT_USERNAME || 'as4d';
   const SIMKL_CLIENT_ID = process.env.SIMKL_CLIENT_ID;
-  const SIMKL_USER_ID = process.env.SIMKL_USER_ID;
+  const SIMKL_USER_ID = process.env.SIMKL_USER_ID || '8343435';
   const sourceQuery = String(req.query?.source || '').toLowerCase();
 
   function toHttpsUrl(url) {

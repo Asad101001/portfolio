@@ -26,7 +26,7 @@
   bottom: 20px;
   width: 2px;
   background: rgba(245, 158, 11, 0.35);
-  border-radius: 99px;
+  border-radius: 0px;
 }
 
 /* Each stair item */
@@ -77,7 +77,7 @@
   top: 19px;
   width: 14px;
   height: 14px;
-  border-radius: 50%;
+  border-radius: 0px;
   background: #F7F6F3;
   border: 2px solid #F59E0B;
   box-shadow: 0 0 0 3px #F7F6F3, 0 0 8px rgba(245, 158, 11, 0.45);
@@ -108,7 +108,7 @@
 .edu-stair-card {
   background: #FFFFFF !important;
   border: 1.5px solid rgba(18, 18, 18, 0.12) !important;
-  border-radius: 12px;
+  border-radius: 0px;
   box-shadow: 3.5px 3.5px 0px #F59E0B, inset 0 1px 0 rgba(255, 255, 255, 0.9);
   padding: 14px 20px;
   display: flex;
@@ -172,7 +172,7 @@
 .edu-logo-wrap {
   width: 20px;
   height: 20px;
-  border-radius: 5px;
+  border-radius: 0px;
   background: #F7F6F3;
   border: 1px solid rgba(18, 18, 18, 0.10);
   display: flex;
@@ -200,14 +200,14 @@
   width: 100%;
   height: 3.5px;
   background: rgba(18, 18, 18, 0.08);
-  border-radius: 99px;
+  border-radius: 0px;
   overflow: hidden;
   margin-top: 2px;
 }
 
 .edu-progress-bar-fill {
   height: 100%;
-  border-radius: 99px;
+  border-radius: 0px;
   transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -224,7 +224,7 @@
 .edu-focus-strip {
   margin-top: 28px;
   padding: 20px 22px;
-  border-radius: 14px;
+  border-radius: 0px;
   background: #FFFFFF !important;
   border: 1.5px solid #121212 !important;
   box-shadow: 3px 3px 0px #F59E0B !important;
@@ -269,7 +269,7 @@
   font-family: 'JetBrains Mono', monospace;
   background: rgba(245, 158, 11, 0.1);
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 0px;
   border: 1px solid rgba(245, 158, 11, 0.25);
 }
 
@@ -290,7 +290,7 @@
   align-items: flex-start;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: 0px;
   background: rgba(18, 18, 18, 0.02);
   border: 1px solid rgba(18, 18, 18, 0.08);
   transition: transform 0.2s ease, border-color 0.2s ease;
@@ -304,7 +304,7 @@
 .fmc-icon {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: 0px;
   display: flex;
   align-items: center;
   justify-content: center;

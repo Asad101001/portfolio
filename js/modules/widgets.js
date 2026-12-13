@@ -898,12 +898,40 @@ function _starsHTML(starsStr) {
     return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   }
 
-  function compactEventList(entries, limit) {
+  var LEAGUE_LOGOS = {
+    'esp.1':           { name: 'LaLiga',                logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/15.png' },
+    'uefa.champions':  { name: 'UEFA Champions League', logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2.png' },
+    'esp.copa_del_rey':{ name: 'Copa del Rey',          logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/80.png' },
+    'esp.super_cup':   { name: 'Supercopa de España',   logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/431.png' },
+    'uefa.europa':     { name: 'UEFA Europa League',    logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2310.png' },
+    'club.friendly':   { name: 'Club Friendly',         logo: '' }
+  };
+
+  function getCompetitionInfo(ev, comp) {
+    var slug = ev ? leagueSlugFromEvent(ev) : 'esp.1';
+    var meta = LEAGUE_LOGOS[slug] || { name: 'Football', logo: '' };
+    var apiLogo = ev && ev.league && ev.league.logos && ev.league.logos[0] && ev.league.logos[0].href;
+    var apiName = ev && ev.league && ev.league.name;
+    var isGeneric = !apiName || apiName.toLowerCase() === 'football' || apiName.toLowerCase() === 'soccer';
+    return {
+      slug: slug,
+      name: isGeneric ? meta.name : apiName,
+      logo: apiLogo || meta.logo
+    };
+  }
+
+  function compactEventList(entries, maxVisible) {
     var list = Array.isArray(entries) ? entries.filter(Boolean) : [];
     if (!list.length) return '';
-    if (list.length <= limit) return list.join(', ');
-    var overflow = list.length - limit;
-    return list.slice(0, limit).join(', ') + ' ..+' + overflow;
+    var cap = maxVisible || 2;
+    if (list.length > 2 && list.slice(0, 3).join(', ').length <= 36) {
+      cap = Math.min(3, cap);
+    } else if (list.length > 1 && list.slice(0, 2).join(', ').length > 34) {
+      cap = 1;
+    }
+    if (list.length <= cap) return list.join(', ');
+    var overflow = list.length - cap;
+    return list.slice(0, cap).join(', ') + ' +' + overflow;
   }
 
   function getScoreValue(competitor) {
@@ -955,6 +983,9 @@ function _starsHTML(starsStr) {
     } else if (state === 'in') {
       resultBadgeClass = 'barca-live-dot';
       resultBadgeText = '<span class="result-dot"></span>LIVE';
+    } else if (state === 'pre') {
+      resultBadgeClass = 'barca-upcoming';
+      resultBadgeText = '<span class="result-dot"></span>NEXT';
     }
 
     var barcaLogo = '/images/fcb-logo.webp';
@@ -973,9 +1004,9 @@ function _starsHTML(starsStr) {
     var score1 = barcaIsHost ? getScoreDisplay(barca) : getScoreDisplay(opp);
     var score2 = !barcaIsHost ? getScoreDisplay(barca) : getScoreDisplay(opp);
     
-    // Allow up to 5 scorers with micro font sizes to properly utilize available space
-    var s1 = compactEventList(barcaIsHost ? barcaScorers : oppScorers, 5);
-    var s2 = compactEventList(!barcaIsHost ? barcaScorers : oppScorers, 5);
+    // Compact scorer list with +N overflow indicator so details never clip mid-name
+    var s1 = compactEventList(barcaIsHost ? barcaScorers : oppScorers, 3);
+    var s2 = compactEventList(!barcaIsHost ? barcaScorers : oppScorers, 3);
     var red1 = barcaIsHost ? barcaRedCards : oppRedCards;
     var red2 = !barcaIsHost ? barcaRedCards : oppRedCards;
     
@@ -984,43 +1015,27 @@ function _starsHTML(starsStr) {
     } catch (e) {}
 
     var timeframe = getMatchTimeframe(matchDate, state);
-    
-    const dObj = new Date(matchDate);
-    const nObj = new Date();
-    const dS   = new Date(dObj.getFullYear(), dObj.getMonth(), dObj.getDate());
-    const nS   = new Date(nObj.getFullYear(), nObj.getMonth(), nObj.getDate());
-    const diff = Math.round((nS - dS) / (1000 * 60 * 60 * 24));
-    
-    var leagueName = (data.event && data.event.league && data.event.league.name) || '';
-    var isGenericLeague = !leagueName || leagueName.toLowerCase() === 'football' || leagueName.toLowerCase() === 'soccer';
-
-    // Try to extract round / matchday info from the event
-    var roundLabel = '';
     var ev = data.event;
     var comp2 = data.comp;
+    var compInfo = getCompetitionInfo(ev, comp2);
+
+    // Extract clean round/matchday or leg info (never random ESPN note prose)
+    var roundLabel = '';
     if (ev) {
-      // ESPN event name often includes round info e.g. "FC Barcelona vs Real Madrid - LaLiga - Round 15"
       var evName = ev.name || ev.shortName || '';
       var roundMatch = evName.match(/round\s*(\d+)/i) || evName.match(/matchday\s*(\d+)/i) || evName.match(/jornada\s*(\d+)/i);
       if (roundMatch) roundLabel = 'MD ' + roundMatch[1];
-      // Try notes from competition
       if (!roundLabel && comp2 && comp2.notes && comp2.notes.length) {
         var noteText = comp2.notes[0].text || '';
-        var noteRound = noteText.match(/round\s*of\s*(\d+)/i) || noteText.match(/round\s*(\d+)/i) || noteText.match(/matchday\s*(\d+)/i);
-        if (noteRound) roundLabel = noteText.replace(/\s+/g,' ').trim().slice(0, 20);
-        else if (noteText) roundLabel = noteText.trim().slice(0, 24);
-      }
-      // Check season info
-      if (!roundLabel && ev.season && ev.season.type && ev.season.type.name) {
-        roundLabel = ev.season.type.name.slice(0, 20);
+        var noteRound = noteText.match(/(round\s*of\s*\d+|quarter-?finals?|semi-?finals?|final|matchday\s*\d+|group\s*[a-z])/i);
+        if (noteRound) roundLabel = noteRound[1].toUpperCase();
       }
     }
 
-    // Aggregate / two-leg info (knockout ties)
     var aggregateLabel = '';
     if (comp2 && comp2.series) {
       var seriesSum = comp2.series.summary || comp2.series.text || '';
-      if (seriesSum) aggregateLabel = 'Agg: ' + seriesSum;
+      if (seriesSum) aggregateLabel = 'Agg ' + seriesSum;
     }
     if (comp2 && comp2.type && comp2.type.name) {
       var cTypeName = comp2.type.name.toLowerCase();
@@ -1028,46 +1043,49 @@ function _starsHTML(starsStr) {
       else if (cTypeName.indexOf('2nd') !== -1 || cTypeName.indexOf('second') !== -1) aggregateLabel = (aggregateLabel ? aggregateLabel + ' · ' : '') + '2nd Leg';
     }
 
+    var statusObj = ev && (ev.status || (comp2 && comp2.status));
+    var liveClock = statusObj && (statusObj.displayClock || (statusObj.type && statusObj.type.shortDetail)) || '';
     var headerLabel = 'MATCHDAY';
     if (state === 'in') {
-      headerLabel = 'LIVE MATCH';
+      headerLabel = (liveClock && !/live/i.test(liveClock)) ? ('IN PLAY · ' + liveClock.toUpperCase()) : 'MATCH IN PLAY';
     } else if (state === 'post') {
-      if (!isGenericLeague) {
-        headerLabel = leagueName.toUpperCase() + ' · FULL TIME';
-      } else {
-        headerLabel = 'LAST MATCH · FULL TIME';
-      }
+      headerLabel = 'FULL TIME';
     } else if (state === 'pre') {
-      if (!isGenericLeague) {
-        headerLabel = leagueName.toUpperCase() + ' · FIXTURE';
-      } else {
-        headerLabel = 'UPCOMING FIXTURE';
+      var koTime = '';
+      if (matchDate) {
+        try {
+          koTime = new Date(matchDate).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        } catch (_) {}
       }
+      headerLabel = koTime ? ('KICKOFF · ' + koTime) : 'UPCOMING FIXTURE';
     }
 
-    // Suppress "Today" if header is "Matchday", or if it is "Live Now"
     if (state === 'in' || timeframe === 'Today') timeframe = '';
 
-    // Sub-info line: round + timeframe + aggregate
     var subInfoParts = [];
     if (roundLabel) subInfoParts.push(roundLabel);
     if (timeframe) subInfoParts.push(timeframe);
     if (aggregateLabel) subInfoParts.push(aggregateLabel);
     var subInfoLine = subInfoParts.join(' · ');
 
-    // Result badge HTML
-    var resultBadgeHtml = '';
-    if (resultBadgeClass) {
-      resultBadgeHtml = '<span class="barca-result-pill ' + resultBadgeClass + '">' + resultBadgeText + '</span>';
-    }
+    var compLogoHtml = compInfo.logo
+      ? '<img src="' + compInfo.logo + '" class="barca-comp-logo" alt="' + escHtml(compInfo.name) + '" title="' + escHtml(compInfo.name) + '" loading="lazy" decoding="async">'
+      : '<span class="barca-comp-fallback" title="' + escHtml(compInfo.name) + '">' + escHtml(compInfo.name.slice(0, 3).toUpperCase()) + '</span>';
+
+    var resultBadgeHtml = resultBadgeClass
+      ? '<span class="barca-result-pill ' + resultBadgeClass + '">' + resultBadgeText + '</span>'
+      : '';
     
-    // Identity column layout: logo + name + slogan + clean unclipped SUPPORTING pill badge
+    // Identity column layout: competition logo + dynamic headline on left, emphasized status tag on right
     barcaItem.innerHTML =
       '<div class="barca-scorecard-wrap">' +
         '<div class="barca-top-row">' +
-          '<span class="rotating-label currently-into-label">' + headerLabel + '</span>' +
-          (subInfoLine ? '<span class="match-timeframe">' + subInfoLine + '</span>' : '') +
-          (resultBadgeHtml ? resultBadgeHtml : '') +
+          '<div class="barca-top-left">' +
+            compLogoHtml +
+            '<span class="rotating-label currently-into-label">' + headerLabel + '</span>' +
+            (subInfoLine ? '<span class="match-timeframe">' + subInfoLine + '</span>' : '') +
+          '</div>' +
+          resultBadgeHtml +
         '</div>' +
         '<div class="barca-content-layout-hybrid">' +
           '<div class="barca-identity-side">' +
@@ -1107,11 +1125,6 @@ function _starsHTML(starsStr) {
     if (oldBadge) oldBadge.remove();
     if (isLive) {
       barcaItem.classList.add('barca-live');
-      var badge = document.createElement('span');
-      badge.className = 'barca-live-badge';
-      badge.textContent = 'LIVE';
-      var headerTarget = barcaItem.querySelector('.currently-into-label');
-      if (headerTarget) headerTarget.after(badge);
     } else {
       barcaItem.classList.remove('barca-live');
     }
@@ -1348,23 +1361,67 @@ function _starsHTML(starsStr) {
     '<div class="lastfm-track" style="pointer-events:none;"><div class="skeleton-box" style="width:38px;height:38px;border-radius:6px;flex-shrink:0;"></div><div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div class="skeleton-box" style="width:65%;height:12px;"></div><div class="skeleton-box" style="width:40%;height:10px;"></div></div></div>' +
   '</div>';
 
+  try { localStorage.removeItem('asad_lastfm_cache'); } catch (e) {}
+  var CACHE_KEY = 'asad_lastfm_cache_v2';
+  var CACHE_TTL_MS = 15 * 60 * 1000;
   var cached = null;
-  try { cached = localStorage.getItem('asad_lastfm_cache'); } catch (e) {}
-  if (cached) { try { var cl = JSON.parse(cached); lastSig = signature(cl); render(cl); } catch (e) {} }
+  try { cached = localStorage.getItem(CACHE_KEY); } catch (e) {}
+  if (cached) {
+    try {
+      var parsedCache = JSON.parse(cached);
+      if (parsedCache && parsedCache.ts && (Date.now() - parsedCache.ts < CACHE_TTL_MS) && Array.isArray(parsedCache.tracks) && parsedCache.tracks.length) {
+        lastSig = signature(parsedCache.tracks);
+        render(parsedCache.tracks);
+      }
+    } catch (e) {}
+  }
+
+  function applyTracks(trackList) {
+    if (!trackList || !trackList.length) return false;
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), tracks: trackList })); } catch (e) {}
+    var sig = signature(trackList);
+    if (sig !== lastSig) { lastSig = sig; render(trackList); } else { refreshTimes(); }
+    return true;
+  }
+
+  function loadFromSpotifyFallback() {
+    return fetch('/api/spotify?type=recent&_t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(data) {
+        var items = data && data.tracks;
+        if (!items || !items.length) return false;
+        var mapped = items.slice(0, 4).map(function(t) {
+          var uts = t.playedAt ? String(Math.floor(new Date(t.playedAt).getTime() / 1000)) : '';
+          return {
+            name: t.name || '',
+            artist: { '#text': t.artist || '' },
+            url: t.url || 'https://open.spotify.com/',
+            image: t.albumArt ? [{ '#text': t.albumArt }] : [],
+            date: uts ? { uts: uts } : null,
+            '@attr': t.nowPlaying ? { nowplaying: 'true' } : undefined
+          };
+        });
+        return applyTracks(mapped);
+      })
+      .catch(function() { return false; });
+  }
 
   function load() {
     fetch(buildUrl(), { cache: 'no-store' })
       .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function(data) {
+        if (data && data.error) throw new Error(data.message || 'Last.fm error');
         var tracks = data && data.recenttracks && data.recenttracks.track;
-        if (!tracks || !tracks.length) { if (!lastSig) container.innerHTML = '<p class="lastfm-error">No recent tracks.</p>'; return; }
+        if (!tracks || !tracks.length) throw new Error('No Last.fm tracks');
         var trackList = Array.isArray(tracks) ? tracks : [tracks];
-        try { localStorage.setItem('asad_lastfm_cache', JSON.stringify(trackList)); } catch (e) {}
-        var sig = signature(trackList);
-        if (sig !== lastSig) { lastSig = sig; render(trackList); } else { refreshTimes(); }
+        applyTracks(trackList);
       })
       .catch(function() {
-        if (!lastSig) container.innerHTML = '<p class="lastfm-error">Could not load scrobbles.</p>';
+        loadFromSpotifyFallback().then(function(ok) {
+          if (!ok && !lastSig) {
+            container.innerHTML = '<p class="lastfm-error">Could not load scrobbles.</p>';
+          }
+        });
       });
   }
 
@@ -1837,18 +1894,18 @@ function _starsHTML(starsStr) {
   function _pickTop3(list) {
     var seen = {};
     var out  = [];
-    function push(name, playcount) {
+    function push(name, playcount, image) {
       var key = (name || '').toLowerCase();
       if (!key || seen[key] || out.length >= 3) return;
       seen[key] = true;
-      out.push({ name: name, playcount: playcount });
+      out.push({ name: name, playcount: playcount, image: image || '' });
     }
     list.forEach(function(a) {
-      if (a && a.name && !COLLAB_RE.test(a.name)) push(a.name, a.playcount);
+      if (a && a.name && !COLLAB_RE.test(a.name)) push(a.name, a.playcount, a.image);
     });
     if (out.length < 3) {
       list.forEach(function(a) {
-        if (a && a.name && COLLAB_RE.test(a.name)) push(_primaryArtist(a.name), a.playcount);
+        if (a && a.name && COLLAB_RE.test(a.name)) push(_primaryArtist(a.name), a.playcount, a.image);
       });
     }
     return out;
@@ -1864,6 +1921,16 @@ function _starsHTML(starsStr) {
         var raw = data.topartists && data.topartists.artist;
         if (!raw) return [];
         return _pickTop3(Array.isArray(raw) ? raw : [raw]);
+      });
+  }
+
+  function _fetchSpotifyTopArtists() {
+    return fetch('/api/spotify?type=top-artists&_t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(data) {
+        var raw = data && data.artists;
+        if (!raw || !raw.length) throw new Error('No Spotify artists');
+        return _pickTop3(raw);
       });
   }
 
@@ -1884,7 +1951,8 @@ function _starsHTML(starsStr) {
       wrap.appendChild(emojiEl);
       artistThumbsEl.appendChild(wrap);
 
-      _artistImage(a.name).then(function(imgUrl) {
+      var imgPromise = a.image ? Promise.resolve(a.image) : _artistImage(a.name);
+      imgPromise.then(function(imgUrl) {
         if (!imgUrl || !emojiEl.parentNode) return;
         var img = document.createElement('img');
         img.className = 'artist-thumb-img';
@@ -1908,8 +1976,12 @@ function _starsHTML(starsStr) {
   }
 
   function fetchArtists() {
-    _loadArtists(0).catch(function(err) {
-      console.warn('Last.fm top artists failed:', err.message);
+    _loadArtists(0).catch(function() {
+      return _fetchSpotifyTopArtists().then(function(top3) {
+        _renderArtists(top3, 'Top Artists This Week');
+      });
+    }).catch(function(err) {
+      console.warn('Top artists failed:', err.message);
       if (artistsEl.textContent.indexOf('1. ') === 0) return;
       artistsEl.textContent = 'Could not load artists';
       if (artistThumbsEl) artistThumbsEl.innerHTML = '<div class="currently-into-thumb-placeholder">\ud83c\udfb5</div>';

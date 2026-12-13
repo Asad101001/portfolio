@@ -7,7 +7,7 @@
 .tv-progress-bar {
     height: 4px;
     background: rgba(255, 255, 255, 0.1);
-    border-radius: 2px;
+    border-radius: 0px;
     width: 100%;
     overflow: hidden;
 }
@@ -17,7 +17,7 @@
     width: 100%;
     transform-origin: left center;
     transform: scaleX(0);
-    border-radius: 2px;
+    border-radius: 0px;
     transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
     will-change: transform;
     box-shadow: 0 0 8px var(--cyan);
@@ -33,7 +33,7 @@
 .player-headshot-thumb {
     width: 48px;
     height: 48px;
-    border-radius: 50%;
+    border-radius: 0px;
     border: 2px solid rgba(255, 255, 255, 0.15);
     background: rgba(0, 0, 0, 0.3);
     object-fit: cover;
@@ -114,7 +114,7 @@
 .footballer-headshot-img {
     width: 60px;
     height: 60px;
-    border-radius: 50%;
+    border-radius: 0px;
     border: 2px solid rgba(16, 185, 129, 0.3);
     background: rgba(0, 0, 0, 0.4);
     object-fit: cover;
@@ -131,7 +131,7 @@
 .footballer-emoji-avatar {
     width: 60px;
     height: 60px;
-    border-radius: 50%;
+    border-radius: 0px;
     border: 2px solid rgba(16, 185, 129, 0.3);
     background: rgba(16, 185, 129, 0.08);
     display: flex;
@@ -179,7 +179,7 @@
 .artist-thumb-img {
     width: 52px;
     height: 52px;
-    border-radius: 8px;
+    border-radius: 0px;
     border: 2px solid rgba(255, 255, 255, 0.1);
     background: rgba(0, 0, 0, 0.4);
     object-fit: cover;
@@ -195,7 +195,7 @@
 .artist-thumb-emoji {
     width: 52px;
     height: 52px;
-    border-radius: 8px;
+    border-radius: 0px;
     border: 2px solid rgba(255, 255, 255, 0.1);
     background: rgba(239, 68, 68, 0.08);
     display: flex;
@@ -237,7 +237,7 @@
     background: rgba(0,0,0,0.22);
     backdrop-filter: blur(10px);
     padding: 12px 4px;
-    border-radius: 20px;
+    border-radius: 0px;
     border: 1px solid rgba(255,255,255,0.06);
     box-shadow: 0 4px 20px rgba(0,0,0,0.5);
     z-index: 1000 !important;
@@ -257,7 +257,7 @@
   .section-dot.nearby, .section-dot.active {
     width: 32px !important;
     height: 32px !important;
-    border-radius: 10px !important;
+    border-radius: 0px !important;
     background: rgba(16,185,129,0.18) !important;
     border: 1px solid var(--cyan) !important;
   }
@@ -296,7 +296,7 @@
 .x-full-media {
   width: 100%;
   margin-top: 10px;
-  border-radius: 10px;
+  border-radius: 0px;
   overflow: hidden;
   border: 1px solid rgba(255,255,255,0.07);
   background: rgba(0,0,0,0.25);
@@ -331,7 +331,7 @@
   height: 60px;
   font-size: 1.5rem;
   border: 1px solid rgba(16,185,129,0.2);
-  border-radius: 50%;
+  border-radius: 0px;
   background: rgba(16,185,129,0.06);
   display: flex;
   align-items: center;
@@ -351,14 +351,14 @@
 .artist-thumbs-row .artist-thumb-img {
   width: 54px;
   height: 54px;
-  border-radius: 8px;
+  border-radius: 0px;
   object-fit: cover;
   border: 1px solid rgba(255,255,255,0.1);
 }
 .artist-thumbs-row .artist-thumb-emoji {
   width: 54px;
   height: 54px;
-  border-radius: 8px;
+  border-radius: 0px;
   border: 1px solid rgba(255,255,255,0.08);
   background: rgba(255,255,255,0.04);
   display: flex;

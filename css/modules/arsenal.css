@@ -6,7 +6,7 @@
   /* Looks like its own glass-card panel */
   background: rgba(10,10,18,0.6);
   border: 1px solid rgba(168,85,247,0.12);
-  border-radius: 4px;
+  border-radius: 0px;
   padding: 16px 18px;
   margin-top: 0; /* lives in its OWN hero grid cell */
   position: relative;
@@ -52,7 +52,7 @@
 }
 .af-btn {
   padding: 6px 16px;
-  border-radius: 999px;
+  border-radius: 0px;
   border: 1.5px solid rgba(18, 18, 18, 0.14);
   background: #FFFFFF;
   color: rgba(18, 18, 18, 0.70);
@@ -90,7 +90,7 @@
 /* Domain Block */
 .arsenal-domain {
   border: 1.5px solid rgba(18, 18, 18, 0.10);
-  border-radius: 12px;
+  border-radius: 0px;
   background: rgba(255, 255, 255, 0.90);
   box-shadow: 3px 3px 0px rgba(245, 158, 11, 0.20);
   overflow: hidden;
@@ -130,7 +130,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: 0px;
   background: rgba(245, 158, 11, 0.15);
   border: 1px solid rgba(245, 158, 11, 0.35);
   color: #B45309;
@@ -169,7 +169,7 @@
   justify-content: center;
   gap: 0;
   padding: 9px;
-  border-radius: 8px;
+  border-radius: 0px;
   border: 1px solid rgba(18, 18, 18, 0.10);
   background: rgba(255, 255, 255, 0.95);
   box-shadow: 0 1px 3px rgba(18, 18, 18, 0.04);
@@ -315,7 +315,7 @@ i[class*="devicon-"].colored {
   background: rgba(255, 255, 255, 0.90);
   border: 1.5px solid rgba(18, 18, 18, 0.10);
   box-shadow: 3px 3px 0px rgba(245, 158, 11, 0.20);
-  border-radius: 12px;
+  border-radius: 0px;
   width: 100%;
   max-width: 400px;
 }
@@ -513,7 +513,7 @@ i[class*="devicon-"].colored {
     padding: 0;
     letter-spacing: -0.02em;
     background: rgba(255,255,255,0.03);
-    border-radius: 3px;
+    border-radius: 0px;
     margin: 0;
 }
 

@@ -228,7 +228,7 @@ body.theme-komik .proj-desc {
     background: var(--komik-bubble-bg, #FFFEF7) !important;
     border: 1.5px solid rgba(35, 39, 47, 0.35) !important;
     box-shadow: 2px 2px 0px rgba(35, 39, 47, 0.15) !important;
-    border-radius: 4px !important;
+    border-radius: 0px !important;
     padding: 10px 12px !important;
     font-style: italic !important;
     margin-top: 6px !important;

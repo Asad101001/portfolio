@@ -2,7 +2,7 @@
 .mermaid-container {
   background: rgba(10,10,10,0.4) !important;
   border: 1px solid var(--border) !important;
-  border-radius: var(--radius-lg);
+  border-radius: 0px;
   padding: 40px 20px;
   margin: 32px 0;
   display: flex;
@@ -71,5 +71,5 @@
 }
 .mermaid-container::-webkit-scrollbar-thumb {
   background: var(--border);
-  border-radius: 10px;
+  border-radius: 0px;
 }

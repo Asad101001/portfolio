@@ -631,10 +631,10 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
 })();
 
 
-  /* --- Arsenal: Filter + Reveal + Touch Expansion --- */
+  /* --- Arsenal: Reveal + Touch Expansion --- */
   (function() {
-    var grid = document.getElementById('arsenal-grid'), fBar = document.getElementById('arsenal-filter');
-    if (!grid || !fBar) return;
+    var grid = document.getElementById('arsenal-grid');
+    if (!grid) return;
     var domains = grid.querySelectorAll('.arsenal-domain');
     
     // Reveal Observer
@@ -648,40 +648,6 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
       });
     }, { threshold: 0.1 });
     domains.forEach(d => dObs.observe(d));
-
-    // Filtering
-    fBar.addEventListener('click', (e) => {
-      var b = e.target.closest('.af-btn'); if (!b) return;
-      fBar.querySelectorAll('.af-btn').forEach(x => {
-        x.classList.remove('active');
-        x.setAttribute('aria-selected', 'false');
-      });
-      b.classList.add('active');
-      b.setAttribute('aria-selected', 'true');
-      var f = b.getAttribute('data-filter');
-      var stageTech = grid.closest('.stage-tech');
-      if (stageTech) stageTech.classList.toggle('is-filtered', f !== 'all');
-      domains.forEach(d => {
-        var k = d.getAttribute('data-domain');
-        if (d._hideTimer) clearTimeout(d._hideTimer);
-        if (d._showTimer) clearTimeout(d._showTimer);
-        
-        if (f === 'all' || k === f) { 
-          d.style.display = 'block'; 
-          d._showTimer = setTimeout(() => {
-            d.classList.remove('hidden-domain');
-            // Re-trigger GSAP scroll trigger for elements that just became visible
-            if (window.ScrollTrigger) window.ScrollTrigger.refresh();
-          }, 10); 
-        } else { 
-          d.classList.add('hidden-domain'); 
-          d._hideTimer = setTimeout(() => {
-            d.style.display = 'none';
-            if (window.ScrollTrigger) window.ScrollTrigger.refresh();
-          }, 300); 
-        }
-      });
-    });
 
     // Mobile Expansion Toggle (Touch devices)
     if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {

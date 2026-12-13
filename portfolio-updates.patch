@@ -1,0 +1,3087 @@
+diff --git a/api/spotify.js b/api/spotify.js
+index d97069b..34d50bf 100644
+--- a/api/spotify.js
++++ b/api/spotify.js
+@@ -5,6 +5,9 @@ let REFRESH_TOKEN = process.env.SPOTIFY_REFRESH_TOKEN;
+ const TOKEN_URL       = 'https://accounts.spotify.com/api/token';
+ const NOW_PLAYING_URL = 'https://api.spotify.com/v1/me/player/currently-playing';
+ const RECENT_URL      = 'https://api.spotify.com/v1/me/player/recently-played?limit=1';
++const RECENT_LIST_URL = 'https://api.spotify.com/v1/me/player/recently-played?limit=10';
++const TOP_ARTISTS_URL = 'https://api.spotify.com/v1/me/top/artists?time_range=short_term&limit=15';
++const RECENT_FOR_ARTISTS_URL = 'https://api.spotify.com/v1/me/player/recently-played?limit=50';
+ 
+ async function getAccessToken() {
+   if (!REFRESH_TOKEN) {
+@@ -36,8 +39,16 @@ export default async function handler(req, res) {
+   res.setHeader('Access-Control-Allow-Origin', '*');
+   res.setHeader('Cache-Control', 'no-store, max-age=0');
+ 
++  const type = String(req.query?.type || '').toLowerCase();
++
+   // Graceful fallback for local development or when credentials are not yet configured
+   if (!CLIENT_ID || !CLIENT_SECRET || !REFRESH_TOKEN) {
++    if (type === 'recent') {
++      return res.status(200).json({ tracks: [], source: 'unconfigured' });
++    }
++    if (type === 'top-artists') {
++      return res.status(200).json({ artists: [], source: 'unconfigured' });
++    }
+     return res.status(200).json({
+       isPlaying: false,
+       track: {
+@@ -54,6 +65,112 @@ export default async function handler(req, res) {
+ 
+   try {
+     const { access_token } = await getAccessToken();
++
++    if (type === 'recent') {
++      const [nowRes, recentRes] = await Promise.all([
++        fetch(NOW_PLAYING_URL, { headers: { Authorization: `Bearer ${access_token}` } }),
++        fetch(RECENT_LIST_URL, { headers: { Authorization: `Bearer ${access_token}` } }),
++      ]);
++
++      const tracks = [];
++      const seen = new Set();
++
++      if (nowRes.status === 200) {
++        try {
++          const nowData = await nowRes.json();
++          const t = nowData?.item;
++          if (t && nowData.is_playing) {
++            const artistStr = (t.artists || []).map(a => a.name).join(', ');
++            seen.add(`${t.name}::${artistStr}`.toLowerCase());
++            tracks.push({
++              name: t.name,
++              artist: artistStr,
++              album: t.album?.name || '',
++              albumArt: t.album?.images?.[0]?.url || '',
++              url: t.external_urls?.spotify || 'https://open.spotify.com/',
++              nowPlaying: true,
++              playedAt: new Date().toISOString(),
++            });
++          }
++        } catch (_) {}
++      }
++
++      if (recentRes.ok) {
++        const recentData = await recentRes.json();
++        for (const item of (recentData.items || [])) {
++          if (tracks.length >= 4) break;
++          const t = item?.track;
++          if (!t) continue;
++          const artistStr = (t.artists || []).map(a => a.name).join(', ');
++          const key = `${t.name}::${artistStr}`.toLowerCase();
++          if (seen.has(key)) continue;
++          seen.add(key);
++          tracks.push({
++            name: t.name,
++            artist: artistStr,
++            album: t.album?.name || '',
++            albumArt: t.album?.images?.[0]?.url || '',
++            url: t.external_urls?.spotify || 'https://open.spotify.com/',
++            nowPlaying: false,
++            playedAt: item.played_at || null,
++          });
++        }
++      }
++
++      return res.json({ tracks: tracks.slice(0, 4), source: 'spotify-recent' });
++    }
++
++    if (type === 'top-artists') {
++      const topRes = await fetch(TOP_ARTISTS_URL, {
++        headers: { Authorization: `Bearer ${access_token}` },
++      });
++
++      if (topRes.ok) {
++        const topData = await topRes.json();
++        const items = Array.isArray(topData.items) ? topData.items : [];
++        if (items.length > 0) {
++          return res.json({
++            artists: items.map(a => ({
++              name: a.name,
++              playcount: a.popularity || 0,
++              image: a.images?.[0]?.url || '',
++              url: a.external_urls?.spotify || '',
++            })),
++            source: 'spotify-top',
++          });
++        }
++      }
++
++      // Fallback when user-top-read scope is absent: aggregate from recently played tracks
++      const recentRes = await fetch(RECENT_FOR_ARTISTS_URL, {
++        headers: { Authorization: `Bearer ${access_token}` },
++      });
++      if (recentRes.ok) {
++        const recentData = await recentRes.json();
++        const counts = new Map();
++        for (const item of (recentData.items || [])) {
++          const primary = item?.track?.artists?.[0];
++          if (!primary?.name) continue;
++          const key = primary.name.toLowerCase();
++          const prev = counts.get(key);
++          if (prev) {
++            prev.playcount += 1;
++          } else {
++            counts.set(key, {
++              name: primary.name,
++              playcount: 1,
++              image: item.track?.album?.images?.[0]?.url || '',
++              url: primary.external_urls?.spotify || '',
++            });
++          }
++        }
++        const sorted = Array.from(counts.values()).sort((a, b) => b.playcount - a.playcount);
++        return res.json({ artists: sorted, source: 'spotify-recent-artists' });
++      }
++
++      return res.json({ artists: [], source: 'spotify-empty' });
++    }
++
+     const nowRes = await fetch(NOW_PLAYING_URL, {
+       headers: { Authorization: `Bearer ${access_token}` },
+     });
+diff --git a/api/watchlist.js b/api/watchlist.js
+index 6ccb606..ff395cc 100644
+--- a/api/watchlist.js
++++ b/api/watchlist.js
+@@ -9,7 +9,7 @@ export default async function handler(req, res) {
+   const TMDB_API_KEY = process.env.TMDB_API_KEY;
+   const TRAKT_USERNAME = process.env.TRAKT_USERNAME || 'as4d';
+   const SIMKL_CLIENT_ID = process.env.SIMKL_CLIENT_ID;
+-  const SIMKL_USER_ID = process.env.SIMKL_USER_ID;
++  const SIMKL_USER_ID = process.env.SIMKL_USER_ID || '8343435';
+   const sourceQuery = String(req.query?.source || '').toLowerCase();
+ 
+   function toHttpsUrl(url) {
+diff --git a/components/contact.html b/components/contact.html
+index 95177ff..02bed08 100644
+--- a/components/contact.html
++++ b/components/contact.html
+@@ -82,18 +82,18 @@
+                     </div>
+                     <div class="spotify-track-wrap" id="spotify-track-wrap">
+                         <div class="spotify-skeleton-wrap">
+-                            <div class="skeleton-box" style="width:min(210px, 58vw); height:min(210px, 58vw); border-radius:12px; border:1.5px solid rgba(18,18,18,0.08);"></div>
++                            <div class="skeleton-box" style="width:min(210px, 58vw); height:min(210px, 58vw); border-radius:0px; border:1.5px solid rgba(18,18,18,0.08);"></div>
+                             <div style="width:100%; display:flex; flex-direction:column; align-items:center; gap:8px; margin:16px 0 10px;">
+                                 <div class="skeleton-box" style="width:65%; height:16px;"></div>
+                                 <div class="skeleton-box" style="width:40%; height:12px;"></div>
+                             </div>
+-                            <div class="skeleton-box" style="width:100%; height:6px; border-radius:99px; margin-bottom:14px;"></div>
++                            <div class="skeleton-box" style="width:100%; height:6px; border-radius:0px; margin-bottom:14px;"></div>
+                             <div style="width:100%; display:flex; align-items:center; justify-content:space-around; padding:0 8px;">
+-                                <div class="skeleton-box" style="width:18px; height:18px; border-radius:4px;"></div>
+-                                <div class="skeleton-box" style="width:20px; height:20px; border-radius:4px;"></div>
+-                                <div class="skeleton-box" style="width:46px; height:46px; border-radius:50%;"></div>
+-                                <div class="skeleton-box" style="width:20px; height:20px; border-radius:4px;"></div>
+-                                <div class="skeleton-box" style="width:18px; height:18px; border-radius:4px;"></div>
++                                <div class="skeleton-box" style="width:18px; height:18px; border-radius:0px;"></div>
++                                <div class="skeleton-box" style="width:20px; height:20px; border-radius:0px;"></div>
++                                <div class="skeleton-box" style="width:46px; height:46px; border-radius:0px;"></div>
++                                <div class="skeleton-box" style="width:20px; height:20px; border-radius:0px;"></div>
++                                <div class="skeleton-box" style="width:18px; height:18px; border-radius:0px;"></div>
+                             </div>
+                         </div>
+                     </div>
+@@ -168,11 +168,11 @@
+                             <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                         </svg>
+                         <span style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#121212;">Latest Post</span>
+-                        <span class="li-live-dot" style="width:6px;height:6px;border-radius:50%;background:#0A66C2;box-shadow:0 0 6px #0A66C2;margin-left:auto;flex-shrink:0;"></span>
++                        <span class="li-live-dot" style="width:6px;height:6px;border-radius:0px;background:#0A66C2;box-shadow:0 0 6px #0A66C2;margin-left:auto;flex-shrink:0;"></span>
+                     </div>
+                     <div id="li-post-snippet" style="display:flex;flex-direction:column;gap:6px;">
+                         <div class="li-profile-mini" style="display:flex;align-items:center;gap:8px;">
+-                            <div class="li-avatar-wrap" style="width:26px;height:26px;border-radius:50%;background:#0A66C2;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;flex-shrink:0;">MA</div>
++                            <div class="li-avatar-wrap" style="width:26px;height:26px;border-radius:0px;background:#0A66C2;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;flex-shrink:0;">MA</div>
+                             <div style="min-width:0;flex:1;">
+                                 <div class="li-profile-name" style="font-size:0.68rem;font-weight:700;color:#121212;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Muhammad Asad Khan</div>
+                                 <div class="li-profile-headline" style="font-size:0.55rem;color:rgba(18,18,18,0.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">CS Student @ UBIT · <span class="li-post-time">recently</span></div>
+@@ -190,10 +190,10 @@
+                 <div class="xp-widget glass-card" id="xp-widget" style="padding:10px 14px;">
+                     <div class="xp-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                         <span class="xp-label" style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#121212;">Visitor XP</span>
+-                        <span class="xp-level" id="xp-level-badge" style="font-size:0.72rem;font-weight:800;color:#B45309;background:rgba(245,158,11,0.12);padding:2px 8px;border-radius:12px;border:1px solid rgba(245,158,11,0.25);">Lv.5</span>
++                        <span class="xp-level" id="xp-level-badge" style="font-size:0.72rem;font-weight:800;color:#B45309;background:rgba(245,158,11,0.12);padding:2px 8px;border-radius:0px;border:1px solid rgba(245,158,11,0.25);">Lv.5</span>
+                     </div>
+-                    <div class="xp-bar-wrap" style="height:6px;background:rgba(18,18,18,0.08);border-radius:3px;overflow:hidden;margin-bottom:6px;">
+-                        <div class="xp-bar-fill" id="xp-bar" style="height:100%;background:#F59E0B;border-radius:3px;width:25%;transition:width 0.4s ease;"></div>
++                    <div class="xp-bar-wrap" style="height:6px;background:rgba(18,18,18,0.08);border-radius:0px;overflow:hidden;margin-bottom:6px;">
++                        <div class="xp-bar-fill" id="xp-bar" style="height:100%;background:#F59E0B;border-radius:0px;width:25%;transition:width 0.4s ease;"></div>
+                     </div>
+                     <div class="xp-meta" style="display:flex;justify-content:space-between;font-size:0.65rem;color:rgba(18,18,18,0.55);font-family:'JetBrains Mono',monospace;">
+                         <span id="xp-count-label">Visit #13 on this device</span>
+@@ -210,10 +210,10 @@
+             <div class="card glass-card currently-into-card activity-bar-fullwidth" id="activity-hub-card" style="padding:14px 18px; width:100%; box-sizing:border-box;">
+                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                     <div style="display:flex;align-items:center;gap:8px;">
+-                        <span class="status-dot" style="width:7px;height:7px;border-radius:50%;background:#F59E0B;box-shadow:0 0 8px #F59E0B;display:inline-block;"></span>
++                        <span class="status-dot" style="width:7px;height:7px;border-radius:0px;background:#F59E0B;box-shadow:0 0 8px #F59E0B;display:inline-block;"></span>
+                         <p class="card-label" style="color:#B45309;font-weight:700;margin:0;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;">Currently Into</p>
+                     </div>
+-                    <span class="pulse-tag live-tag" style="background:rgba(245,158,11,0.12);color:#B45309;border:1px solid rgba(245,158,11,0.3);padding:2px 8px;border-radius:20px;font-size:0.62rem;font-weight:700;letter-spacing:0.06em;">LIVE FEED</span>
++                    <span class="pulse-tag live-tag" style="background:rgba(245,158,11,0.12);color:#B45309;border:1px solid rgba(245,158,11,0.3);padding:2px 8px;border-radius:0px;font-size:0.62rem;font-weight:700;letter-spacing:0.06em;">LIVE FEED</span>
+                 </div>
+ 
+                 <div class="rotating-widget" id="rotating-widget">
+@@ -235,7 +235,7 @@
+                             </div>
+                         </div>
+                         <div class="currently-into-action desktop-only">
+-                            <a id="movie-link" href="https://letterboxd.com/Asad_41/" target="_blank" rel="noopener noreferrer" class="activity-link-btn" title="View on Letterboxd">
++                            <a id="movie-link" href="https://letterboxd.com/asad_k/" target="_blank" rel="noopener noreferrer" class="activity-link-btn" title="View on Letterboxd">
+                                 <span>Letterboxd</span>
+                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                             </a>
+@@ -254,13 +254,13 @@
+                             <span class="rotating-label currently-into-label" id="tv-tracking-status">Currently Watching Series</span>
+                             <h3 class="rotating-value currently-into-value" id="tv-tracking-title">Young Justice</h3>
+                             <div class="tv-progress-container" id="tv-progress-wrap" style="margin-top:6px;">
+-                                <div class="tv-progress-bar" style="height:5px;background:rgba(18,18,18,0.08);border-radius:3px;width:100%;overflow:hidden;">
+-                                    <div id="tv-progress-fill" style="height:100%;background:#F59E0B;width:60%;border-radius:3px;transition:width 0.5s ease;"></div>
++                                <div class="tv-progress-bar" style="height:5px;background:rgba(18,18,18,0.08);border-radius:0px;width:100%;overflow:hidden;">
++                                    <div id="tv-progress-fill" style="height:100%;background:#F59E0B;width:60%;border-radius:0px;transition:width 0.5s ease;"></div>
+                                 </div>
+                             </div>
+                         </div>
+                         <div class="currently-into-action desktop-only">
+-                            <a id="tv-tracking-link" href="https://simkl.com/5824985" target="_blank" rel="noopener noreferrer" class="activity-link-btn" title="View on Simkl">
++                            <a id="tv-tracking-link" href="https://simkl.com/8343435" target="_blank" rel="noopener noreferrer" class="activity-link-btn" title="View on Simkl">
+                                 <span>Simkl</span>
+                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                             </a>
+@@ -280,7 +280,7 @@
+                             <h3 class="rotating-value currently-into-value" id="reading-title">Designing Data-Intensive Applications</h3>
+                         </div>
+                         <div class="currently-into-action desktop-only">
+-                            <span class="activity-status-tag" style="color:#B45309;border:1px solid rgba(245,158,11,0.3);padding:4px 10px;border-radius:4px;font-size:0.7rem;font-weight:600;">In Progress</span>
++                            <span class="activity-status-tag" style="color:#B45309;border:1px solid rgba(245,158,11,0.3);padding:4px 10px;border-radius:0px;font-size:0.7rem;font-weight:600;">In Progress</span>
+                         </div>
+                     </div>
+ 
+@@ -295,12 +295,12 @@
+                             <span class="rotating-label currently-into-label">Watching Football</span>
+                             <h3 class="rotating-value currently-into-value" id="barca-score-static">FC Barcelona Matchday</h3>
+                             <div class="currently-into-meta">
+-                                <span class="currently-into-pill" style="color:#004D98;border-color:rgba(0,77,152,0.25);background:rgba(0,77,152,0.06);font-size:0.7rem;padding:2px 8px;border-radius:4px;">Culér &middot; Blaugrana</span>
++                                <span class="currently-into-pill" style="color:#004D98;border-color:rgba(0,77,152,0.25);background:rgba(0,77,152,0.06);font-size:0.7rem;padding:2px 8px;border-radius:0px;">Culér &middot; Blaugrana</span>
+                                 <span class="currently-into-sub" style="font-size:0.7rem;color:rgba(18,18,18,0.55);">La Liga / UCL</span>
+                             </div>
+                         </div>
+                         <div class="currently-into-action desktop-only">
+-                            <span class="activity-status-tag" style="color:#004D98;border:1px solid rgba(0,77,152,0.25);padding:4px 10px;border-radius:4px;font-size:0.7rem;font-weight:600;">Official Supporter</span>
++                            <span class="activity-status-tag" style="color:#004D98;border:1px solid rgba(0,77,152,0.25);padding:4px 10px;border-radius:0px;font-size:0.7rem;font-weight:600;">Official Supporter</span>
+                         </div>
+                     </div>
+ 
+diff --git a/components/tech-stack.html b/components/tech-stack.html
+index 21d84fa..bc4655e 100644
+--- a/components/tech-stack.html
++++ b/components/tech-stack.html
+@@ -26,17 +26,6 @@
+             </div>
+ 
+             <div class="stage-content">
+-                <!-- Filter Bar -->
+-        <div class="arsenal-filter-bar" id="arsenal-filter" role="tablist" aria-label="Filter Arsenal by Domain">
+-            <button class="af-btn active" data-filter="all" role="tab" aria-selected="true" aria-controls="arsenal-grid" id="af-tab-all">All</button>
+-            <button class="af-btn" data-filter="lang" role="tab" aria-selected="false" aria-controls="arsenal-grid" id="af-tab-lang">Languages</button>
+-            <button class="af-btn" data-filter="web" role="tab" aria-selected="false" aria-controls="arsenal-grid" id="af-tab-web">Web &amp; Mobile</button>
+-            <button class="af-btn" data-filter="cloud" role="tab" aria-selected="false" aria-controls="arsenal-grid" id="af-tab-cloud">Cloud &amp; DevOps</button>
+-            <button class="af-btn" data-filter="ai" role="tab" aria-selected="false" aria-controls="arsenal-grid" id="af-tab-ai">AI &amp; LLMs</button>
+-            <button class="af-btn" data-filter="data" role="tab" aria-selected="false" aria-controls="arsenal-grid" id="af-tab-data">Data Science</button>
+-            <button class="af-btn" data-filter="backend" role="tab" aria-selected="false" aria-controls="arsenal-grid" id="af-tab-backend">Backend &amp; DBs</button>
+-        </div>
+-
+         <div class="arsenal-grid" id="arsenal-grid">
+ 
+             <!-- 1. Languages & Systems -->
+@@ -100,10 +89,6 @@
+                         <span class="acard-icon"><i class="devicon-nextjs-plain"></i></span>
+                         <span class="acard-name">Next.js</span>
+                     </button>
+-                    <button class="acard" style="--ac:#61DAFB;--ag:rgba(97,218,251,0.15)" title="React Native">
+-                        <span class="acard-icon"><i class="devicon-react-original colored"></i></span>
+-                        <span class="acard-name">React Native</span>
+-                    </button>
+                     <button class="acard" style="--ac:#339933;--ag:rgba(51,153,51,0.2)" title="Node.js">
+                         <span class="acard-icon"><i class="devicon-nodejs-plain colored"></i></span>
+                         <span class="acard-name">Node.js</span>
+diff --git a/css/modules/about.css b/css/modules/about.css
+index 70291de..4794136 100644
+--- a/css/modules/about.css
++++ b/css/modules/about.css
+@@ -10,15 +10,15 @@
+ .working-on-pulse { display: inline-flex; align-items: center; gap: 5px; font-size: 0.65rem; color: #22c55e; font-weight: 700; margin-left: auto; text-transform: lowercase; letter-spacing: 0.03em; }
+ .working-on-pulse span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 6px #22c55e; animation: pulse-dot 1.8s ease-in-out infinite; }
+ .working-on-grid { display: flex; flex-direction: column; gap: 14px; }
+-.wip-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); transition: border-color var(--transition), background var(--transition); }
++.wip-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 0px; border: 1px solid var(--border); background: var(--surface); transition: border-color var(--transition), background var(--transition); }
+ .wip-card:hover { border-color: var(--border-h); background: var(--surface); }
+-.wip-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
++.wip-icon { width: 36px; height: 36px; border-radius: 0px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+ .wip-info { flex: 1; min-width: 0; }
+ .wip-title { font-size: 0.82rem; font-weight: 700; color: var(--text); }
+ .wip-desc  { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+-.wip-bar-wrap { width: 80px; height: 5px; border-radius: 99px; background: rgba(18, 18, 18, 0.08); flex-shrink: 0; overflow: hidden; }
++.wip-bar-wrap { width: 80px; height: 5px; border-radius: 0px; background: rgba(18, 18, 18, 0.08); flex-shrink: 0; overflow: hidden; }
+ /* GPU-composited: scaleX avoids layout triggers vs width animation */
+-.wip-bar { height: 100%; border-radius: 99px; background: var(--clr, var(--cyan)); width: var(--pct, 0%); box-shadow: 0 0 6px var(--clr, var(--cyan)); transform: scaleX(0); transform-origin: left; will-change: transform; animation: wip-fill 1.4s cubic-bezier(0.34,1.56,0.64,1) both; animation-delay: 0.5s; }
++.wip-bar { height: 100%; border-radius: 0px; background: var(--clr, var(--cyan)); width: var(--pct, 0%); box-shadow: 0 0 6px var(--clr, var(--cyan)); transform: scaleX(0); transform-origin: left; will-change: transform; animation: wip-fill 1.4s cubic-bezier(0.34,1.56,0.64,1) both; animation-delay: 0.5s; }
+ @keyframes wip-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+ 
+ /* ── Section 03: About & Skills 2-Column Layout ────────────────── */
+@@ -38,7 +38,7 @@
+ .about-col,
+ .concurrent-focus-col {
+   padding: 28px 26px;
+-  border-radius: var(--radius-lg, 16px);
++  border-radius: 0px;
+   background: var(--surface, #FFFFFF);
+   border: 1.5px solid var(--border, #121212);
+   box-shadow: var(--card-shadow, 4px 4px 0px #F59E0B);
+@@ -71,7 +71,7 @@
+   color: #92400E;
+   background: rgba(245, 158, 11, 0.1);
+   padding: 2px 8px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   border: 1px solid rgba(245, 158, 11, 0.25);
+   letter-spacing: 0.04em;
+ }
+@@ -133,7 +133,7 @@
+   align-items: flex-start;
+   gap: 14px;
+   padding: 14px 16px;
+-  border-radius: 12px;
++  border-radius: 0px;
+   background: rgba(18, 18, 18, 0.02);
+   border: 1.5px solid rgba(18, 18, 18, 0.10);
+   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+@@ -149,7 +149,7 @@
+ .cef-icon {
+   width: 36px;
+   height: 36px;
+-  border-radius: 9px;
++  border-radius: 0px;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+@@ -209,7 +209,7 @@
+   .about-col,
+   .skills-col {
+     padding: 22px 18px;
+-    border-radius: 12px;
++    border-radius: 0px;
+   }
+   .about-lead {
+     font-size: 0.94rem;
+diff --git a/css/modules/arsenal.css b/css/modules/arsenal.css
+index 920f136..bf7ff9f 100644
+--- a/css/modules/arsenal.css
++++ b/css/modules/arsenal.css
+@@ -6,7 +6,7 @@
+   /* Looks like its own glass-card panel */
+   background: rgba(10,10,18,0.6);
+   border: 1px solid rgba(168,85,247,0.12);
+-  border-radius: 4px;
++  border-radius: 0px;
+   padding: 16px 18px;
+   margin-top: 0; /* lives in its OWN hero grid cell */
+   position: relative;
+@@ -52,7 +52,7 @@
+ }
+ .af-btn {
+   padding: 6px 16px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   border: 1.5px solid rgba(18, 18, 18, 0.14);
+   background: #FFFFFF;
+   color: rgba(18, 18, 18, 0.70);
+@@ -90,7 +90,7 @@
+ /* Domain Block */
+ .arsenal-domain {
+   border: 1.5px solid rgba(18, 18, 18, 0.10);
+-  border-radius: 12px;
++  border-radius: 0px;
+   background: rgba(255, 255, 255, 0.90);
+   box-shadow: 3px 3px 0px rgba(245, 158, 11, 0.20);
+   overflow: hidden;
+@@ -130,7 +130,7 @@
+   letter-spacing: 0.14em;
+   text-transform: uppercase;
+   padding: 3px 10px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: rgba(245, 158, 11, 0.15);
+   border: 1px solid rgba(245, 158, 11, 0.35);
+   color: #B45309;
+@@ -169,7 +169,7 @@
+   justify-content: center;
+   gap: 0;
+   padding: 9px;
+-  border-radius: 8px;
++  border-radius: 0px;
+   border: 1px solid rgba(18, 18, 18, 0.10);
+   background: rgba(255, 255, 255, 0.95);
+   box-shadow: 0 1px 3px rgba(18, 18, 18, 0.04);
+@@ -315,7 +315,7 @@ i[class*="devicon-"].colored {
+   background: rgba(255, 255, 255, 0.90);
+   border: 1.5px solid rgba(18, 18, 18, 0.10);
+   box-shadow: 3px 3px 0px rgba(245, 158, 11, 0.20);
+-  border-radius: 12px;
++  border-radius: 0px;
+   width: 100%;
+   max-width: 400px;
+ }
+@@ -513,7 +513,7 @@ i[class*="devicon-"].colored {
+     padding: 0;
+     letter-spacing: -0.02em;
+     background: rgba(255,255,255,0.03);
+-    border-radius: 3px;
++    border-radius: 0px;
+     margin: 0;
+ }
+ 
+diff --git a/css/modules/barca.css b/css/modules/barca.css
+index 24d63c6..5ea285e 100644
+--- a/css/modules/barca.css
++++ b/css/modules/barca.css
+@@ -14,7 +14,7 @@
+   background: linear-gradient(135deg, rgba(220, 30, 80, 0.09) 0%, rgba(252, 250, 245, 0.85) 50%, rgba(0, 77, 152, 0.09) 100%) !important;
+   border: 1.5px solid rgba(165, 0, 68, 0.28) !important;
+   box-shadow: 0 4px 20px -2px rgba(165, 0, 68, 0.08), 0 2px 8px -1px rgba(0, 77, 152, 0.06) !important;
+-  border-radius: 14px !important;
++  border-radius: 0px !important;
+   overflow: hidden;
+   box-sizing: border-box;
+ }
+@@ -36,16 +36,56 @@
+ .barca-top-row {
+   display: flex;
+   align-items: center;
+-  justify-content: center;
+-  gap: 8px;
++  justify-content: space-between;
++  gap: 10px;
+   width: 100%;
+-  margin-bottom: 8px;
++  max-width: 820px;
++  margin: 0 auto 8px;
+   position: relative;
++  box-sizing: border-box;
++}
++
++.barca-top-left {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  min-width: 0;
++  flex: 1 1 auto;
++  flex-wrap: wrap;
++}
++
++.barca-comp-logo {
++  width: 22px !important;
++  height: 22px !important;
++  min-width: 22px !important;
++  object-fit: contain !important;
++  flex-shrink: 0;
++  display: block;
++}
++
++.barca-comp-fallback {
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  font-family: 'DM Mono', monospace !important;
++  font-size: 0.56rem !important;
++  font-weight: 900 !important;
++  padding: 2px 5px !important;
++  background: rgba(0, 77, 152, 0.10) !important;
++  border: 1.5px solid #004D98 !important;
++  color: #004D98 !important;
++  flex-shrink: 0;
+ }
+ 
+ .barca-top-row .rotating-label {
+   margin-bottom: 0;
+-  display: inline-block;
++  display: inline-flex;
++  align-items: center;
++}
++
++.barca-top-row .currently-into-label::before {
++  display: none !important;
++  content: none !important;
+ }
+ 
+ .match-timeframe {
+@@ -55,7 +95,7 @@
+   font-weight: 900 !important;
+   font-size: 0.58rem !important;
+   padding: 1.5px 7px !important;
+-  border-radius: 3px !important;
++  border-radius: 0px !important;
+   box-shadow: 1px 1px 0px #1F2328 !important;
+   text-transform: uppercase !important;
+   font-family: 'DM Mono', 'JetBrains Mono', monospace !important;
+@@ -121,7 +161,7 @@
+   font-size: 0.70rem !important;
+   font-weight: 900 !important;
+   padding: 3px 12px !important;
+-  border-radius: 4px !important;
++  border-radius: 0px !important;
+   background: #FFC700 !important;
+   border: 1.5px solid #1F2328 !important;
+   color: #1F2328 !important;
+@@ -189,7 +229,7 @@
+   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03) !important;
+   color: #1F2328 !important;
+   padding: 8px 16px !important;
+-  border-radius: 8px !important;
++  border-radius: 0px !important;
+   width: 100%;
+   box-sizing: border-box;
+   min-height: 44px;
+@@ -206,9 +246,9 @@
+   display: flex;
+   align-items: center;
+   gap: 7px;
+-  flex: 1 1 auto;
++  flex: 0 1 auto;
+   min-width: 0;
+-  max-width: none;
++  max-width: 44%;
+ }
+ 
+ .tiny-logo {
+@@ -241,7 +281,7 @@
+   font-size: 0.48rem !important;
+   font-weight: 900 !important;
+   padding: 1px 5px !important;
+-  border-radius: 3px !important;
++  border-radius: 0px !important;
+   background: #FFC700 !important;
+   border: 1.5px solid #1F2328 !important;
+   box-shadow: 1px 1px 0px #1F2328 !important;
+@@ -259,14 +299,15 @@
+ .barca-competition {
+   color: #4A5568 !important;
+   font-weight: 700 !important;
+-  font-size: 0.54rem !important;
++  font-size: 0.56rem !important;
+   font-family: 'JetBrains Mono', monospace !important;
+   white-space: nowrap !important;
+   overflow: hidden !important;
+   text-overflow: ellipsis !important;
+-  flex: 1;
++  flex: 1 1 auto;
+   min-width: 0;
+-  margin: 0 8px;
++  text-align: right;
++  margin: 0 4px 0 8px;
+   letter-spacing: 0.01em;
+ }
+ 
+@@ -290,7 +331,7 @@
+   height: 10px;
+   background: #D32F2F !important;
+   border: 1px solid #1F2328 !important;
+-  border-radius: 1.5px;
++  border-radius: 0px;
+   vertical-align: middle;
+ }
+ 
+@@ -312,7 +353,7 @@
+   font-size: 0.54rem !important;
+   font-weight: 900 !important;
+   padding: 2px 7px !important;
+-  border-radius: 4px !important;
++  border-radius: 0px !important;
+   margin-left: 6px !important;
+   background: #A50044 !important;
+   color: #FFFFFF !important;
+@@ -475,19 +516,31 @@
+   }
+ }
+ 
+-/* ── Result Pill (Color Indicator & Accompanying Emojis) ── */
++/* ── Result Pill (Emphasized Status Tag aligned with right edge of scoreboard) ── */
+ .barca-result-pill {
+   display: inline-flex;
+   align-items: center;
+-  gap: 4.5px;
++  gap: 5px;
+   font-family: 'DM Mono', 'JetBrains Mono', monospace !important;
+-  font-size: 0.54rem !important;
++  font-size: 0.64rem !important;
+   font-weight: 900 !important;
+-  padding: 1px 6px !important;
+-  border-radius: 3px !important;
+-  letter-spacing: 0.04em !important;
++  padding: 3px 10px !important;
++  border-radius: 0px !important;
++  letter-spacing: 0.06em !important;
+   line-height: 1.15;
+   text-transform: uppercase !important;
++  flex-shrink: 0;
++  margin-left: auto;
++}
++
++.barca-result-pill.barca-upcoming {
++  background: #e0f2fe !important;
++  color: #0369a1 !important;
++  border: 1.5px solid #0369a1 !important;
++  box-shadow: 1.5px 1.5px 0px #0369a1 !important;
++}
++.barca-result-pill.barca-upcoming .result-dot {
++  background: #0284c7;
+ }
+ 
+ .barca-result-pill .result-dot {
+diff --git a/css/modules/buttons.css b/css/modules/buttons.css
+index c18f0c9..d135b31 100644
+--- a/css/modules/buttons.css
++++ b/css/modules/buttons.css
+@@ -1,7 +1,7 @@
+ /* ── Buttons (Smooth Neo-Brutalist Pill Architecture) ─────── */
+ .btn-primary { 
+   display: inline-flex; align-items: center; gap: 8px; 
+-  padding: 12px 26px; border-radius: 999px; 
++  padding: 12px 26px; border-radius: 0px; 
+   font-size: 0.9rem; font-weight: 700; color: #FFFFFF; 
+   background: #121212; 
+   box-shadow: 3px 3px 0px #F59E0B; 
+@@ -21,7 +21,7 @@
+ 
+ .btn-linkedin { 
+   display: inline-flex; align-items: center; gap: 8px; 
+-  padding: 12px 24px; border-radius: 999px; 
++  padding: 12px 24px; border-radius: 0px; 
+   font-size: 0.9rem; font-weight: 700; color: #FFFFFF; 
+   background: #0A66C2; 
+   box-shadow: 3px 3px 0px rgba(10, 102, 194, 0.4); 
+@@ -41,7 +41,7 @@
+ 
+ .btn-secondary { 
+   display: inline-flex; align-items: center; gap: 8px; 
+-  padding: 12px 26px; border-radius: 999px; 
++  padding: 12px 26px; border-radius: 0px; 
+   font-size: 0.9rem; font-weight: 600; color: #121212; 
+   background: rgba(255, 255, 255, 0.92); 
+   border: 1.5px solid rgba(18, 18, 18, 0.16); 
+diff --git a/css/modules/cards.css b/css/modules/cards.css
+index 2b1d4ee..331eb85 100644
+--- a/css/modules/cards.css
++++ b/css/modules/cards.css
+@@ -7,7 +7,7 @@
+   border: 1.5px solid rgba(18, 18, 18, 0.12) !important;
+   box-shadow: 4px 4px 0px #F59E0B !important;
+ 
+-  border-radius: var(--radius, 12px);
++  border-radius: 0px;
+   transition:
+     transform var(--transition),
+     box-shadow var(--transition),
+diff --git a/css/modules/certs-drawer.css b/css/modules/certs-drawer.css
+index 7390d5b..6958eba 100644
+--- a/css/modules/certs-drawer.css
++++ b/css/modules/certs-drawer.css
+@@ -5,7 +5,7 @@
+ #certs-drawer.open { pointer-events: all !important; visibility: visible !important; }
+ #certs-drawer.open #certs-backdrop { opacity: 1; pointer-events: auto; }
+ #certs-drawer.open #certs-panel { transform: translateX(0); }
+-#certs-close { position: sticky; top: 0; float: right; margin-bottom: 1rem; padding: 7px 16px; border-radius: 999px; border: 1.5px solid rgba(18, 18, 18, 0.12); background: rgba(255, 255, 255, 0.90); color: #121212; cursor: pointer; font-size: 0.78rem; font-weight: 700; transition: background 0.22s, color 0.22s, transform 0.22s; z-index: 10; }
++#certs-close { position: sticky; top: 0; float: right; margin-bottom: 1rem; padding: 7px 16px; border-radius: 0px; border: 1.5px solid rgba(18, 18, 18, 0.12); background: rgba(255, 255, 255, 0.90); color: #121212; cursor: pointer; font-size: 0.78rem; font-weight: 700; transition: background 0.22s, color 0.22s, transform 0.22s; z-index: 10; }
+ #certs-close:hover { background: #F59E0B; color: #121212; border-color: #D97706; transform: translateY(-1px); }
+ .drawer-title { font-size: 1.6rem; font-weight: 800; color: #121212; margin: 8px 0 4px; }
+ .certs-grid { 
+@@ -20,7 +20,7 @@
+   position: relative;
+   display: flex;
+   flex-direction: column;
+-  border-radius: 12px; 
++  border-radius: 0px; 
+   border: 1.5px solid rgba(18, 18, 18, 0.10); 
+   background: rgba(255, 255, 255, 0.92); 
+   padding: 24px; 
+@@ -41,7 +41,7 @@
+ .cert-card:hover::before { opacity: 1; }
+ .cert-thumb { 
+   height: 140px; 
+-  border-radius: 8px; 
++  border-radius: 0px; 
+   border: 1px solid rgba(18, 18, 18, 0.10); 
+   background: rgba(255, 255, 255, 0.95); 
+   display: flex; 
+@@ -57,9 +57,9 @@
+ .cert-issuer { font-size: 0.75rem; color: rgba(18, 18, 18, 0.65); margin-bottom: 4px; font-weight: 600; }
+ .cert-meta   { font-size: 0.68rem; color: rgba(18, 18, 18, 0.45); margin-bottom: 16px; font-family: 'JetBrains Mono', monospace; }
+ .cert-skills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; flex-grow: 1; }
+-.cert-skill  { font-size: 0.65rem; padding: 4px 10px; border-radius: 999px; background: rgba(18, 18, 18, 0.05); color: rgba(18, 18, 18, 0.70); border: 1px solid rgba(18, 18, 18, 0.10); transition: all 0.2s; }
++.cert-skill  { font-size: 0.65rem; padding: 4px 10px; border-radius: 0px; background: rgba(18, 18, 18, 0.05); color: rgba(18, 18, 18, 0.70); border: 1px solid rgba(18, 18, 18, 0.10); transition: all 0.2s; }
+ .cert-card:hover .cert-skill { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); color: #B45309; }
+-.cert-badge  { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; padding: 6px 14px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-weight: 700; text-transform: uppercase; width: fit-content; }
++.cert-badge  { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; padding: 6px 14px; border-radius: 0px; font-family: 'JetBrains Mono', monospace; font-weight: 700; text-transform: uppercase; width: fit-content; }
+ .cert-badge.completed  { background: rgba(245, 158, 11, 0.15); color: #B45309; border: 1px solid rgba(245, 158, 11, 0.4); }
+ .cert-badge.inprogress { background: rgba(18, 18, 18, 0.06); color: #121212; border: 1px solid rgba(18, 18, 18, 0.15); }
+ .cert-badge::before { content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:currentColor; animation: pulse-dot 2s infinite; }
+@@ -74,7 +74,7 @@
+   background: rgba(245, 158, 11, 0.12);
+   border: 1.5px solid rgba(245, 158, 11, 0.35);
+   padding: 6px 14px;
+-  border-radius: 8px;
++  border-radius: 0px;
+   letter-spacing: 0.08em;
+ }
+ 
+diff --git a/css/modules/clock-widget.css b/css/modules/clock-widget.css
+index 75703fa..44f0fb0 100644
+--- a/css/modules/clock-widget.css
++++ b/css/modules/clock-widget.css
+@@ -1,6 +1,6 @@
+ /* ── Coding Clock ─────────────────────────────────────────── */
+ .clock-widget { 
+-  border-radius: 16px; 
++  border-radius: 0px; 
+   border: 1.5px solid rgba(18, 18, 18, 0.12); 
+   background: rgba(255, 255, 255, 0.92); 
+   backdrop-filter: blur(24px);
+@@ -22,7 +22,7 @@
+   width: 58px; height: 58px; 
+   flex-shrink: 0; 
+   background: radial-gradient(circle at center, rgba(245, 158, 11, 0.12) 0%, transparent 70%);
+-  border-radius: 50%;
++  border-radius: 0px;
+   padding: 2px;
+ }
+ .clock-face svg { width: 100%; height: 100%; filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.35)); }
+@@ -32,6 +32,6 @@
+ .clock-time-label { font-size: 0.65rem; color: #F59E0B; font-family: 'JetBrains Mono', monospace; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+ .clock-prime-time { font-size: 1.4rem; font-weight: 800; color: #121212; letter-spacing: -0.01em; font-family: 'JetBrains Mono', monospace; }
+ .clock-sub { font-size: 0.72rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-top: 4px; line-height: 1.4; border-left: 2px solid #F59E0B; padding-left: 8px; }
+-.clock-bar-row { display: flex; gap: 3px; margin-top: 8px; height: 3px; border-radius: 2px; overflow: hidden; background: rgba(18, 18, 18, 0.08); }
++.clock-bar-row { display: flex; gap: 3px; margin-top: 8px; height: 3px; border-radius: 0px; overflow: hidden; background: rgba(18, 18, 18, 0.08); }
+ .clock-bar-seg { flex: 1; transition: background 0.6s; }
+ .clock-bar-seg.active { background: #F59E0B; box-shadow: 0 0 6px #F59E0B; }
+diff --git a/css/modules/credentials.css b/css/modules/credentials.css
+index 0e27c53..7c66587 100644
+--- a/css/modules/credentials.css
++++ b/css/modules/credentials.css
+@@ -1,6 +1,6 @@
+ /* ── Credentials Table Module ──────────────────────────────── */
+ .credentials-table-wrap {
+-  border-radius: var(--radius-lg, 16px);
++  border-radius: 0px;
+   border: 1.5px solid var(--border, rgba(18, 18, 18, 0.14));
+   box-shadow: 4px 4px 0px #F59E0B, inset 0 1px 0 rgba(255, 255, 255, 0.9);
+   background: var(--surface, #FFFFFF);
+@@ -108,7 +108,7 @@
+   background: var(--surface, #FFFFFF);
+   border: 1.5px solid var(--border, rgba(18, 18, 18, 0.12));
+   padding: 8px 18px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   font-size: 0.8rem;
+   font-weight: 700;
+   color: var(--text, #121212);
+diff --git a/css/modules/currently-into.css b/css/modules/currently-into.css
+index 3e2b073..37e3d38 100644
+--- a/css/modules/currently-into.css
++++ b/css/modules/currently-into.css
+@@ -26,7 +26,7 @@
+   left: 0;
+   right: 0;
+   padding: 10px 14px;
+-  border-radius: var(--radius);
++  border-radius: 0px;
+   background: #FFFFFF;
+   border: 1.5px solid rgba(18, 18, 18, 0.10);
+   box-shadow: 2px 2px 0px rgba(18, 18, 18, 0.05);
+@@ -71,7 +71,7 @@
+ .currently-into-thumb {
+   width: 60px;
+   height: 86px;
+-  border-radius: 6px;
++  border-radius: 0px;
+   object-fit: cover;
+   flex-shrink: 0;
+   border: 1.5px solid rgba(18, 18, 18, 0.12);
+@@ -87,7 +87,7 @@
+ .currently-into-thumb-placeholder {
+   width: 60px;
+   height: 86px;
+-  border-radius: 6px;
++  border-radius: 0px;
+   background: rgba(245, 158, 11, 0.08);
+   border: 1.5px solid rgba(245, 158, 11, 0.30);
+   box-shadow: 2.5px 2.5px 0px #F59E0B;
+@@ -162,7 +162,7 @@
+   font-weight: 700;
+   font-family: 'DM Mono', 'JetBrains Mono', monospace;
+   padding: 3px 10px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: rgba(245, 158, 11, 0.10);
+   color: #92400E;
+   border: 1px solid rgba(245, 158, 11, 0.30);
+@@ -208,7 +208,7 @@
+   align-items: center;
+   gap: 8px;
+   padding: 10px 18px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   font-size: 0.76rem;
+   font-weight: 700;
+   font-family: 'DM Mono', 'JetBrains Mono', monospace;
+@@ -232,7 +232,7 @@
+   font-weight: 700;
+   font-family: 'DM Mono', monospace;
+   padding: 6px 14px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: rgba(18, 18, 18, 0.04);
+   color: rgba(18, 18, 18, 0.65);
+   border: 1px solid rgba(18, 18, 18, 0.12);
+@@ -278,7 +278,7 @@
+   content: '';
+   width: 7px; 
+   height: 7px; 
+-  border-radius: 99px; 
++  border-radius: 0px; 
+   background: rgba(18, 18, 18, 0.22);
+   transition: 
+     background 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
+@@ -298,7 +298,7 @@
+   background: #F59E0B;
+   width: 22px;
+   height: 7px;
+-  border-radius: 99px;
++  border-radius: 0px;
+   box-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
+ }
+ .r-dot:hover:not(.active)::before { 
+@@ -331,7 +331,7 @@
+   background: #FFFFFF !important;
+   border: 1.5px solid rgba(18, 18, 18, 0.10) !important;
+   box-shadow: 2px 2px 0px rgba(18, 18, 18, 0.05) !important;
+-  border-radius: 12px !important;
++  border-radius: 0px !important;
+ }
+ 
+ #big3-social-widget .media-thumbs-row {
+@@ -346,7 +346,7 @@
+ #big3-social-widget .media-thumb-card {
+   width: 44px !important;
+   height: 64px !important;
+-  border-radius: 6px !important;
++  border-radius: 0px !important;
+   border: 1.5px solid rgba(18, 18, 18, 0.12) !important;
+   box-shadow: 1.5px 1.5px 0px #F59E0B !important;
+   flex-shrink: 0 !important;
+@@ -395,7 +395,7 @@
+   align-items: center !important;
+   justify-content: center !important;
+   padding: 0 !important;
+-  border-radius: 50% !important;
++  border-radius: 0px !important;
+   position: relative !important;
+   overflow: visible !important;
+   box-sizing: border-box !important;
+@@ -435,7 +435,7 @@
+   font-weight: 800 !important;
+   line-height: 1 !important;
+   padding: 2px 5px !important;
+-  border-radius: 999px !important;
++  border-radius: 0px !important;
+   letter-spacing: 0.02em !important;
+   border: 1.5px solid #FFFFFF !important;
+   box-shadow: 0 2px 5px rgba(18, 18, 18, 0.18) !important;
+@@ -462,7 +462,7 @@
+ #big3-social-widget .footballer-emoji-avatar {
+   width: 100% !important;
+   height: 100% !important;
+-  border-radius: 50% !important;
++  border-radius: 0px !important;
+   border: none !important;
+   box-shadow: none !important;
+   object-fit: cover !important;
+@@ -479,7 +479,7 @@
+   text-align: center !important;
+   white-space: nowrap !important;
+   padding: 1px 5px !important;
+-  border-radius: 4px !important;
++  border-radius: 0px !important;
+ }
+ 
+ #big3-social-widget .medal-gold .footballer-name-label {
+@@ -520,7 +520,7 @@
+ #big3-social-widget .artist-thumb-emoji {
+   width: 44px !important;
+   height: 44px !important;
+-  border-radius: 8px !important;
++  border-radius: 0px !important;
+   border: 1.5px solid rgba(18, 18, 18, 0.15) !important;
+   box-shadow: 1.5px 1.5px 0px #F59E0B !important;
+   object-fit: cover !important;
+diff --git a/css/modules/demo.css b/css/modules/demo.css
+index 76c7795..864dea3 100644
+--- a/css/modules/demo.css
++++ b/css/modules/demo.css
+@@ -103,7 +103,7 @@
+   font-size: 0.7rem;
+   font-weight: 700;
+   padding: 4px 10px;
+-  border-radius: 4px;
++  border-radius: 0px;
+   background: rgba(255, 255, 255, 0.05);
+   border: 1px solid rgba(255, 255, 255, 0.12);
+   color: var(--text-muted, #ccc);
+@@ -149,7 +149,7 @@
+   align-items: center;
+   gap: 6px;
+   padding: 3px 10px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: rgba(251, 191, 36, 0.12);
+   border: 1px solid rgba(251, 191, 36, 0.3);
+   color: #fbbf24;
+@@ -196,7 +196,7 @@ body.theme-komik .experience-construction-card {
+   background: #FCFAF5 !important;
+   border: 2.5px solid #23272F !important;
+   box-shadow: 5px 5px 0px #23272F !important;
+-  border-radius: 8px !important;
++  border-radius: 0px !important;
+ }
+ 
+ body.theme-komik .construction-stage {
+diff --git a/css/modules/education-timeline.css b/css/modules/education-timeline.css
+index fe7a8b7..8e93fcc 100644
+--- a/css/modules/education-timeline.css
++++ b/css/modules/education-timeline.css
+@@ -26,7 +26,7 @@
+   bottom: 20px;
+   width: 2px;
+   background: rgba(245, 158, 11, 0.35);
+-  border-radius: 99px;
++  border-radius: 0px;
+ }
+ 
+ /* Each stair item */
+@@ -77,7 +77,7 @@
+   top: 19px;
+   width: 14px;
+   height: 14px;
+-  border-radius: 50%;
++  border-radius: 0px;
+   background: #F7F6F3;
+   border: 2px solid #F59E0B;
+   box-shadow: 0 0 0 3px #F7F6F3, 0 0 8px rgba(245, 158, 11, 0.45);
+@@ -108,7 +108,7 @@
+ .edu-stair-card {
+   background: #FFFFFF !important;
+   border: 1.5px solid rgba(18, 18, 18, 0.12) !important;
+-  border-radius: 12px;
++  border-radius: 0px;
+   box-shadow: 3.5px 3.5px 0px #F59E0B, inset 0 1px 0 rgba(255, 255, 255, 0.9);
+   padding: 14px 20px;
+   display: flex;
+@@ -172,7 +172,7 @@
+ .edu-logo-wrap {
+   width: 20px;
+   height: 20px;
+-  border-radius: 5px;
++  border-radius: 0px;
+   background: #F7F6F3;
+   border: 1px solid rgba(18, 18, 18, 0.10);
+   display: flex;
+@@ -200,14 +200,14 @@
+   width: 100%;
+   height: 3.5px;
+   background: rgba(18, 18, 18, 0.08);
+-  border-radius: 99px;
++  border-radius: 0px;
+   overflow: hidden;
+   margin-top: 2px;
+ }
+ 
+ .edu-progress-bar-fill {
+   height: 100%;
+-  border-radius: 99px;
++  border-radius: 0px;
+   transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+ }
+ 
+@@ -224,7 +224,7 @@
+ .edu-focus-strip {
+   margin-top: 28px;
+   padding: 20px 22px;
+-  border-radius: 14px;
++  border-radius: 0px;
+   background: #FFFFFF !important;
+   border: 1.5px solid #121212 !important;
+   box-shadow: 3px 3px 0px #F59E0B !important;
+@@ -269,7 +269,7 @@
+   font-family: 'JetBrains Mono', monospace;
+   background: rgba(245, 158, 11, 0.1);
+   padding: 2px 8px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   border: 1px solid rgba(245, 158, 11, 0.25);
+ }
+ 
+@@ -290,7 +290,7 @@
+   align-items: flex-start;
+   gap: 12px;
+   padding: 12px 14px;
+-  border-radius: 10px;
++  border-radius: 0px;
+   background: rgba(18, 18, 18, 0.02);
+   border: 1px solid rgba(18, 18, 18, 0.08);
+   transition: transform 0.2s ease, border-color 0.2s ease;
+@@ -304,7 +304,7 @@
+ .fmc-icon {
+   width: 32px;
+   height: 32px;
+-  border-radius: 8px;
++  border-radius: 0px;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+diff --git a/css/modules/effects.css b/css/modules/effects.css
+index b962f03..fc1c4ec 100644
+--- a/css/modules/effects.css
++++ b/css/modules/effects.css
+@@ -149,7 +149,7 @@ section::before {
+   color: rgba(239,68,68,0.28); font-size: 0.67rem; margin-left: 8px;
+ }
+ .err-stack-line.hl {
+-  background: rgba(239,68,68,0.06); border-radius: 3px;
++  background: rgba(239,68,68,0.06); border-radius: 0px;
+   border-bottom-color: transparent; padding: 4px 6px; margin: 0 -6px;
+ }
+ .err-stack-line.hl .fn  { color: #ef4444; font-weight: 700; }
+@@ -177,7 +177,7 @@ section::before {
+   z-index: 150;
+   width: 44px;
+   height: 44px;
+-  border-radius: 12px;
++  border-radius: 0px;
+   border: 1.5px solid #121212;
+   background: #FFFFFF;
+   backdrop-filter: blur(20px);
+@@ -218,14 +218,14 @@ section::before {
+ 
+ 
+ /* ── Toast ────────────────────────────────────────────────── */
+-#toast { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%) translateY(20px); z-index: 400; pointer-events: none; padding: 10px 20px; border-radius: 8px; background: rgba(18, 16, 13, 0.95); border: 1.5px solid #F59E0B; box-shadow: 4px 4px 0px #F59E0B; font-size: 0.82rem; font-weight: 600; color: var(--text); backdrop-filter: blur(16px); opacity: 0; transition: all 0.3s ease; white-space: nowrap; }
++#toast { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%) translateY(20px); z-index: 400; pointer-events: none; padding: 10px 20px; border-radius: 0px; background: rgba(18, 16, 13, 0.95); border: 1.5px solid #F59E0B; box-shadow: 4px 4px 0px #F59E0B; font-size: 0.82rem; font-weight: 600; color: var(--text); backdrop-filter: blur(16px); opacity: 0; transition: all 0.3s ease; white-space: nowrap; }
+ #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+ @media (max-width: 768px) { #toast { bottom: 110px; } }
+ 
+ 
+ /* ── Ripple ───────────────────────────────────────────────── */
+ @keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
+-.ripple { position: absolute; border-radius: 50%; background: rgba(245, 158, 11, 0.25); pointer-events: none; transform: scale(0); animation: ripple-anim 0.6s linear; }
++.ripple { position: absolute; border-radius: 0px; background: rgba(245, 158, 11, 0.25); pointer-events: none; transform: scale(0); animation: ripple-anim 0.6s linear; }
+ 
+ /* ── Section Divider handled by css/modules/layout.css (Architectural Datum Bridge) ── */
+ 
+@@ -255,7 +255,7 @@ section::before {
+ /* -- Scrollbar ---------------------------------------------- */
+ ::-webkit-scrollbar { width: 5px; height: 5px; }
+ ::-webkit-scrollbar-track { background: #F7F6F3; }
+-::-webkit-scrollbar-thumb { background: #F59E0B; border-radius: 4px; }
++::-webkit-scrollbar-thumb { background: #F59E0B; border-radius: 0px; }
+ ::-webkit-scrollbar-thumb:hover { background: #D97706; }
+ 
+ /* -- Overlays Suppressed: Pure Solid Paper Background -- */
+diff --git a/css/modules/footer.css b/css/modules/footer.css
+index 59c4b28..52a8951 100644
+--- a/css/modules/footer.css
++++ b/css/modules/footer.css
+@@ -41,7 +41,7 @@
+   text-transform: uppercase;
+   background: rgba(255,255,255,0.05);
+   padding: 2px 6px;
+-  border-radius: 4px;
++  border-radius: 0px;
+ }
+ 
+ .medal-gold .footballer-name-label {
+@@ -80,7 +80,7 @@
+ .media-thumb-card {
+   width: 70px;
+   height: 100px;
+-  border-radius: 6px;
++  border-radius: 0px;
+   overflow: hidden;
+   position: relative;
+   border: 1px solid rgba(255,255,255,0.08);
+@@ -170,7 +170,7 @@
+   position: absolute;
+   width: 12px;
+   height: 12px;
+-  border-radius: 2px;
++  border-radius: 0px;
+   border: 1.5px solid var(--cyan);
+   background: rgba(16,185,129,0.1);
+   box-shadow: 0 0 8px rgba(16,185,129,0.2);
+@@ -248,7 +248,7 @@
+ .footer-links a { font-size: 0.82rem; color: rgba(18, 18, 18, 0.70); transition: color 0.2s, transform 0.2s; display: inline-block; }
+ .footer-links a:hover { color: #F59E0B; transform: translateX(3px); }
+ .footer-bottom { padding-top: 14px; border-top: 1px solid rgba(18, 18, 18, 0.08); display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 0.72rem; color: rgba(18, 18, 18, 0.75); font-family: 'JetBrains Mono', monospace; }
+-.footer-status-pill { padding: 4px 10px; border-radius: 99px; background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.25); color: #166534; font-weight: 700; font-size: 0.62rem; text-transform: uppercase; }
++.footer-status-pill { padding: 4px 10px; border-radius: 0px; background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.25); color: #166534; font-weight: 700; font-size: 0.62rem; text-transform: uppercase; }
+ @media (max-width: 768px) {
+   .main-footer { padding: 18px 16px calc(76px + env(safe-area-inset-bottom, 0px)); }
+   .footer-grid { grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+diff --git a/css/modules/github-widget.css b/css/modules/github-widget.css
+index e0eb940..de1a2ea 100644
+--- a/css/modules/github-widget.css
++++ b/css/modules/github-widget.css
+@@ -1,21 +1,21 @@
+ /* ── GitHub Activity Widget ───────────────────────────────── */
+-.github-widget { border-radius: var(--radius); border: 1.5px solid rgba(18, 18, 18, 0.12) !important; background: #FFFFFF !important; box-shadow: 4px 4px 0px #F59E0B !important; overflow: hidden; }
++.github-widget { border-radius: 0px; border: 1.5px solid rgba(18, 18, 18, 0.12) !important; background: #FFFFFF !important; box-shadow: 4px 4px 0px #F59E0B !important; overflow: hidden; }
+ .github-widget-header { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid rgba(18, 18, 18, 0.08); font-size: 0.72rem; font-weight: 700; color: #121212; text-transform: uppercase; letter-spacing: 0.08em; font-family: 'DM Mono', 'JetBrains Mono', monospace; }
+ .github-widget-header a { margin-left: auto; color: rgba(18, 18, 18, 0.55); font-size: 0.68rem; font-family: 'DM Mono', 'JetBrains Mono', monospace; font-weight: 600; text-transform: none; letter-spacing: 0; transition: color 0.2s; }
+ .github-widget-header a:hover { color: #F59E0B; }
+ .commit-grid { display: flex; gap: 3px; padding: 22px 18px 12px; overflow-x: auto; scrollbar-width: none; }
+ .commit-grid::-webkit-scrollbar { display: none; }
+ .commit-week { display: flex; flex-direction: column; gap: 3px; }
+-.commit-day { width: 11px; height: 11px; border-radius: 2px; background: rgba(18, 18, 18, 0.06); border: 1px solid rgba(18, 18, 18, 0.06); transition: transform 0.15s, box-shadow 0.15s; cursor: default; position: relative; }
++.commit-day { width: 11px; height: 11px; border-radius: 0px; background: rgba(18, 18, 18, 0.06); border: 1px solid rgba(18, 18, 18, 0.06); transition: transform 0.15s, box-shadow 0.15s; cursor: default; position: relative; }
+ .commit-day:hover { transform: scale(1.4); z-index: 10; }
+ .commit-day[data-count="0"] { background: rgba(18, 18, 18, 0.05); border-color: rgba(18, 18, 18, 0.05); }
+ .commit-day[data-count="1"] { background: rgba(245, 158, 11, 0.25); border-color: rgba(245, 158, 11, 0.35); }
+ .commit-day[data-count="2"] { background: rgba(245, 158, 11, 0.50); border-color: rgba(245, 158, 11, 0.60); }
+ .commit-day[data-count="3"] { background: rgba(245, 158, 11, 0.75); border-color: rgba(245, 158, 11, 0.85); box-shadow: 0 0 6px rgba(245, 158, 11, 0.3); }
+ .commit-day[data-count="4"] { background: #F59E0B; border-color: #D97706; box-shadow: 0 0 8px rgba(245, 158, 11, 0.5); }
+-.commit-day-tooltip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #121212 !important; border: 1px solid rgba(245, 158, 11, 0.6) !important; box-shadow: 2px 2px 0px #F59E0B !important; padding: 4px 10px; border-radius: 6px; font-size: 0.68rem; font-weight: 700; color: #ffffff !important; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 25; font-family: 'DM Mono', 'JetBrains Mono', monospace; }
++.commit-day-tooltip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #121212 !important; border: 1px solid rgba(245, 158, 11, 0.6) !important; box-shadow: 2px 2px 0px #F59E0B !important; padding: 4px 10px; border-radius: 0px; font-size: 0.68rem; font-weight: 700; color: #ffffff !important; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 25; font-family: 'DM Mono', 'JetBrains Mono', monospace; }
+ .commit-week .commit-day:nth-child(-n+2) .commit-day-tooltip { bottom: auto; top: calc(100% + 6px); }
+ .commit-day:hover .commit-day-tooltip { opacity: 1; }
+ .commit-grid-footer { display: flex; align-items: center; justify-content: space-between; padding: 0 18px 14px; font-size: 0.68rem; color: rgba(18, 18, 18, 0.55); font-family: 'DM Mono', 'JetBrains Mono', monospace; }
+ .commit-legend { display: flex; align-items: center; gap: 4px; }
+-.commit-legend-sq { width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(18, 18, 18, 0.12); }
++.commit-legend-sq { width: 10px; height: 10px; border-radius: 0px; border: 1px solid rgba(18, 18, 18, 0.12); }
+diff --git a/css/modules/hero.css b/css/modules/hero.css
+index 1ff5e00..06b7375 100644
+--- a/css/modules/hero.css
++++ b/css/modules/hero.css
+@@ -53,7 +53,7 @@
+   align-items: center;
+   gap: 8px;
+   padding: 6px 14px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: rgba(245, 158, 11, 0.10);
+   border: 1.5px solid rgba(245, 158, 11, 0.38);
+   color: #92400E;
+@@ -201,7 +201,7 @@
+   align-items: center;
+   gap: 8px;
+   padding: 4px 12px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: rgba(245, 158, 11, 0.08);
+   border: 1px dashed rgba(245, 158, 11, 0.45);
+   font-family: 'JetBrains Mono', monospace;
+@@ -275,7 +275,7 @@
+   align-items: center;
+   gap: 8px;
+   padding: 10px 20px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: #121212;
+   color: #FFFFFF !important;
+   border: 1.5px solid #F59E0B;
+@@ -299,7 +299,7 @@
+   align-items: center;
+   gap: 8px;
+   padding: 10px 18px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: #FFFFFF;
+   color: #121212 !important;
+   border: 1.5px solid rgba(18, 18, 18, 0.20);
+@@ -459,7 +459,7 @@
+   width: 1.5px;
+   height: 22px;
+   background: linear-gradient(to bottom, #F59E0B, transparent);
+-  border-radius: 2px;
++  border-radius: 0px;
+ }
+ 
+ /* Responsive (Mobile styles are authored comprehensively in css/mobile.css) */
+diff --git a/css/modules/lastfm-widget.css b/css/modules/lastfm-widget.css
+index 7fb1fee..8003c3d 100644
+--- a/css/modules/lastfm-widget.css
++++ b/css/modules/lastfm-widget.css
+@@ -1,6 +1,6 @@
+ /* ── Last.fm Widget ───────────────────────────────────────── */
+ .lastfm-widget { 
+-  border-radius: var(--radius); 
++  border-radius: 0px; 
+   border: 1.5px solid rgba(18, 18, 18, 0.12) !important; 
+   background: #FFFFFF !important; 
+   box-shadow: 4px 4px 0px #D51007 !important; 
+@@ -33,7 +33,7 @@
+   color: inherit; 
+   transition: all 0.22s cubic-bezier(0.16,1,0.3,1); 
+   position: relative; 
+-  border-radius: 8px;
++  border-radius: 0px;
+   border: 1.5px solid rgba(18, 18, 18, 0.08);
+   background: rgba(255, 255, 255, 0.95);
+   box-shadow: 2px 2px 0px rgba(18, 18, 18, 0.04);
+@@ -46,7 +46,7 @@
+   box-shadow: 3px 3px 0px #D51007; 
+   transform: translateY(-1px); 
+ }
+-.lastfm-track-art-wrap { width: 38px; height: 38px; flex-shrink: 0; border-radius: 6px; overflow: hidden; border: 1.5px solid rgba(18, 18, 18, 0.10); background: rgba(18, 18, 18, 0.05); display: flex; align-items: center; justify-content: center; }
++.lastfm-track-art-wrap { width: 38px; height: 38px; flex-shrink: 0; border-radius: 0px; overflow: hidden; border: 1.5px solid rgba(18, 18, 18, 0.10); background: rgba(18, 18, 18, 0.05); display: flex; align-items: center; justify-content: center; }
+ .lastfm-track-art { width: 100%; height: 100%; object-fit: cover; }
+ .lastfm-track-art--placeholder { font-size: 1.1rem; opacity: 0.5; color: #121212; }
+ 
+@@ -56,7 +56,7 @@
+ .lastfm-track-time { font-size: 0.58rem; color: rgba(18, 18, 18, 0.50); font-family: 'JetBrains Mono', monospace; flex-shrink: 0; text-align: right; }
+ .lastfm-now-playing { display: inline-flex; align-items: center; gap: 4px; font-size: 0.60rem; font-weight: 700; color: var(--lastfm-clr, #D51007); text-transform: uppercase; letter-spacing: 0.06em; }
+ .lastfm-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; }
+-.lastfm-eq span { display: inline-block; width: 2px; background: var(--lastfm-clr, #D51007); border-radius: 1px; animation: eq-bounce 0.8s ease-in-out infinite; }
++.lastfm-eq span { display: inline-block; width: 2px; background: var(--lastfm-clr, #D51007); border-radius: 0px; animation: eq-bounce 0.8s ease-in-out infinite; }
+ .lastfm-eq span:nth-child(1) { animation-delay: 0s;    height: 40%; }
+ .lastfm-eq span:nth-child(2) { animation-delay: 0.15s; height: 80%; }
+ .lastfm-eq span:nth-child(3) { animation-delay: 0.3s;  height: 60%; }
+@@ -64,7 +64,7 @@
+ @keyframes eq-bounce { 0%, 100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
+ .lastfm-loading { display: flex; align-items: center; gap: 10px; padding: 14px 14px; font-size: 0.74rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+ .lastfm-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 14px; }
+-.lastfm-bars span { display: inline-block; width: 2.5px; background: #D51007; border-radius: 2px; opacity: 0.6; animation: eq-bounce 0.7s ease-in-out infinite; }
++.lastfm-bars span { display: inline-block; width: 2.5px; background: #D51007; border-radius: 0px; opacity: 0.6; animation: eq-bounce 0.7s ease-in-out infinite; }
+ .lastfm-bars span:nth-child(1) { animation-delay: 0s; }
+ .lastfm-bars span:nth-child(2) { animation-delay: 0.18s; }
+ .lastfm-bars span:nth-child(3) { animation-delay: 0.36s; }
+diff --git a/css/modules/layout.css b/css/modules/layout.css
+index f03bd39..a92ef0a 100644
+--- a/css/modules/layout.css
++++ b/css/modules/layout.css
+@@ -88,7 +88,7 @@ main {
+   background: #F7F6F3;
+   padding: 3px 12px;
+   border: 1.5px solid rgba(245, 158, 11, 0.55);
+-  border-radius: 999px;
++  border-radius: 0px;
+   box-shadow: 0 0 12px rgba(245, 158, 11, 0.30);
+   font-family: 'JetBrains Mono', monospace;
+   letter-spacing: 0.1em;
+@@ -141,7 +141,7 @@ main {
+   letter-spacing: 0.12em;
+   text-transform: uppercase;
+   padding: 4px 12px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   width: fit-content;
+   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+ }
+@@ -206,7 +206,7 @@ main {
+ .sh-pop {
+   font-weight: 700;
+   padding: 1px 6px;
+-  border-radius: 4px;
++  border-radius: 0px;
+   display: inline;
+   box-decoration-break: clone;
+   -webkit-box-decoration-break: clone;
+@@ -248,7 +248,7 @@ main {
+   font-weight: 700; 
+   padding: 7px 16px; 
+   border: 1.5px solid rgba(139, 92, 246, 0.40); 
+-  border-radius: 999px; 
++  border-radius: 0px; 
+   background: rgba(139, 92, 246, 0.08); 
+   transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1); 
+   white-space: nowrap; 
+diff --git a/css/modules/media-cards.css b/css/modules/media-cards.css
+index 06df274..2dd0357 100644
+--- a/css/modules/media-cards.css
++++ b/css/modules/media-cards.css
+@@ -7,7 +7,7 @@
+ .tv-progress-bar {
+     height: 4px;
+     background: rgba(255, 255, 255, 0.1);
+-    border-radius: 2px;
++    border-radius: 0px;
+     width: 100%;
+     overflow: hidden;
+ }
+@@ -17,7 +17,7 @@
+     width: 100%;
+     transform-origin: left center;
+     transform: scaleX(0);
+-    border-radius: 2px;
++    border-radius: 0px;
+     transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+     will-change: transform;
+     box-shadow: 0 0 8px var(--cyan);
+@@ -33,7 +33,7 @@
+ .player-headshot-thumb {
+     width: 48px;
+     height: 48px;
+-    border-radius: 50%;
++    border-radius: 0px;
+     border: 2px solid rgba(255, 255, 255, 0.15);
+     background: rgba(0, 0, 0, 0.3);
+     object-fit: cover;
+@@ -114,7 +114,7 @@
+ .footballer-headshot-img {
+     width: 60px;
+     height: 60px;
+-    border-radius: 50%;
++    border-radius: 0px;
+     border: 2px solid rgba(16, 185, 129, 0.3);
+     background: rgba(0, 0, 0, 0.4);
+     object-fit: cover;
+@@ -131,7 +131,7 @@
+ .footballer-emoji-avatar {
+     width: 60px;
+     height: 60px;
+-    border-radius: 50%;
++    border-radius: 0px;
+     border: 2px solid rgba(16, 185, 129, 0.3);
+     background: rgba(16, 185, 129, 0.08);
+     display: flex;
+@@ -179,7 +179,7 @@
+ .artist-thumb-img {
+     width: 52px;
+     height: 52px;
+-    border-radius: 8px;
++    border-radius: 0px;
+     border: 2px solid rgba(255, 255, 255, 0.1);
+     background: rgba(0, 0, 0, 0.4);
+     object-fit: cover;
+@@ -195,7 +195,7 @@
+ .artist-thumb-emoji {
+     width: 52px;
+     height: 52px;
+-    border-radius: 8px;
++    border-radius: 0px;
+     border: 2px solid rgba(255, 255, 255, 0.1);
+     background: rgba(239, 68, 68, 0.08);
+     display: flex;
+@@ -237,7 +237,7 @@
+     background: rgba(0,0,0,0.22);
+     backdrop-filter: blur(10px);
+     padding: 12px 4px;
+-    border-radius: 20px;
++    border-radius: 0px;
+     border: 1px solid rgba(255,255,255,0.06);
+     box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+     z-index: 1000 !important;
+@@ -257,7 +257,7 @@
+   .section-dot.nearby, .section-dot.active {
+     width: 32px !important;
+     height: 32px !important;
+-    border-radius: 10px !important;
++    border-radius: 0px !important;
+     background: rgba(16,185,129,0.18) !important;
+     border: 1px solid var(--cyan) !important;
+   }
+@@ -296,7 +296,7 @@
+ .x-full-media {
+   width: 100%;
+   margin-top: 10px;
+-  border-radius: 10px;
++  border-radius: 0px;
+   overflow: hidden;
+   border: 1px solid rgba(255,255,255,0.07);
+   background: rgba(0,0,0,0.25);
+@@ -331,7 +331,7 @@
+   height: 60px;
+   font-size: 1.5rem;
+   border: 1px solid rgba(16,185,129,0.2);
+-  border-radius: 50%;
++  border-radius: 0px;
+   background: rgba(16,185,129,0.06);
+   display: flex;
+   align-items: center;
+@@ -351,14 +351,14 @@
+ .artist-thumbs-row .artist-thumb-img {
+   width: 54px;
+   height: 54px;
+-  border-radius: 8px;
++  border-radius: 0px;
+   object-fit: cover;
+   border: 1px solid rgba(255,255,255,0.1);
+ }
+ .artist-thumbs-row .artist-thumb-emoji {
+   width: 54px;
+   height: 54px;
+-  border-radius: 8px;
++  border-radius: 0px;
+   border: 1px solid rgba(255,255,255,0.08);
+   background: rgba(255,255,255,0.04);
+   display: flex;
+diff --git a/css/modules/mermaid.css b/css/modules/mermaid.css
+index 600ddd1..9ec678a 100644
+--- a/css/modules/mermaid.css
++++ b/css/modules/mermaid.css
+@@ -2,7 +2,7 @@
+ .mermaid-container {
+   background: rgba(10,10,10,0.4) !important;
+   border: 1px solid var(--border) !important;
+-  border-radius: var(--radius-lg);
++  border-radius: 0px;
+   padding: 40px 20px;
+   margin: 32px 0;
+   display: flex;
+@@ -71,5 +71,5 @@
+ }
+ .mermaid-container::-webkit-scrollbar-thumb {
+   background: var(--border);
+-  border-radius: 10px;
++  border-radius: 0px;
+ }
+diff --git a/css/modules/nav.css b/css/modules/nav.css
+index 30d2029..b6b34a0 100644
+--- a/css/modules/nav.css
++++ b/css/modules/nav.css
+@@ -33,7 +33,7 @@ nav.nav-hidden {
+   -webkit-backdrop-filter: none !important;
+   border: 1.5px solid rgba(18, 18, 18, 0.12) !important;
+   box-shadow: 3px 3px 0px #F59E0B !important;
+-  border-radius: 999px;
++  border-radius: 0px;
+   position: relative;
+   overflow: hidden;
+   transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+@@ -82,7 +82,7 @@ nav.nav-hidden {
+   padding: 6px 13px;
+   font-size: 0.81rem;
+   color: rgba(18, 18, 18, 0.70);
+-  border-radius: 999px;
++  border-radius: 0px;
+   transition: color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+   font-weight: 600;
+   white-space: nowrap;
+@@ -108,7 +108,7 @@ nav.nav-hidden {
+   transform: translateX(-50%);
+   width: 60%;
+   height: 2px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: var(--cyan, #F59E0B);
+   box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+   animation: nav-active-bar 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+@@ -124,7 +124,7 @@ nav.nav-hidden {
+   align-items: center;
+   gap: 7px;
+   padding: 8px 18px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   font-size: 0.8rem;
+   font-weight: 700;
+   color: #121212;
+@@ -170,7 +170,7 @@ nav.nav-hidden {
+   backdrop-filter: blur(16px) saturate(180%);
+   -webkit-backdrop-filter: blur(16px) saturate(180%);
+   border: 1.5px solid rgba(18, 18, 18, 0.12);
+-  border-radius: 999px;
++  border-radius: 0px;
+   box-shadow: 0 4px 20px rgba(18, 18, 18, 0.08);
+   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+ }
+@@ -246,7 +246,7 @@ nav.nav-hidden {
+   border: 1.5px solid #000000 !important;
+   box-shadow: 2px 2px 0px #F59E0B !important;
+   padding: 4px 10px !important;
+-  border-radius: 6px !important;
++  border-radius: 0px !important;
+   font-size: 0.72rem !important;
+   font-weight: 700 !important;
+   color: #FFFFFF !important;
+@@ -313,7 +313,7 @@ nav.nav-hidden {
+     z-index: 1000 !important;
+     pointer-events: auto !important;
+     padding: 6px 8px;
+-    border-radius: 9999px;
++    border-radius: 0px;
+     background: rgba(255, 255, 255, 0.94);
+     backdrop-filter: blur(24px) saturate(180%);
+     -webkit-backdrop-filter: blur(24px) saturate(180%);
+@@ -337,7 +337,7 @@ nav.nav-hidden {
+     justify-content: center;
+     gap: 3px;
+     padding: 7px 4px;
+-    border-radius: 9999px;
++    border-radius: 0px;
+     color: rgba(18, 18, 18, 0.58);
+     flex: 1;
+     min-width: 0;
+@@ -426,7 +426,7 @@ nav.nav-hidden {
+     transform: translateX(-50%) scaleX(1);
+     width: 16px;
+     height: 3px;
+-    border-radius: 9999px;
++    border-radius: 0px;
+     background: #F59E0B;
+     box-shadow: 0 0 6px rgba(245, 158, 11, 0.7);
+     animation: mbn-indicator-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+@@ -442,7 +442,7 @@ nav.nav-hidden {
+     color: #121212;
+     background: #F59E0B;
+     border: 1.5px solid #121212;
+-    border-radius: 9999px;
++    border-radius: 0px;
+     box-shadow: 2px 2px 0px #121212;
+     padding: 6px 12px;
+   }
+diff --git a/css/modules/projects.css b/css/modules/projects.css
+index 1199220..56a0f54 100644
+--- a/css/modules/projects.css
++++ b/css/modules/projects.css
+@@ -3,7 +3,7 @@
+ @media (max-width: 720px) { .projects-grid { grid-template-columns: 1fr; } }
+ .project-card { 
+   overflow: hidden; 
+-  border-radius: 12px; 
++  border-radius: 0px; 
+   display: flex; 
+   flex-direction: column; 
+   background: var(--surface, rgba(255, 255, 255, 0.92));
+@@ -21,10 +21,10 @@
+ .proj-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+ .proj-img-placeholder { width: 100%; height: 100%; display: none; align-items: center; justify-content: center; position: absolute; inset: 0; }
+ .proj-img-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(18, 18, 18, 0.45) 0%, transparent 60%); }
+-.proj-badge { position: absolute; top: 12px; right: 12px; padding: 4px 10px; border-radius: 999px; font-size: 0.65rem; font-weight: 700; background: rgba(255, 255, 255, 0.90); color: #92400E; border: 1px solid rgba(245, 158, 11, 0.40); letter-spacing: 0.08em; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; }
++.proj-badge { position: absolute; top: 12px; right: 12px; padding: 4px 10px; border-radius: 0px; font-size: 0.65rem; font-weight: 700; background: rgba(255, 255, 255, 0.90); color: #92400E; border: 1px solid rgba(245, 158, 11, 0.40); letter-spacing: 0.08em; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; }
+ .proj-body { padding: 20px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+ .proj-head { display: flex; align-items: center; gap: 12px; }
+-.proj-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 800; flex-shrink: 0; }
++.proj-icon { width: 40px; height: 40px; border-radius: 0px; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 800; flex-shrink: 0; }
+ .proj-title { font-size: 1.05rem; font-weight: 700; color: #121212; }
+ .proj-live  { font-size: 0.72rem; color: #D97706; }
+ .proj-live a { color: #D97706; }
+@@ -44,7 +44,7 @@
+     font-weight: 800;
+     text-transform: uppercase;
+     letter-spacing: 0.1em;
+-    border-radius: 20px;
++    border-radius: 0px;
+     font-family: 'JetBrains Mono', monospace;
+     margin-left: 10px;
+     vertical-align: middle;
+@@ -83,7 +83,7 @@
+ 
+ .proj-tags  { display: flex; flex-wrap: wrap; gap: 6px; }
+ .proj-links { display: flex; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border, rgba(18, 18, 18, 0.10)); }
+-.proj-link-code, .proj-link-demo { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; padding: 6px 14px; border-radius: 999px; transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
++.proj-link-code, .proj-link-demo { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; padding: 6px 14px; border-radius: 0px; transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+ .proj-link-code { color: #121212; background: rgba(18, 18, 18, 0.05); border: 1px solid rgba(18, 18, 18, 0.12); box-shadow: 0 1px 2px rgba(18, 18, 18, 0.04); }
+ .proj-link-code:hover { color: #121212; background: rgba(18, 18, 18, 0.10); border-color: rgba(18, 18, 18, 0.22); transform: translateY(-1px); }
+ .proj-link-demo { color: #121212; background: #F59E0B; border: 1.5px solid #D97706; box-shadow: 2px 2px 0px rgba(18, 18, 18, 0.15); font-weight: 700; }
+@@ -106,7 +106,7 @@
+   gap: 36px;
+   align-items: center;
+   padding: 24px;
+-  border-radius: var(--radius-lg, 16px);
++  border-radius: 0px;
+   background: var(--surface, #FFFFFF);
+   border: 1.5px solid var(--border, rgba(18, 18, 18, 0.14));
+   box-shadow: 4px 4px 0px #F59E0B, inset 0 1px 0 rgba(255, 255, 255, 0.9);
+@@ -129,7 +129,7 @@
+ 
+ .case-study-card .cs-img-wrap {
+   position: relative;
+-  border-radius: 12px;
++  border-radius: 0px;
+   overflow: hidden;
+   height: 280px;
+   border: 1px solid var(--border, rgba(18, 18, 18, 0.10));
+@@ -167,7 +167,7 @@
+   font-weight: 700;
+   text-decoration: none;
+   padding: 3px 10px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: rgba(18, 18, 18, 0.05);
+   border: 1px solid rgba(18, 18, 18, 0.15);
+   color: #121212;
+@@ -295,7 +295,7 @@
+ }
+ 
+ .compact-projects-table {
+-  border-radius: var(--radius-lg, 16px);
++  border-radius: 0px;
+   border: 1.5px solid var(--border, rgba(18, 18, 18, 0.12));
+   box-shadow: 3px 3px 0px rgba(245, 158, 11, 0.2);
+   background: var(--surface, #FFFFFF);
+@@ -341,7 +341,7 @@
+   background: rgba(99, 102, 241, 0.12);
+   border: 1px solid rgba(99, 102, 241, 0.3);
+   padding: 1px 7px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   text-transform: uppercase;
+ }
+ 
+@@ -427,7 +427,7 @@ body.project-body .nav-inner {
+   background: #FFFFFF !important;
+   border: 1.5px solid #121212 !important;
+   box-shadow: 3.5px 3.5px 0px #F59E0B !important;
+-  border-radius: 999px;
++  border-radius: 0px;
+ }
+ 
+ body.project-body .submodule-return {
+@@ -442,7 +442,7 @@ body.project-body .submodule-return {
+   color: #121212;
+   background: rgba(245, 158, 11, 0.16);
+   border: 1.5px solid #D97706;
+-  border-radius: 999px;
++  border-radius: 0px;
+   padding: 6px 14px;
+   text-decoration: none;
+   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease, box-shadow 0.2s ease;
+@@ -467,7 +467,7 @@ body.project-body .proj-nav-meta {
+ 
+ body.project-body .proj-nav-pill {
+   padding: 3px 10px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: #121212;
+   color: #F7F6F3;
+   letter-spacing: 0.06em;
+@@ -486,7 +486,7 @@ body.project-body #main-content.proj-main {
+   background-image: radial-gradient(rgba(247, 246, 243, 0.07) 1px, transparent 1px);
+   background-size: 20px 20px;
+   border: 1.5px solid #121212;
+-  border-radius: 16px;
++  border-radius: 0px;
+   box-shadow: 6px 6px 0px #F59E0B;
+   padding: 30px 32px;
+   margin-bottom: 28px;
+@@ -511,7 +511,7 @@ body.project-body #main-content.proj-main {
+   letter-spacing: 0.12em;
+   text-transform: uppercase;
+   padding: 4px 12px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: rgba(99, 102, 241, 0.22);
+   border: 1px solid rgba(165, 180, 252, 0.5);
+   color: #C7D2FE;
+@@ -527,7 +527,7 @@ body.project-body #main-content.proj-main {
+   text-transform: uppercase;
+   letter-spacing: 0.08em;
+   padding: 4px 12px;
+-  border-radius: 999px;
++  border-radius: 0px;
+ }
+ 
+ .proj-status-pill.is-live {
+@@ -586,7 +586,7 @@ body.project-body #main-content.proj-main {
+   align-items: center;
+   gap: 8px;
+   padding: 10px 20px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   font-family: 'Plus Jakarta Sans', sans-serif;
+   font-size: 0.85rem;
+   font-weight: 800;
+@@ -609,7 +609,7 @@ body.project-body #main-content.proj-main {
+   align-items: center;
+   gap: 8px;
+   padding: 10px 18px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   font-family: 'Plus Jakarta Sans', sans-serif;
+   font-size: 0.85rem;
+   font-weight: 700;
+@@ -631,7 +631,7 @@ body.project-body #main-content.proj-main {
+   align-items: center;
+   gap: 8px;
+   padding: 10px 18px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   font-family: 'JetBrains Mono', monospace;
+   font-size: 0.78rem;
+   font-weight: 600;
+@@ -645,7 +645,7 @@ body.project-body #main-content.proj-main {
+ .proj-showcase-panel {
+   background: #FFFFFF;
+   border: 1.5px solid rgba(18, 18, 18, 0.14);
+-  border-radius: 16px;
++  border-radius: 0px;
+   box-shadow: 5px 5px 0px #6366F1;
+   padding: 22px;
+   margin-bottom: 28px;
+@@ -657,7 +657,7 @@ body.project-body #main-content.proj-main {
+   max-height: 480px;
+   object-fit: cover;
+   object-position: top center;
+-  border-radius: 10px;
++  border-radius: 0px;
+   border: 1.5px solid rgba(18, 18, 18, 0.12);
+ }
+ 
+@@ -670,7 +670,7 @@ body.project-body #main-content.proj-main {
+ .showcase-ui-tile {
+   background: #F7F6F3;
+   border: 1.5px solid rgba(18, 18, 18, 0.12);
+-  border-radius: 12px;
++  border-radius: 0px;
+   padding: 10px;
+   transition: transform 0.22s ease, border-color 0.22s ease;
+ }
+@@ -683,7 +683,7 @@ body.project-body #main-content.proj-main {
+ .showcase-ui-tile img {
+   display: block;
+   width: 100%;
+-  border-radius: 8px;
++  border-radius: 0px;
+   aspect-ratio: 9 / 19.5;
+   object-fit: cover;
+   object-position: center top;
+@@ -711,7 +711,7 @@ body.project-body .proj-content-grid {
+ body.project-body .proj-card {
+   background: #FFFFFF;
+   border: 1.5px solid rgba(18, 18, 18, 0.14);
+-  border-radius: 16px;
++  border-radius: 0px;
+   padding: 26px 26px;
+   box-shadow: 4px 4px 0px #F59E0B;
+   color: #121212;
+@@ -748,7 +748,7 @@ body.project-body .proj-card-eyebrow {
+   background: rgba(245, 158, 11, 0.14);
+   border: 1px solid rgba(245, 158, 11, 0.4);
+   padding: 2px 9px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   display: inline-block;
+   margin-bottom: 10px;
+ }
+@@ -768,7 +768,7 @@ body.project-body .proj-card code {
+   background: rgba(99, 102, 241, 0.09);
+   border: 1px solid rgba(99, 102, 241, 0.22);
+   padding: 1px 6px;
+-  border-radius: 5px;
++  border-radius: 0px;
+ }
+ 
+ body.project-body .feature-list {
+@@ -810,7 +810,7 @@ body.project-body .mermaid-container {
+   background: #F7F6F3 !important;
+   border: 1.5px solid rgba(18, 18, 18, 0.14) !important;
+   box-shadow: 3px 3px 0px #F59E0B !important;
+-  border-radius: 12px !important;
++  border-radius: 0px !important;
+   padding: 20px 16px !important;
+   overflow-x: auto !important;
+   transform: none !important;
+@@ -868,7 +868,7 @@ body.project-body .proj-team-grid {
+ body.project-body .proj-team-card {
+   background: #F7F6F3;
+   border: 1.5px solid rgba(18, 18, 18, 0.12);
+-  border-radius: 12px;
++  border-radius: 0px;
+   padding: 18px;
+   box-shadow: 2.5px 2.5px 0px #F59E0B;
+ }
+@@ -889,7 +889,7 @@ body.project-body .proj-team-role {
+   font-size: 0.65rem;
+   font-weight: 700;
+   padding: 2px 8px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: rgba(99, 102, 241, 0.12);
+   color: #3730A3;
+   border: 1px solid rgba(99, 102, 241, 0.3);
+@@ -913,7 +913,7 @@ body.project-body .proj-preview-grid {
+ body.project-body .proj-preview-tile {
+   background: #F7F6F3;
+   border: 1.5px solid rgba(18, 18, 18, 0.12);
+-  border-radius: 12px;
++  border-radius: 0px;
+   padding: 14px;
+ }
+ 
+@@ -929,7 +929,7 @@ body.project-body .proj-preview-caption {
+ body.project-body .proj-preview-tile img {
+   display: block;
+   width: 100%;
+-  border-radius: 8px;
++  border-radius: 0px;
+   border: 1px solid rgba(18, 18, 18, 0.12);
+ }
+ 
+@@ -942,7 +942,7 @@ body.project-body .proj-preview-tile img {
+   align-items: center;
+   background: #FFFFFF;
+   border: 1.5px solid #121212;
+-  border-radius: 14px;
++  border-radius: 0px;
+   padding: 14px 18px;
+   box-shadow: 4px 4px 0px #F59E0B;
+ }
+@@ -986,7 +986,7 @@ body.project-body .proj-preview-tile img {
+   font-size: 0.72rem;
+   font-weight: 800;
+   padding: 6px 14px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: #121212;
+   color: #F7F6F3;
+   text-decoration: none;
+diff --git a/css/modules/scroll-morph.css b/css/modules/scroll-morph.css
+index d94f8e3..994cec7 100644
+--- a/css/modules/scroll-morph.css
++++ b/css/modules/scroll-morph.css
+@@ -103,7 +103,7 @@ section.wt-stage {
+   letter-spacing: 0.14em;
+   text-transform: uppercase;
+   padding: 4px 12px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: rgba(245, 158, 11, 0.14);
+   border: 1.5px solid rgba(245, 158, 11, 0.50);
+   color: #78350F;
+@@ -138,7 +138,7 @@ section.wt-stage {
+   font-weight: 700;
+   letter-spacing: 0.12em;
+   padding: 4px 10px;
+-  border-radius: 6px;
++  border-radius: 0px;
+   border: 1px solid rgba(18, 18, 18, 0.16);
+   background: rgba(255, 255, 255, 0.78);
+   color: #121212;
+@@ -156,7 +156,7 @@ section:not(#hero) .section-header {
+   background-image: radial-gradient(rgba(247, 246, 243, 0.06) 1px, transparent 1px);
+   background-size: 20px 20px;
+   border: 1.5px solid #121212;
+-  border-radius: 16px;
++  border-radius: 0px;
+   box-shadow: 5px 5px 0px #F59E0B;
+   padding: 26px 30px;
+   margin-bottom: 34px;
+@@ -814,7 +814,7 @@ body[data-scroll-dir="up"] .arsenal-domain.revisit-up {
+     flex-direction: column !important;
+     align-items: flex-start !important;
+     padding: 18px 16px !important;
+-    border-radius: 12px !important;
++    border-radius: 0px !important;
+     box-shadow: 3.5px 3.5px 0px #F59E0B !important;
+     margin-bottom: 20px !important;
+     gap: 12px !important;
+diff --git a/css/modules/social.css b/css/modules/social.css
+index 4272c82..4f17853 100644
+--- a/css/modules/social.css
++++ b/css/modules/social.css
+@@ -22,7 +22,7 @@
+   align-items: center;
+   gap: 7px;
+   padding: 5px 12px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   border: 1px solid rgba(18, 18, 18, 0.12);
+   background: rgba(255, 255, 255, 0.90);
+   box-shadow: 2px 2px 0px rgba(18, 18, 18, 0.06);
+@@ -79,7 +79,7 @@
+   justify-content: center;
+   gap: 8px;
+   padding: 8px 22px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: #F59E0B;
+   color: #121212;
+   font-size: 0.78rem;
+@@ -363,7 +363,7 @@
+   border: 1.5px solid rgba(18, 18, 18, 0.16) !important;
+   background: #FFFFFF !important;
+   box-shadow: 2px 2px 0px rgba(18, 18, 18, 0.08) !important;
+-  border-radius: 999px !important;
++  border-radius: 0px !important;
+   transition: all 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+   min-width: 130px;
+ }
+@@ -443,7 +443,7 @@
+ .contact-card {
+   padding: 44px 36px;
+   text-align: center;
+-  border-radius: var(--radius-lg, 16px);
++  border-radius: 0px;
+   border: 1.5px solid rgba(18, 18, 18, 0.12);
+   box-shadow: 4px 4px 0px #F59E0B;
+   background: #FFFFFF !important;
+@@ -456,7 +456,7 @@
+   align-items: center;
+   gap: 7px;
+   padding: 4px 14px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   background: rgba(16, 185, 129, 0.1);
+   border: 1px solid rgba(16, 185, 129, 0.3);
+   margin-bottom: 20px;
+@@ -504,7 +504,7 @@
+   justify-content: center;
+   gap: 9px;
+   padding: 12px 26px;
+-  border-radius: 10px;
++  border-radius: 0px;
+   font-size: 0.88rem;
+   font-weight: 800;
+   text-decoration: none;
+@@ -602,7 +602,7 @@
+   align-items: center;
+   gap: 8px;
+   padding: 9px 18px;
+-  border-radius: 999px;
++  border-radius: 0px;
+   font-size: 0.8rem;
+   font-weight: 700;
+   text-decoration: none;
+@@ -681,7 +681,7 @@
+   position: relative;
+   overflow: hidden;
+   background: rgba(18, 18, 18, 0.06);
+-  border-radius: 6px;
++  border-radius: 0px;
+   display: block;
+ }
+ .skeleton-box::after {
+diff --git a/css/modules/spotify-widget.css b/css/modules/spotify-widget.css
+index 52518e2..a7701c0 100644
+--- a/css/modules/spotify-widget.css
++++ b/css/modules/spotify-widget.css
+@@ -4,7 +4,7 @@
+   min-height: 440px; 
+   height: 100%;
+   box-sizing: border-box;
+-  border-radius: var(--radius); 
++  border-radius: 0px; 
+   border: 1.5px solid rgba(18, 18, 18, 0.12); 
+   background: #FFFFFF !important; 
+   box-shadow: 4px 4px 0px #F59E0B; 
+@@ -36,7 +36,7 @@
+   max-width: 220px; 
+   aspect-ratio: 1; 
+   margin: 4px auto 14px; 
+-  border-radius: 12px; 
++  border-radius: 0px; 
+   overflow: hidden; 
+   box-shadow: 0 8px 24px rgba(18, 18, 18, 0.12); 
+   border: 1.5px solid rgba(18, 18, 18, 0.10); 
+@@ -52,7 +52,7 @@
+ .spotify-artist-expanded { font-size: 0.88rem; color: rgba(18, 18, 18, 0.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; font-weight: 500; }
+ 
+ .spotify-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+-.spotify-eq span { display: inline-block; width: 2.5px; background: #1DB954; border-radius: 1px; animation: eq-bounce 0.7s ease-in-out infinite; }
++.spotify-eq span { display: inline-block; width: 2.5px; background: #1DB954; border-radius: 0px; animation: eq-bounce 0.7s ease-in-out infinite; }
+ .spotify-eq span:nth-child(1) { animation-delay: 0s;    height: 40%; }
+ .spotify-eq span:nth-child(2) { animation-delay: 0.1s;  height: 80%; }
+ .spotify-eq span:nth-child(3) { animation-delay: 0.2s;  height: 60%; }
+@@ -61,8 +61,8 @@
+ .spotify-paused-icon { opacity: 0.6; }
+ 
+ .spotify-progress-wrap-expanded { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+-.spotify-bar-expanded { height: 4px; border-radius: 99px; background: rgba(18, 18, 18, 0.08); overflow: hidden; position: relative; }
+-.spotify-bar-fill-expanded { height: 100%; background: #1DB954; border-radius: 99px; transition: width 0.5s ease; position: relative; }
++.spotify-bar-expanded { height: 4px; border-radius: 0px; background: rgba(18, 18, 18, 0.08); overflow: hidden; position: relative; }
++.spotify-bar-fill-expanded { height: 100%; background: #1DB954; border-radius: 0px; transition: width 0.5s ease; position: relative; }
+ .spotify-bar-fill-expanded::after { content: ''; position: absolute; right: 0; top: 50%; transform: translateY(-50%) translateX(50%); width: 8px; height: 8px; background: #1DB954; border-radius: 50%; box-shadow: 0 0 4px rgba(0,0,0,0.3); opacity: 0; transition: opacity 0.2s; }
+ .spotify-track-expanded:hover .spotify-bar-fill-expanded { background: #1DB954; }
+ .spotify-track-expanded:hover .spotify-bar-fill-expanded::after { opacity: 1; }
+@@ -72,15 +72,15 @@
+ .spotify-controls-expanded { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
+ .spotify-controls-icon { color: rgba(18, 18, 18, 0.60); transition: color 0.2s, transform 0.2s; cursor: pointer; }
+ .spotify-controls-icon:hover { color: #121212; transform: scale(1.1); }
+-.spotify-play-btn { width: 50px; height: 50px; border-radius: 50%; background: #121212; display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 4px 14px rgba(18, 18, 18, 0.20); transition: transform 0.2s, background 0.2s; margin: 0 12px; flex-shrink: 0; cursor: pointer; }
++.spotify-play-btn { width: 50px; height: 50px; border-radius: 0px; background: #121212; display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 4px 14px rgba(18, 18, 18, 0.20); transition: transform 0.2s, background 0.2s; margin: 0 12px; flex-shrink: 0; cursor: pointer; }
+ .spotify-play-btn:hover { transform: scale(1.06); background: #262626; }
+ .spotify-play-btn.paused-state { background: rgba(18, 18, 18, 0.08); color: #121212; border: 1.5px solid rgba(18, 18, 18, 0.15); box-shadow: none; }
+ .spotify-play-btn.paused-state:hover { background: rgba(18, 18, 18, 0.14); }
+ 
+ .spotify-offline { flex: 1; padding: 24px 16px; font-size: 0.82rem; color: rgba(18, 18, 18, 0.55); font-family: 'JetBrains Mono', monospace; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 10px; }
+-.spotify-offline-art { width: 90px; height: 90px; border-radius: 50%; background: rgba(29, 185, 84, 0.08); border: 2px dashed rgba(29, 185, 84, 0.3); display: flex; align-items: center; justify-content: center; }
++.spotify-offline-art { width: 90px; height: 90px; border-radius: 0px; background: rgba(29, 185, 84, 0.08); border: 2px dashed rgba(29, 185, 84, 0.3); display: flex; align-items: center; justify-content: center; }
+ .spotify-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 14px; }
+-.spotify-bars span { display: inline-block; width: 2.5px; background: #1DB954; border-radius: 2px; opacity: 0.6; animation: eq-bounce 0.7s ease-in-out infinite; }
++.spotify-bars span { display: inline-block; width: 2.5px; background: #1DB954; border-radius: 0px; opacity: 0.6; animation: eq-bounce 0.7s ease-in-out infinite; }
+ .spotify-loading { flex: 1; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; padding: 24px 16px; font-size: 0.78rem; color: rgba(18, 18, 18, 0.55); font-family: 'JetBrains Mono', monospace; height: 100%; text-align: center; }
+ .spotify-bars span:nth-child(1) { animation-delay: 0s; }
+ .spotify-bars span:nth-child(2) { animation-delay: 0.18s; }
+diff --git a/css/modules/tech-marquee.css b/css/modules/tech-marquee.css
+index 3140e5c..15c63be 100644
+--- a/css/modules/tech-marquee.css
++++ b/css/modules/tech-marquee.css
+@@ -9,7 +9,7 @@
+ @keyframes marquee-rev { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+ .export-tech-marquee-lane { display: flex; gap: 8px; width: max-content; animation: marquee-fwd 18s linear infinite; will-change: transform; }
+ .export-tech-marquee-lane--reverse { animation: marquee-rev 22s linear infinite; will-change: transform; }
+-.skill-chip { display: inline-flex; align-items: center; gap: 0; padding: 7px 8px; border-radius: 2px; border: 1px solid rgba(16,185,129,0.12); color: var(--text-muted); background: rgba(16,185,129,0.03); white-space: nowrap; overflow: hidden; max-width: 34px; transition: max-width 0.38s cubic-bezier(0.22,1,0.36,1), gap 0.3s ease, padding 0.3s ease, border-color 0.2s, color 0.2s, background 0.2s, box-shadow 0.2s; cursor: default; position: relative; }
++.skill-chip { display: inline-flex; align-items: center; gap: 0; padding: 7px 8px; border-radius: 0px; border: 1px solid rgba(16,185,129,0.12); color: var(--text-muted); background: rgba(16,185,129,0.03); white-space: nowrap; overflow: hidden; max-width: 34px; transition: max-width 0.38s cubic-bezier(0.22,1,0.36,1), gap 0.3s ease, padding 0.3s ease, border-color 0.2s, color 0.2s, background 0.2s, box-shadow 0.2s; cursor: default; position: relative; }
+ .skill-chip::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(16,185,129,0.18), transparent); transition: left 0.5s ease; pointer-events: none; }
+ .skill-chip:hover::before { left: 100%; }
+ .chip-svg { width: 15px; height: 15px; flex-shrink: 0; display: block; }
+diff --git a/css/modules/terminal.css b/css/modules/terminal.css
+index 0b4778a..32ef8ae 100644
+--- a/css/modules/terminal.css
++++ b/css/modules/terminal.css
+@@ -20,7 +20,7 @@
+ }
+ .interactive-terminal::-webkit-scrollbar-thumb {
+     background-color: rgba(34, 197, 94, 0.25);
+-    border-radius: 3px;
++    border-radius: 0px;
+ }
+ .interactive-terminal::-webkit-scrollbar-thumb:hover {
+     background-color: rgba(34, 197, 94, 0.45);
+diff --git a/css/modules/twitter.css b/css/modules/twitter.css
+index 24bc4cf..9a25246 100644
+--- a/css/modules/twitter.css
++++ b/css/modules/twitter.css
+@@ -14,7 +14,7 @@
+ .x-post-container {
+     position: relative;
+     padding: 14px 16px;
+-    border-radius: 12px;
++    border-radius: 0px;
+     background: rgba(255, 255, 255, 0.025);
+     border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+     display: flex;
+@@ -51,7 +51,7 @@
+ .x-avatar {
+     width: 36px;
+     height: 36px;
+-    border-radius: 50%;
++    border-radius: 0px;
+     overflow: hidden;
+     flex-shrink: 0;
+     background: rgba(255, 255, 255, 0.06);
+@@ -185,7 +185,7 @@
+ .x-card-media {
+     position: relative;
+     width: 100%;
+-    border-radius: 10px;
++    border-radius: 0px;
+     overflow: hidden;
+     margin-top: 4px;
+     background: rgba(0, 0, 0, 0.35);
+@@ -212,7 +212,7 @@
+     font-size: 0.65rem;
+     font-weight: 800;
+     padding: 2px 6px;
+-    border-radius: 4px;
++    border-radius: 0px;
+     letter-spacing: 0.05em;
+     font-family: 'JetBrains Mono', monospace;
+     pointer-events: none;
+@@ -245,7 +245,7 @@
+     pointer-events: all;
+     width: 44px;
+     height: 44px;
+-    border-radius: 50%;
++    border-radius: 0px;
+     background: rgba(0, 0, 0, 0.65);
+     backdrop-filter: blur(8px);
+     -webkit-backdrop-filter: blur(8px);
+@@ -278,7 +278,7 @@
+     right: 8px;
+     width: 28px;
+     height: 28px;
+-    border-radius: 50%;
++    border-radius: 0px;
+     background: rgba(0, 0, 0, 0.65);
+     backdrop-filter: blur(6px);
+     -webkit-backdrop-filter: blur(6px);
+@@ -319,7 +319,7 @@
+     align-items: center;
+     gap: 6px;
+     cursor: pointer;
+-    border-radius: 4px;
++    border-radius: 0px;
+     transition: color 0.2s ease, background 0.2s ease;
+ }
+ 
+@@ -353,7 +353,7 @@
+   padding: 12px 28px;
+   background: rgba(0,255,65,0.05);
+   border: 1px solid rgba(0,255,65,0.2);
+-  border-radius: 4px;
++  border-radius: 0px;
+   color: var(--cyan);
+   font-family: 'JetBrains Mono', monospace;
+   font-size: 0.85rem;
+@@ -390,7 +390,7 @@
+   gap: 10px;
+   background: rgba(255, 255, 255, 0.02);
+   border: 1px solid rgba(255, 255, 255, 0.08);
+-  border-radius: 12px;
++  border-radius: 0px;
+   margin: 10px 0;
+ }
+ 
+@@ -424,7 +424,7 @@
+   gap: 8px;
+   margin-top: 6px;
+   padding: 8px 18px;
+-  border-radius: 6px;
++  border-radius: 0px;
+   font-size: 0.78rem;
+   font-weight: 700;
+   background: var(--cyan, #00f2ff);
+@@ -498,7 +498,7 @@
+   justify-content: center;
+   padding: 38px 24px;
+   text-align: center;
+-  border-radius: 12px;
++  border-radius: 0px;
+   background: rgba(255, 255, 255, 0.02);
+   border: 1px dashed var(--border, rgba(255, 255, 255, 0.12));
+   gap: 12px;
+@@ -525,7 +525,7 @@
+   align-items: center;
+   gap: 8px;
+   padding: 8px 18px;
+-  border-radius: 9999px;
++  border-radius: 0px;
+   background: var(--text, #ffffff);
+   color: var(--bg, #000000);
+   font-weight: 700;
+@@ -561,7 +561,7 @@
+ .x-quoted-card {
+   margin-top: 8px;
+   border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+-  border-radius: 12px;
++  border-radius: 0px;
+   padding: 10px 12px;
+   background: rgba(255, 255, 255, 0.02);
+   cursor: pointer;
+@@ -590,7 +590,7 @@
+ .x-quoted-avatar {
+   width: 20px;
+   height: 20px;
+-  border-radius: 50%;
++  border-radius: 0px;
+   flex-shrink: 0;
+   object-fit: cover;
+   background: rgba(255, 255, 255, 0.06);
+@@ -623,7 +623,7 @@
+ 
+ .x-quoted-media {
+   margin-top: 4px;
+-  border-radius: 8px;
++  border-radius: 0px;
+   overflow: hidden;
+   max-height: 180px;
+   border: 1px solid rgba(255, 255, 255, 0.08);
+diff --git a/css/modules/xp-widget.css b/css/modules/xp-widget.css
+index dfd3276..2f1494a 100644
+--- a/css/modules/xp-widget.css
++++ b/css/modules/xp-widget.css
+@@ -1,8 +1,8 @@
+ /* ── Visitor XP Widget ────────────────────────────────────── */
+-.xp-widget { padding: 20px 24px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); box-shadow: var(--card-shadow); }
++.xp-widget { padding: 20px 24px; border-radius: 0px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--card-shadow); }
+ .xp-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+ .xp-label  { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; }
+-.xp-level  { font-size: 0.7rem; font-weight: 700; padding: 3px 12px; border-radius: 999px; background: rgba(245,158,11,0.12); color: #92400E; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.06em; border: 1px solid rgba(245,158,11,0.35); }
+-.xp-bar-wrap { width: 100%; height: 4px; border-radius: 99px; background: rgba(18, 18, 18, 0.08); overflow: hidden; margin-bottom: 10px; }
+-.xp-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #F59E0B, #D97706); width: 0%; transition: width 1.4s cubic-bezier(0.34,1.56,0.64,1); box-shadow: 0 0 6px rgba(245,158,11,0.4); }
++.xp-level  { font-size: 0.7rem; font-weight: 700; padding: 3px 12px; border-radius: 0px; background: rgba(245,158,11,0.12); color: #92400E; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.06em; border: 1px solid rgba(245,158,11,0.35); }
++.xp-bar-wrap { width: 100%; height: 4px; border-radius: 0px; background: rgba(18, 18, 18, 0.08); overflow: hidden; margin-bottom: 10px; }
++.xp-bar-fill { height: 100%; border-radius: 0px; background: linear-gradient(90deg, #F59E0B, #D97706); width: 0%; transition: width 1.4s cubic-bezier(0.34,1.56,0.64,1); box-shadow: 0 0 6px rgba(245,158,11,0.4); }
+ .xp-meta { display: flex; justify-content: space-between; font-size: 0.67rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+diff --git a/css/themes/komik/components.css b/css/themes/komik/components.css
+index a19a87f..97ef5b8 100644
+--- a/css/themes/komik/components.css
++++ b/css/themes/komik/components.css
+@@ -10,7 +10,7 @@ body.theme-komik .fun-facts-section {
+     background: #FCFAF5 !important;
+     border: 2px solid #23272F !important;
+     box-shadow: 4px 4px 0px #23272F !important;
+-    border-radius: 8px !important;
++    border-radius: 0px !important;
+     backdrop-filter: none !important;
+     -webkit-backdrop-filter: none !important;
+     position: relative;
+@@ -83,7 +83,7 @@ body.theme-komik .nav-inner {
+     background: #FFC700 !important;
+     border: 2.5px solid #23272F !important;
+     box-shadow: 4px 4px 0px #23272F !important;
+-    border-radius: 12px !important;
++    border-radius: 0px !important;
+     padding: 6px 16px !important;
+     max-width: 1080px !important;
+     margin: 0 auto !important;
+@@ -124,7 +124,7 @@ body.theme-komik .nav-links a {
+     text-transform: uppercase !important;
+     letter-spacing: 0.04em !important;
+     padding: 6px 12px !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+     text-shadow: none !important;
+     transition: all 0.15s ease !important;
+     position: relative !important;
+@@ -163,7 +163,7 @@ body.theme-komik .nav-cta {
+     color: #23272F !important;
+     border: 2px solid #23272F !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+     font-weight: 700 !important;
+     font-family: 'Space Grotesk', sans-serif !important;
+     font-size: 0.8rem !important;
+@@ -198,7 +198,7 @@ body.theme-komik .theme-trigger {
+     letter-spacing: 0.1em !important;
+     border: 2px solid #23272F !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+     transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+     cursor: pointer !important;
+ }
+@@ -216,7 +216,7 @@ body.theme-komik .btn-primary {
+     background: #1F2328 !important; /* GitHub Ink Dark */
+     color: #FFFFFF !important;
+     border: 2px solid #1F2328 !important;
+-    border-radius: 999px !important;
++    border-radius: 0px !important;
+     box-shadow: 3px 3px 0px #F59E0B !important;
+     font-weight: 700 !important;
+     transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+@@ -233,7 +233,7 @@ body.theme-komik .btn-linkedin {
+     background: #0A66C2 !important; /* Official LinkedIn Blue */
+     color: #FFFFFF !important;
+     border: 2px solid #1F2328 !important;
+-    border-radius: 999px !important;
++    border-radius: 0px !important;
+     box-shadow: 3px 3px 0px #1F2328 !important;
+     font-weight: 700 !important;
+     transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+@@ -250,7 +250,7 @@ body.theme-komik .btn-secondary {
+     background: #FDFBF7 !important; /* Off-white card panel */
+     color: #1F2328 !important;
+     border: 2px solid #1F2328 !important;
+-    border-radius: 999px !important;
++    border-radius: 0px !important;
+     box-shadow: 3px 3px 0px #1F2328 !important;
+     font-weight: 700 !important;
+     transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+@@ -271,7 +271,7 @@ body.theme-komik .btn-view-resume {
+     border: 2px solid #23272F !important;
+     font-weight: 900 !important;
+     box-shadow: 3px 3px 0px #FFC700 !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+ }
+ 
+ /* ── Status Pills & Badges ── */
+@@ -280,7 +280,7 @@ body.theme-komik .status-pill {
+     color: #92400E !important;
+     border: 1.5px solid #F59E0B !important;
+     font-weight: 700 !important;
+-    border-radius: 999px !important;
++    border-radius: 0px !important;
+     font-family: 'JetBrains Mono', monospace !important;
+     text-transform: uppercase !important;
+     letter-spacing: 0.08em !important;
+@@ -291,7 +291,7 @@ body.theme-komik .status-offline {
+     background: #D32F2F !important;
+     color: #FFFFFF !important;
+     border: 1.5px solid #23272F !important;
+-    border-radius: 20px !important;
++    border-radius: 0px !important;
+     font-weight: 900 !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+ }
+@@ -303,7 +303,7 @@ body.theme-komik .skill-chip {
+     background: #FFC700 !important;
+     color: #23272F !important;
+     border: 1.5px solid #23272F !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+     font-weight: 800 !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+     transition: transform 0.15s ease !important;
+@@ -325,7 +325,7 @@ body.theme-komik .proj-badge {
+     border: 1.5px solid #23272F !important;
+     font-weight: 900 !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+ }
+ 
+ /* ── Project Link Buttons (Demo / Code) ── */
+@@ -333,7 +333,7 @@ body.theme-komik .proj-link-demo {
+     background: #D32F2F !important;
+     color: #FFFFFF !important;
+     border: 1.5px solid #23272F !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+     font-weight: 900 !important;
+     letter-spacing: 0.05em !important;
+@@ -351,7 +351,7 @@ body.theme-komik .proj-link-code {
+     background: #1565C0 !important;
+     color: #FFFFFF !important;
+     border: 1.5px solid #23272F !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+     font-weight: 900 !important;
+     letter-spacing: 0.05em !important;
+@@ -370,7 +370,7 @@ body.theme-komik .af-btn {
+     background: #FCFAF5 !important;
+     color: #23272F !important;
+     border: 1.5px solid #23272F !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+     font-weight: 800 !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+     transition: all 0.15s ease !important;
+@@ -389,7 +389,7 @@ body.theme-komik .af-btn.active {
+ body.theme-komik .arsenal-domain {
+     background: #FCFAF5 !important;
+     border: 2px solid #23272F !important;
+-    border-radius: 8px !important;
++    border-radius: 0px !important;
+     box-shadow: 4px 4px 0px #23272F !important;
+     overflow: hidden !important;
+ }
+@@ -403,7 +403,7 @@ body.theme-komik .adom-badge {
+     background: #FFC700 !important;
+     color: #23272F !important;
+     border: 1.5px solid #23272F !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+     font-weight: 900 !important;
+     font-family: 'JetBrains Mono', monospace !important;
+ }
+@@ -416,7 +416,7 @@ body.theme-komik .adom-desc {
+ body.theme-komik .acard {
+     background: #FCFAF5 !important;
+     border: 1.5px solid #23272F !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+     box-shadow: 2.5px 2.5px 0px #23272F !important;
+     color: #23272F !important;
+     transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, background 0.15s ease !important;
+@@ -474,7 +474,7 @@ body.theme-komik .section-dot::after {
+ body.theme-komik .social-platform-card {
+     background: #FCFAF5 !important;
+     border: 2px solid #23272F !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+     box-shadow: 3px 3px 0px #23272F !important;
+     color: #23272F !important;
+     position: relative !important;
+@@ -642,7 +642,7 @@ body.theme-komik .mobile-bottom-nav {
+     backdrop-filter: none !important;
+     -webkit-backdrop-filter: none !important;
+     border: 2.5px solid #23272F !important;
+-    border-radius: 9999px !important;
++    border-radius: 0px !important;
+     box-shadow: 3px 3px 0px #23272F !important;
+     padding: 6px 8px !important;
+     gap: 4px !important;
+@@ -684,7 +684,7 @@ body.theme-komik .mbn-item {
+     font-family: 'Bangers', cursive !important;
+     font-size: 0.76rem !important;
+     letter-spacing: 0.05em !important;
+-    border-radius: 9999px !important;
++    border-radius: 0px !important;
+     padding: 6px 4px !important;
+     pointer-events: auto !important;
+     cursor: pointer !important;
+@@ -695,7 +695,7 @@ body.theme-komik .mbn-item:hover,
+ body.theme-komik .mbn-item.active {
+     color: #FFC700 !important;
+     background: #23272F !important;
+-    border-radius: 9999px !important;
++    border-radius: 0px !important;
+     box-shadow: none !important;
+ }
+ 
+@@ -715,7 +715,7 @@ body.theme-komik .mbn-item.active::before {
+ body.theme-komik .mbn-cta {
+     background: #D32F2F !important;
+     border: 2px solid #23272F !important;
+-    border-radius: 9999px !important;
++    border-radius: 0px !important;
+     color: #FFFFFF !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+     padding: 6px 8px !important;
+@@ -749,7 +749,7 @@ body.theme-komik .komik-bubble {
+     background: var(--komik-bubble-bg, #FFFEF7) !important;
+     border: 2px solid var(--komik-bubble-border, #23272F) !important;
+     box-shadow: var(--komik-bubble-shadow, 3px 3px 0px rgba(35, 39, 47, 0.25)) !important;
+-    border-radius: 8px !important;
++    border-radius: 0px !important;
+     padding: 14px 18px !important;
+     font-family: 'Space Grotesk', sans-serif !important;
+     font-style: italic !important;
+@@ -792,7 +792,7 @@ body.theme-komik .about-text p:first-child {
+     position: relative !important;
+     background: #FFFFFF !important;
+     border: 2.5px solid #23272F !important;
+-    border-radius: 28px 28px 28px 8px !important;
++    border-radius: 0px !important;
+     box-shadow: 
+         3px 3px 0px #23272F,
+         6px 6px 0px rgba(35, 39, 47, 0.15) !important;
+@@ -838,7 +838,7 @@ body.theme-komik .about-text p:nth-child(2) {
+     position: relative !important;
+     background: #FFFFFF !important;
+     border: 2.5px solid #23272F !important;
+-    border-radius: 30px 24px 28px 22px / 24px 28px 22px 30px !important;
++    border-radius: 0px !important;
+     box-shadow: 
+         3px 3px 0px #23272F,
+         6px 6px 0px rgba(35, 39, 47, 0.15) !important;
+@@ -858,7 +858,7 @@ body.theme-komik .about-text p:nth-child(2)::after {
+     left: 36px !important;
+     width: 12px !important;
+     height: 12px !important;
+-    border-radius: 50% !important;
++    border-radius: 0px !important;
+     background: #FFFFFF !important;
+     border: 2px solid #23272F !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+@@ -873,7 +873,7 @@ body.theme-komik .about-text p:nth-child(2)::before {
+     left: 28px !important;
+     width: 7px !important;
+     height: 7px !important;
+-    border-radius: 50% !important;
++    border-radius: 0px !important;
+     background: #FFFFFF !important;
+     border: 1.5px solid #23272F !important;
+     box-shadow: 1.5px 1.5px 0px #23272F !important;
+@@ -886,7 +886,7 @@ body.theme-komik .social-header-bubble {
+     position: relative !important;
+     background: #FFFFFF !important;
+     border: 2px solid #23272F !important;
+-    border-radius: 8px !important;
++    border-radius: 0px !important;
+     box-shadow: 3px 3px 0px #23272F, 5px 5px 0px rgba(35, 39, 47, 0.12) !important;
+     padding: 10px 18px !important;
+     display: inline-block !important;
+diff --git a/css/themes/komik/typography.css b/css/themes/komik/typography.css
+index 94fdcf7..5fef6bc 100644
+--- a/css/themes/komik/typography.css
++++ b/css/themes/komik/typography.css
+@@ -228,7 +228,7 @@ body.theme-komik .proj-desc {
+     background: var(--komik-bubble-bg, #FFFEF7) !important;
+     border: 1.5px solid rgba(35, 39, 47, 0.35) !important;
+     box-shadow: 2px 2px 0px rgba(35, 39, 47, 0.15) !important;
+-    border-radius: 4px !important;
++    border-radius: 0px !important;
+     padding: 10px 12px !important;
+     font-style: italic !important;
+     margin-top: 6px !important;
+diff --git a/css/themes/komik/variables.css b/css/themes/komik/variables.css
+index 919e79d..a65f633 100644
+--- a/css/themes/komik/variables.css
++++ b/css/themes/komik/variables.css
+@@ -34,8 +34,8 @@ body.theme-komik {
+     --komik-bubble-shadow: 3px 3px 0px rgba(31, 35, 40, 0.25);
+ 
+     /* ── 6. Softened Geometry & Shadows (Professional yet fun Neu-Brutalist blend) ── */
+-    --radius:    10px !important;
+-    --radius-lg: 14px !important;
++    --radius:    0px !important;
++    --radius-lg: 0px !important;
+     --card-shadow: 4px 4px 0px #1F2328 !important;
+     --btn-shadow:  3px 3px 0px #1F2328 !important;
+ 
+diff --git a/css/themes/komik/widgets.css b/css/themes/komik/widgets.css
+index 3e67d26..4efa1c6 100644
+--- a/css/themes/komik/widgets.css
++++ b/css/themes/komik/widgets.css
+@@ -8,7 +8,7 @@ body.theme-komik .letterboxd-widget {
+     background: #FCFAF5 !important;
+     border: 2px solid #23272F !important;
+     box-shadow: 4px 4px 0px #23272F !important;
+-    border-radius: 8px !important;
++    border-radius: 0px !important;
+     color: #23272F !important;
+ }
+ 
+@@ -65,7 +65,7 @@ body.theme-komik .spotify-play-btn {
+     background: #2E7D32 !important;
+     color: #FFFFFF !important;
+     border: 2px solid #23272F !important;
+-    border-radius: 50% !important;
++    border-radius: 0px !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+ }
+ 
+@@ -90,7 +90,7 @@ body.theme-komik .clock-widget {
+     border: 2px solid #1F2328 !important;
+     border-left: 6px solid #F59E0B !important;
+     box-shadow: 4px 4px 0px #1F2328 !important;
+-    border-radius: 8px !important;
++    border-radius: 0px !important;
+     color: #1F2328 !important;
+ }
+ 
+@@ -120,7 +120,7 @@ body.theme-komik .github-widget {
+     border: 2px solid #23272F !important;
+     border-bottom: 8px solid #23272F !important;
+     box-shadow: 4px 4px 0px #23272F !important;
+-    border-radius: 8px !important;
++    border-radius: 0px !important;
+     color: #23272F !important;
+ }
+ 
+@@ -159,7 +159,7 @@ body.theme-komik .commit-day-tooltip {
+ body.theme-komik #activity-hub-card {
+     background: #FCFAF5 !important;
+     border: 2.5px solid #23272F !important;
+-    border-radius: 8px !important;
++    border-radius: 0px !important;
+     box-shadow: 5px 5px 0px #1565C0 !important;
+ }
+ 
+@@ -202,14 +202,14 @@ body.theme-komik .movie-timeline-label {
+ body.theme-komik .r-dot::before {
+     border: 1.5px solid #23272F !important;
+     background: #EBE3D3 !important;
+-    border-radius: 3px !important;
++    border-radius: 0px !important;
+     width: 10px !important;
+     height: 8px !important;
+ }
+ body.theme-komik .r-dot.active::before {
+     background: #FFC700 !important;
+     width: 24px !important;
+-    border-radius: 4px !important;
++    border-radius: 0px !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+ }
+ 
+@@ -243,7 +243,7 @@ body.theme-komik .barca-supporter-badge {
+     box-shadow: 1.5px 1.5px 0px #23272F !important;
+     font-size: 0.52rem !important;
+     padding: 1.5px 6px !important;
+-    border-radius: 3px !important;
++    border-radius: 0px !important;
+     letter-spacing: 0.06em !important;
+ }
+ 
+@@ -274,7 +274,7 @@ body.theme-komik .score-row-mini {
+     color: #23272F !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+     padding: 4px 10px !important;
+-    border-radius: 4px !important;
++    border-radius: 0px !important;
+     max-width: 100% !important;
+     box-sizing: border-box !important;
+     overflow: hidden !important;
+@@ -300,7 +300,7 @@ body.theme-komik .match-timeframe {
+     font-weight: 900 !important;
+     font-size: 0.54rem !important;
+     padding: 1px 5px !important;
+-    border-radius: 2px !important;
++    border-radius: 0px !important;
+     box-shadow: 1px 1px 0px #23272F !important;
+     margin-left: 0 !important;
+     text-transform: uppercase !important;
+@@ -323,7 +323,7 @@ body.theme-komik .host-pill {
+     font-size: 0.48rem !important;
+     box-shadow: 1px 1px 0px #23272F !important;
+     padding: 1px 4px !important;
+-    border-radius: 2px !important;
++    border-radius: 0px !important;
+ }
+ 
+ /* Micro typography for scorers utilizing space gracefully without icons */
+@@ -374,7 +374,7 @@ body.theme-komik .barca-status-badge {
+ body.theme-komik .movie-card {
+     background: #FCFAF5 !important;
+     border: 2px solid #23272F !important;
+-    border-radius: 8px !important;
++    border-radius: 0px !important;
+     box-shadow: 3px 3px 0px #23272F !important;
+     color: #23272F !important;
+ }
+@@ -403,7 +403,7 @@ body.theme-komik .xp-level {
+     background: #FFC700 !important;
+     color: #23272F !important;
+     border: 1.5px solid #23272F !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+     font-weight: 900 !important;
+ }
+@@ -413,7 +413,7 @@ body.theme-komik .wip-bar-wrap {
+     border: 1.5px solid #23272F !important;
+     background: #EBE3D3 !important;
+     height: 12px !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+ }
+ 
+ body.theme-komik .xp-bar-fill {
+@@ -434,7 +434,7 @@ body.theme-komik .twitter-widget {
+     border: 2px solid #23272F !important;
+     box-shadow: 4px 4px 0px #23272F !important;
+     color: #23272F !important;
+-    border-radius: 8px !important;
++    border-radius: 0px !important;
+ }
+ 
+ body.theme-komik .x-post-container {
+@@ -442,7 +442,7 @@ body.theme-komik .x-post-container {
+     border: 1.5px solid #23272F !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+     margin-bottom: 8px !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+ }
+ 
+ body.theme-komik .x-post-container:hover {
+@@ -485,7 +485,7 @@ body.theme-komik .x-text-tag {
+ 
+ body.theme-komik .x-card-media {
+     border: 1.5px solid #23272F !important;
+-    border-radius: 4px !important;
++    border-radius: 0px !important;
+     box-shadow: 2px 2px 0px #23272F !important;
+     background: #23272F !important;
+ }
+@@ -503,7 +503,7 @@ body.theme-komik .x-error-box {
+     background: #EBE3D3 !important;
+     border: 2px solid #23272F !important;
+     box-shadow: 4px 4px 0px #23272F !important;
+-    border-radius: 8px !important;
++    border-radius: 0px !important;
+ }
+ 
+ body.theme-komik .x-error-icon {
+@@ -528,7 +528,7 @@ body.theme-komik .x-error-btn {
+     color: #23272F !important;
+     border: 2px solid #23272F !important;
+     box-shadow: 3px 3px 0px #23272F !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+     font-weight: 900 !important;
+     font-family: 'Bangers', cursive !important;
+     font-size: 1rem !important;
+@@ -582,7 +582,7 @@ body.theme-komik .lastfm-track {
+     background: #FCFAF5 !important;
+     border: 2px solid #23272F !important;
+     box-shadow: 3px 3px 0px #23272F !important;
+-    border-radius: 6px !important;
++    border-radius: 0px !important;
+     box-sizing: border-box !important;
+     min-height: 64px !important;
+     padding: 10px 12px !important;
+diff --git a/js/modules/ui.js b/js/modules/ui.js
+index 47d559e..d9f9d1f 100644
+--- a/js/modules/ui.js
++++ b/js/modules/ui.js
+@@ -631,10 +631,10 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
+ })();
+ 
+ 
+-  /* --- Arsenal: Filter + Reveal + Touch Expansion --- */
++  /* --- Arsenal: Reveal + Touch Expansion --- */
+   (function() {
+-    var grid = document.getElementById('arsenal-grid'), fBar = document.getElementById('arsenal-filter');
+-    if (!grid || !fBar) return;
++    var grid = document.getElementById('arsenal-grid');
++    if (!grid) return;
+     var domains = grid.querySelectorAll('.arsenal-domain');
+     
+     // Reveal Observer
+@@ -649,40 +649,6 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
+     }, { threshold: 0.1 });
+     domains.forEach(d => dObs.observe(d));
+ 
+-    // Filtering
+-    fBar.addEventListener('click', (e) => {
+-      var b = e.target.closest('.af-btn'); if (!b) return;
+-      fBar.querySelectorAll('.af-btn').forEach(x => {
+-        x.classList.remove('active');
+-        x.setAttribute('aria-selected', 'false');
+-      });
+-      b.classList.add('active');
+-      b.setAttribute('aria-selected', 'true');
+-      var f = b.getAttribute('data-filter');
+-      var stageTech = grid.closest('.stage-tech');
+-      if (stageTech) stageTech.classList.toggle('is-filtered', f !== 'all');
+-      domains.forEach(d => {
+-        var k = d.getAttribute('data-domain');
+-        if (d._hideTimer) clearTimeout(d._hideTimer);
+-        if (d._showTimer) clearTimeout(d._showTimer);
+-        
+-        if (f === 'all' || k === f) { 
+-          d.style.display = 'block'; 
+-          d._showTimer = setTimeout(() => {
+-            d.classList.remove('hidden-domain');
+-            // Re-trigger GSAP scroll trigger for elements that just became visible
+-            if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+-          }, 10); 
+-        } else { 
+-          d.classList.add('hidden-domain'); 
+-          d._hideTimer = setTimeout(() => {
+-            d.style.display = 'none';
+-            if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+-          }, 300); 
+-        }
+-      });
+-    });
+-
+     // Mobile Expansion Toggle (Touch devices)
+     if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+       grid.addEventListener('touchstart', (e) => {
+diff --git a/js/modules/widgets.js b/js/modules/widgets.js
+index 510d930..4d9d7ac 100644
+--- a/js/modules/widgets.js
++++ b/js/modules/widgets.js
+@@ -898,12 +898,40 @@ function _starsHTML(starsStr) {
+     return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+   }
+ 
+-  function compactEventList(entries, limit) {
++  var LEAGUE_LOGOS = {
++    'esp.1':           { name: 'LaLiga',                logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/15.png' },
++    'uefa.champions':  { name: 'UEFA Champions League', logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2.png' },
++    'esp.copa_del_rey':{ name: 'Copa del Rey',          logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/80.png' },
++    'esp.super_cup':   { name: 'Supercopa de España',   logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/431.png' },
++    'uefa.europa':     { name: 'UEFA Europa League',    logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2310.png' },
++    'club.friendly':   { name: 'Club Friendly',         logo: '' }
++  };
++
++  function getCompetitionInfo(ev, comp) {
++    var slug = ev ? leagueSlugFromEvent(ev) : 'esp.1';
++    var meta = LEAGUE_LOGOS[slug] || { name: 'Football', logo: '' };
++    var apiLogo = ev && ev.league && ev.league.logos && ev.league.logos[0] && ev.league.logos[0].href;
++    var apiName = ev && ev.league && ev.league.name;
++    var isGeneric = !apiName || apiName.toLowerCase() === 'football' || apiName.toLowerCase() === 'soccer';
++    return {
++      slug: slug,
++      name: isGeneric ? meta.name : apiName,
++      logo: apiLogo || meta.logo
++    };
++  }
++
++  function compactEventList(entries, maxVisible) {
+     var list = Array.isArray(entries) ? entries.filter(Boolean) : [];
+     if (!list.length) return '';
+-    if (list.length <= limit) return list.join(', ');
+-    var overflow = list.length - limit;
+-    return list.slice(0, limit).join(', ') + ' ..+' + overflow;
++    var cap = maxVisible || 2;
++    if (list.length > 2 && list.slice(0, 3).join(', ').length <= 36) {
++      cap = Math.min(3, cap);
++    } else if (list.length > 1 && list.slice(0, 2).join(', ').length > 34) {
++      cap = 1;
++    }
++    if (list.length <= cap) return list.join(', ');
++    var overflow = list.length - cap;
++    return list.slice(0, cap).join(', ') + ' +' + overflow;
+   }
+ 
+   function getScoreValue(competitor) {
+@@ -955,6 +983,9 @@ function _starsHTML(starsStr) {
+     } else if (state === 'in') {
+       resultBadgeClass = 'barca-live-dot';
+       resultBadgeText = '<span class="result-dot"></span>LIVE';
++    } else if (state === 'pre') {
++      resultBadgeClass = 'barca-upcoming';
++      resultBadgeText = '<span class="result-dot"></span>NEXT';
+     }
+ 
+     var barcaLogo = '/images/fcb-logo.webp';
+@@ -973,9 +1004,9 @@ function _starsHTML(starsStr) {
+     var score1 = barcaIsHost ? getScoreDisplay(barca) : getScoreDisplay(opp);
+     var score2 = !barcaIsHost ? getScoreDisplay(barca) : getScoreDisplay(opp);
+     
+-    // Allow up to 5 scorers with micro font sizes to properly utilize available space
+-    var s1 = compactEventList(barcaIsHost ? barcaScorers : oppScorers, 5);
+-    var s2 = compactEventList(!barcaIsHost ? barcaScorers : oppScorers, 5);
++    // Compact scorer list with +N overflow indicator so details never clip mid-name
++    var s1 = compactEventList(barcaIsHost ? barcaScorers : oppScorers, 3);
++    var s2 = compactEventList(!barcaIsHost ? barcaScorers : oppScorers, 3);
+     var red1 = barcaIsHost ? barcaRedCards : oppRedCards;
+     var red2 = !barcaIsHost ? barcaRedCards : oppRedCards;
+     
+@@ -984,43 +1015,27 @@ function _starsHTML(starsStr) {
+     } catch (e) {}
+ 
+     var timeframe = getMatchTimeframe(matchDate, state);
+-    
+-    const dObj = new Date(matchDate);
+-    const nObj = new Date();
+-    const dS   = new Date(dObj.getFullYear(), dObj.getMonth(), dObj.getDate());
+-    const nS   = new Date(nObj.getFullYear(), nObj.getMonth(), nObj.getDate());
+-    const diff = Math.round((nS - dS) / (1000 * 60 * 60 * 24));
+-    
+-    var leagueName = (data.event && data.event.league && data.event.league.name) || '';
+-    var isGenericLeague = !leagueName || leagueName.toLowerCase() === 'football' || leagueName.toLowerCase() === 'soccer';
+-
+-    // Try to extract round / matchday info from the event
+-    var roundLabel = '';
+     var ev = data.event;
+     var comp2 = data.comp;
++    var compInfo = getCompetitionInfo(ev, comp2);
++
++    // Extract clean round/matchday or leg info (never random ESPN note prose)
++    var roundLabel = '';
+     if (ev) {
+-      // ESPN event name often includes round info e.g. "FC Barcelona vs Real Madrid - LaLiga - Round 15"
+       var evName = ev.name || ev.shortName || '';
+       var roundMatch = evName.match(/round\s*(\d+)/i) || evName.match(/matchday\s*(\d+)/i) || evName.match(/jornada\s*(\d+)/i);
+       if (roundMatch) roundLabel = 'MD ' + roundMatch[1];
+-      // Try notes from competition
+       if (!roundLabel && comp2 && comp2.notes && comp2.notes.length) {
+         var noteText = comp2.notes[0].text || '';
+-        var noteRound = noteText.match(/round\s*of\s*(\d+)/i) || noteText.match(/round\s*(\d+)/i) || noteText.match(/matchday\s*(\d+)/i);
+-        if (noteRound) roundLabel = noteText.replace(/\s+/g,' ').trim().slice(0, 20);
+-        else if (noteText) roundLabel = noteText.trim().slice(0, 24);
+-      }
+-      // Check season info
+-      if (!roundLabel && ev.season && ev.season.type && ev.season.type.name) {
+-        roundLabel = ev.season.type.name.slice(0, 20);
++        var noteRound = noteText.match(/(round\s*of\s*\d+|quarter-?finals?|semi-?finals?|final|matchday\s*\d+|group\s*[a-z])/i);
++        if (noteRound) roundLabel = noteRound[1].toUpperCase();
+       }
+     }
+ 
+-    // Aggregate / two-leg info (knockout ties)
+     var aggregateLabel = '';
+     if (comp2 && comp2.series) {
+       var seriesSum = comp2.series.summary || comp2.series.text || '';
+-      if (seriesSum) aggregateLabel = 'Agg: ' + seriesSum;
++      if (seriesSum) aggregateLabel = 'Agg ' + seriesSum;
+     }
+     if (comp2 && comp2.type && comp2.type.name) {
+       var cTypeName = comp2.type.name.toLowerCase();
+@@ -1028,46 +1043,49 @@ function _starsHTML(starsStr) {
+       else if (cTypeName.indexOf('2nd') !== -1 || cTypeName.indexOf('second') !== -1) aggregateLabel = (aggregateLabel ? aggregateLabel + ' · ' : '') + '2nd Leg';
+     }
+ 
++    var statusObj = ev && (ev.status || (comp2 && comp2.status));
++    var liveClock = statusObj && (statusObj.displayClock || (statusObj.type && statusObj.type.shortDetail)) || '';
+     var headerLabel = 'MATCHDAY';
+     if (state === 'in') {
+-      headerLabel = 'LIVE MATCH';
++      headerLabel = (liveClock && !/live/i.test(liveClock)) ? ('IN PLAY · ' + liveClock.toUpperCase()) : 'MATCH IN PLAY';
+     } else if (state === 'post') {
+-      if (!isGenericLeague) {
+-        headerLabel = leagueName.toUpperCase() + ' · FULL TIME';
+-      } else {
+-        headerLabel = 'LAST MATCH · FULL TIME';
+-      }
++      headerLabel = 'FULL TIME';
+     } else if (state === 'pre') {
+-      if (!isGenericLeague) {
+-        headerLabel = leagueName.toUpperCase() + ' · FIXTURE';
+-      } else {
+-        headerLabel = 'UPCOMING FIXTURE';
++      var koTime = '';
++      if (matchDate) {
++        try {
++          koTime = new Date(matchDate).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
++        } catch (_) {}
+       }
++      headerLabel = koTime ? ('KICKOFF · ' + koTime) : 'UPCOMING FIXTURE';
+     }
+ 
+-    // Suppress "Today" if header is "Matchday", or if it is "Live Now"
+     if (state === 'in' || timeframe === 'Today') timeframe = '';
+ 
+-    // Sub-info line: round + timeframe + aggregate
+     var subInfoParts = [];
+     if (roundLabel) subInfoParts.push(roundLabel);
+     if (timeframe) subInfoParts.push(timeframe);
+     if (aggregateLabel) subInfoParts.push(aggregateLabel);
+     var subInfoLine = subInfoParts.join(' · ');
+ 
+-    // Result badge HTML
+-    var resultBadgeHtml = '';
+-    if (resultBadgeClass) {
+-      resultBadgeHtml = '<span class="barca-result-pill ' + resultBadgeClass + '">' + resultBadgeText + '</span>';
+-    }
++    var compLogoHtml = compInfo.logo
++      ? '<img src="' + compInfo.logo + '" class="barca-comp-logo" alt="' + escHtml(compInfo.name) + '" title="' + escHtml(compInfo.name) + '" loading="lazy" decoding="async">'
++      : '<span class="barca-comp-fallback" title="' + escHtml(compInfo.name) + '">' + escHtml(compInfo.name.slice(0, 3).toUpperCase()) + '</span>';
++
++    var resultBadgeHtml = resultBadgeClass
++      ? '<span class="barca-result-pill ' + resultBadgeClass + '">' + resultBadgeText + '</span>'
++      : '';
+     
+-    // Identity column layout: logo + name + slogan + clean unclipped SUPPORTING pill badge
++    // Identity column layout: competition logo + dynamic headline on left, emphasized status tag on right
+     barcaItem.innerHTML =
+       '<div class="barca-scorecard-wrap">' +
+         '<div class="barca-top-row">' +
+-          '<span class="rotating-label currently-into-label">' + headerLabel + '</span>' +
+-          (subInfoLine ? '<span class="match-timeframe">' + subInfoLine + '</span>' : '') +
+-          (resultBadgeHtml ? resultBadgeHtml : '') +
++          '<div class="barca-top-left">' +
++            compLogoHtml +
++            '<span class="rotating-label currently-into-label">' + headerLabel + '</span>' +
++            (subInfoLine ? '<span class="match-timeframe">' + subInfoLine + '</span>' : '') +
++          '</div>' +
++          resultBadgeHtml +
+         '</div>' +
+         '<div class="barca-content-layout-hybrid">' +
+           '<div class="barca-identity-side">' +
+@@ -1107,11 +1125,6 @@ function _starsHTML(starsStr) {
+     if (oldBadge) oldBadge.remove();
+     if (isLive) {
+       barcaItem.classList.add('barca-live');
+-      var badge = document.createElement('span');
+-      badge.className = 'barca-live-badge';
+-      badge.textContent = 'LIVE';
+-      var headerTarget = barcaItem.querySelector('.currently-into-label');
+-      if (headerTarget) headerTarget.after(badge);
+     } else {
+       barcaItem.classList.remove('barca-live');
+     }
+@@ -1348,23 +1361,67 @@ function _starsHTML(starsStr) {
+     '<div class="lastfm-track" style="pointer-events:none;"><div class="skeleton-box" style="width:38px;height:38px;border-radius:6px;flex-shrink:0;"></div><div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div class="skeleton-box" style="width:65%;height:12px;"></div><div class="skeleton-box" style="width:40%;height:10px;"></div></div></div>' +
+   '</div>';
+ 
++  try { localStorage.removeItem('asad_lastfm_cache'); } catch (e) {}
++  var CACHE_KEY = 'asad_lastfm_cache_v2';
++  var CACHE_TTL_MS = 15 * 60 * 1000;
+   var cached = null;
+-  try { cached = localStorage.getItem('asad_lastfm_cache'); } catch (e) {}
+-  if (cached) { try { var cl = JSON.parse(cached); lastSig = signature(cl); render(cl); } catch (e) {} }
++  try { cached = localStorage.getItem(CACHE_KEY); } catch (e) {}
++  if (cached) {
++    try {
++      var parsedCache = JSON.parse(cached);
++      if (parsedCache && parsedCache.ts && (Date.now() - parsedCache.ts < CACHE_TTL_MS) && Array.isArray(parsedCache.tracks) && parsedCache.tracks.length) {
++        lastSig = signature(parsedCache.tracks);
++        render(parsedCache.tracks);
++      }
++    } catch (e) {}
++  }
++
++  function applyTracks(trackList) {
++    if (!trackList || !trackList.length) return false;
++    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), tracks: trackList })); } catch (e) {}
++    var sig = signature(trackList);
++    if (sig !== lastSig) { lastSig = sig; render(trackList); } else { refreshTimes(); }
++    return true;
++  }
++
++  function loadFromSpotifyFallback() {
++    return fetch('/api/spotify?type=recent&_t=' + Date.now(), { cache: 'no-store' })
++      .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
++      .then(function(data) {
++        var items = data && data.tracks;
++        if (!items || !items.length) return false;
++        var mapped = items.slice(0, 4).map(function(t) {
++          var uts = t.playedAt ? String(Math.floor(new Date(t.playedAt).getTime() / 1000)) : '';
++          return {
++            name: t.name || '',
++            artist: { '#text': t.artist || '' },
++            url: t.url || 'https://open.spotify.com/',
++            image: t.albumArt ? [{ '#text': t.albumArt }] : [],
++            date: uts ? { uts: uts } : null,
++            '@attr': t.nowPlaying ? { nowplaying: 'true' } : undefined
++          };
++        });
++        return applyTracks(mapped);
++      })
++      .catch(function() { return false; });
++  }
+ 
+   function load() {
+     fetch(buildUrl(), { cache: 'no-store' })
+       .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+       .then(function(data) {
++        if (data && data.error) throw new Error(data.message || 'Last.fm error');
+         var tracks = data && data.recenttracks && data.recenttracks.track;
+-        if (!tracks || !tracks.length) { if (!lastSig) container.innerHTML = '<p class="lastfm-error">No recent tracks.</p>'; return; }
++        if (!tracks || !tracks.length) throw new Error('No Last.fm tracks');
+         var trackList = Array.isArray(tracks) ? tracks : [tracks];
+-        try { localStorage.setItem('asad_lastfm_cache', JSON.stringify(trackList)); } catch (e) {}
+-        var sig = signature(trackList);
+-        if (sig !== lastSig) { lastSig = sig; render(trackList); } else { refreshTimes(); }
++        applyTracks(trackList);
+       })
+       .catch(function() {
+-        if (!lastSig) container.innerHTML = '<p class="lastfm-error">Could not load scrobbles.</p>';
++        loadFromSpotifyFallback().then(function(ok) {
++          if (!ok && !lastSig) {
++            container.innerHTML = '<p class="lastfm-error">Could not load scrobbles.</p>';
++          }
++        });
+       });
+   }
+ 
+@@ -1837,18 +1894,18 @@ function _starsHTML(starsStr) {
+   function _pickTop3(list) {
+     var seen = {};
+     var out  = [];
+-    function push(name, playcount) {
++    function push(name, playcount, image) {
+       var key = (name || '').toLowerCase();
+       if (!key || seen[key] || out.length >= 3) return;
+       seen[key] = true;
+-      out.push({ name: name, playcount: playcount });
++      out.push({ name: name, playcount: playcount, image: image || '' });
+     }
+     list.forEach(function(a) {
+-      if (a && a.name && !COLLAB_RE.test(a.name)) push(a.name, a.playcount);
++      if (a && a.name && !COLLAB_RE.test(a.name)) push(a.name, a.playcount, a.image);
+     });
+     if (out.length < 3) {
+       list.forEach(function(a) {
+-        if (a && a.name && COLLAB_RE.test(a.name)) push(_primaryArtist(a.name), a.playcount);
++        if (a && a.name && COLLAB_RE.test(a.name)) push(_primaryArtist(a.name), a.playcount, a.image);
+       });
+     }
+     return out;
+@@ -1867,6 +1924,16 @@ function _starsHTML(starsStr) {
+       });
+   }
+ 
++  function _fetchSpotifyTopArtists() {
++    return fetch('/api/spotify?type=top-artists&_t=' + Date.now(), { cache: 'no-store' })
++      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
++      .then(function(data) {
++        var raw = data && data.artists;
++        if (!raw || !raw.length) throw new Error('No Spotify artists');
++        return _pickTop3(raw);
++      });
++  }
++
+   function _renderArtists(top3, label) {
+     artistsEl.textContent = top3.map(function(a, idx) { return (idx + 1) + '. ' + a.name; }).join(' · ');
+     if (artistLabelEl) artistLabelEl.textContent = label;
+@@ -1884,7 +1951,8 @@ function _starsHTML(starsStr) {
+       wrap.appendChild(emojiEl);
+       artistThumbsEl.appendChild(wrap);
+ 
+-      _artistImage(a.name).then(function(imgUrl) {
++      var imgPromise = a.image ? Promise.resolve(a.image) : _artistImage(a.name);
++      imgPromise.then(function(imgUrl) {
+         if (!imgUrl || !emojiEl.parentNode) return;
+         var img = document.createElement('img');
+         img.className = 'artist-thumb-img';
+@@ -1908,8 +1976,12 @@ function _starsHTML(starsStr) {
+   }
+ 
+   function fetchArtists() {
+-    _loadArtists(0).catch(function(err) {
+-      console.warn('Last.fm top artists failed:', err.message);
++    _loadArtists(0).catch(function() {
++      return _fetchSpotifyTopArtists().then(function(top3) {
++        _renderArtists(top3, 'Top Artists This Week');
++      });
++    }).catch(function(err) {
++      console.warn('Top artists failed:', err.message);
+       if (artistsEl.textContent.indexOf('1. ') === 0) return;
+       artistsEl.textContent = 'Could not load artists';
+       if (artistThumbsEl) artistThumbsEl.innerHTML = '<div class="currently-into-thumb-placeholder">\ud83c\udfb5</div>';

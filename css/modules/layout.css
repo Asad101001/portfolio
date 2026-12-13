@@ -88,7 +88,7 @@ main {
   background: #F7F6F3;
   padding: 3px 12px;
   border: 1.5px solid rgba(245, 158, 11, 0.55);
-  border-radius: 999px;
+  border-radius: 0px;
   box-shadow: 0 0 12px rgba(245, 158, 11, 0.30);
   font-family: 'JetBrains Mono', monospace;
   letter-spacing: 0.1em;
@@ -141,7 +141,7 @@ main {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 0px;
   width: fit-content;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
@@ -206,7 +206,7 @@ main {
 .sh-pop {
   font-weight: 700;
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: 0px;
   display: inline;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -248,7 +248,7 @@ main {
   font-weight: 700; 
   padding: 7px 16px; 
   border: 1.5px solid rgba(139, 92, 246, 0.40); 
-  border-radius: 999px; 
+  border-radius: 0px; 
   background: rgba(139, 92, 246, 0.08); 
   transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1); 
   white-space: nowrap; 

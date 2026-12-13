@@ -8,7 +8,7 @@ body.theme-komik .letterboxd-widget {
     background: #FCFAF5 !important;
     border: 2px solid #23272F !important;
     box-shadow: 4px 4px 0px #23272F !important;
-    border-radius: 8px !important;
+    border-radius: 0px !important;
     color: #23272F !important;
 }
 
@@ -65,7 +65,7 @@ body.theme-komik .spotify-play-btn {
     background: #2E7D32 !important;
     color: #FFFFFF !important;
     border: 2px solid #23272F !important;
-    border-radius: 50% !important;
+    border-radius: 0px !important;
     box-shadow: 2px 2px 0px #23272F !important;
 }
 
@@ -90,7 +90,7 @@ body.theme-komik .clock-widget {
     border: 2px solid #1F2328 !important;
     border-left: 6px solid #F59E0B !important;
     box-shadow: 4px 4px 0px #1F2328 !important;
-    border-radius: 8px !important;
+    border-radius: 0px !important;
     color: #1F2328 !important;
 }
 
@@ -120,7 +120,7 @@ body.theme-komik .github-widget {
     border: 2px solid #23272F !important;
     border-bottom: 8px solid #23272F !important;
     box-shadow: 4px 4px 0px #23272F !important;
-    border-radius: 8px !important;
+    border-radius: 0px !important;
     color: #23272F !important;
 }
 
@@ -159,7 +159,7 @@ body.theme-komik .commit-day-tooltip {
 body.theme-komik #activity-hub-card {
     background: #FCFAF5 !important;
     border: 2.5px solid #23272F !important;
-    border-radius: 8px !important;
+    border-radius: 0px !important;
     box-shadow: 5px 5px 0px #1565C0 !important;
 }
 
@@ -202,14 +202,14 @@ body.theme-komik .movie-timeline-label {
 body.theme-komik .r-dot::before {
     border: 1.5px solid #23272F !important;
     background: #EBE3D3 !important;
-    border-radius: 3px !important;
+    border-radius: 0px !important;
     width: 10px !important;
     height: 8px !important;
 }
 body.theme-komik .r-dot.active::before {
     background: #FFC700 !important;
     width: 24px !important;
-    border-radius: 4px !important;
+    border-radius: 0px !important;
     box-shadow: 2px 2px 0px #23272F !important;
 }
 
@@ -243,7 +243,7 @@ body.theme-komik .barca-supporter-badge {
     box-shadow: 1.5px 1.5px 0px #23272F !important;
     font-size: 0.52rem !important;
     padding: 1.5px 6px !important;
-    border-radius: 3px !important;
+    border-radius: 0px !important;
     letter-spacing: 0.06em !important;
 }
 
@@ -274,7 +274,7 @@ body.theme-komik .score-row-mini {
     color: #23272F !important;
     box-shadow: 2px 2px 0px #23272F !important;
     padding: 4px 10px !important;
-    border-radius: 4px !important;
+    border-radius: 0px !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
@@ -300,7 +300,7 @@ body.theme-komik .match-timeframe {
     font-weight: 900 !important;
     font-size: 0.54rem !important;
     padding: 1px 5px !important;
-    border-radius: 2px !important;
+    border-radius: 0px !important;
     box-shadow: 1px 1px 0px #23272F !important;
     margin-left: 0 !important;
     text-transform: uppercase !important;
@@ -323,7 +323,7 @@ body.theme-komik .host-pill {
     font-size: 0.48rem !important;
     box-shadow: 1px 1px 0px #23272F !important;
     padding: 1px 4px !important;
-    border-radius: 2px !important;
+    border-radius: 0px !important;
 }
 
 /* Micro typography for scorers utilizing space gracefully without icons */
@@ -374,7 +374,7 @@ body.theme-komik .barca-status-badge {
 body.theme-komik .movie-card {
     background: #FCFAF5 !important;
     border: 2px solid #23272F !important;
-    border-radius: 8px !important;
+    border-radius: 0px !important;
     box-shadow: 3px 3px 0px #23272F !important;
     color: #23272F !important;
 }
@@ -403,7 +403,7 @@ body.theme-komik .xp-level {
     background: #FFC700 !important;
     color: #23272F !important;
     border: 1.5px solid #23272F !important;
-    border-radius: 6px !important;
+    border-radius: 0px !important;
     box-shadow: 2px 2px 0px #23272F !important;
     font-weight: 900 !important;
 }
@@ -413,7 +413,7 @@ body.theme-komik .wip-bar-wrap {
     border: 1.5px solid #23272F !important;
     background: #EBE3D3 !important;
     height: 12px !important;
-    border-radius: 6px !important;
+    border-radius: 0px !important;
 }
 
 body.theme-komik .xp-bar-fill {
@@ -434,7 +434,7 @@ body.theme-komik .twitter-widget {
     border: 2px solid #23272F !important;
     box-shadow: 4px 4px 0px #23272F !important;
     color: #23272F !important;
-    border-radius: 8px !important;
+    border-radius: 0px !important;
 }
 
 body.theme-komik .x-post-container {
@@ -442,7 +442,7 @@ body.theme-komik .x-post-container {
     border: 1.5px solid #23272F !important;
     box-shadow: 2px 2px 0px #23272F !important;
     margin-bottom: 8px !important;
-    border-radius: 6px !important;
+    border-radius: 0px !important;
 }
 
 body.theme-komik .x-post-container:hover {
@@ -485,7 +485,7 @@ body.theme-komik .x-text-tag {
 
 body.theme-komik .x-card-media {
     border: 1.5px solid #23272F !important;
-    border-radius: 4px !important;
+    border-radius: 0px !important;
     box-shadow: 2px 2px 0px #23272F !important;
     background: #23272F !important;
 }
@@ -503,7 +503,7 @@ body.theme-komik .x-error-box {
     background: #EBE3D3 !important;
     border: 2px solid #23272F !important;
     box-shadow: 4px 4px 0px #23272F !important;
-    border-radius: 8px !important;
+    border-radius: 0px !important;
 }
 
 body.theme-komik .x-error-icon {
@@ -528,7 +528,7 @@ body.theme-komik .x-error-btn {
     color: #23272F !important;
     border: 2px solid #23272F !important;
     box-shadow: 3px 3px 0px #23272F !important;
-    border-radius: 6px !important;
+    border-radius: 0px !important;
     font-weight: 900 !important;
     font-family: 'Bangers', cursive !important;
     font-size: 1rem !important;
@@ -582,7 +582,7 @@ body.theme-komik .lastfm-track {
     background: #FCFAF5 !important;
     border: 2px solid #23272F !important;
     box-shadow: 3px 3px 0px #23272F !important;
-    border-radius: 6px !important;
+    border-radius: 0px !important;
     box-sizing: border-box !important;
     min-height: 64px !important;
     padding: 10px 12px !important;

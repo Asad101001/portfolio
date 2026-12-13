@@ -103,7 +103,7 @@ section.wt-stage {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 0px;
   background: rgba(245, 158, 11, 0.14);
   border: 1.5px solid rgba(245, 158, 11, 0.50);
   color: #78350F;
@@ -138,7 +138,7 @@ section.wt-stage {
   font-weight: 700;
   letter-spacing: 0.12em;
   padding: 4px 10px;
-  border-radius: 6px;
+  border-radius: 0px;
   border: 1px solid rgba(18, 18, 18, 0.16);
   background: rgba(255, 255, 255, 0.78);
   color: #121212;
@@ -156,7 +156,7 @@ section:not(#hero) .section-header {
   background-image: radial-gradient(rgba(247, 246, 243, 0.06) 1px, transparent 1px);
   background-size: 20px 20px;
   border: 1.5px solid #121212;
-  border-radius: 16px;
+  border-radius: 0px;
   box-shadow: 5px 5px 0px #F59E0B;
   padding: 26px 30px;
   margin-bottom: 34px;
@@ -814,7 +814,7 @@ body[data-scroll-dir="up"] .arsenal-domain.revisit-up {
     flex-direction: column !important;
     align-items: flex-start !important;
     padding: 18px 16px !important;
-    border-radius: 12px !important;
+    border-radius: 0px !important;
     box-shadow: 3.5px 3.5px 0px #F59E0B !important;
     margin-bottom: 20px !important;
     gap: 12px !important;
