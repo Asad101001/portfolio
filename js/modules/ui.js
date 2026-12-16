@@ -652,48 +652,11 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
 })();
 
 
-  /* --- Arsenal: Reveal + Slot Wrapper + Touch Expansion --- */
+  /* --- Arsenal: Reveal + Touch Expansion --- */
   (function() {
     var grid = document.getElementById('arsenal-grid');
     if (!grid) return;
     var domains = grid.querySelectorAll('.arsenal-domain');
-
-    // Wrap each .acard in a fixed-footprint .acard-slot so expansion
-    // never triggers flex-wrap line breaks or cursor-bounce flickering.
-    grid.querySelectorAll('.arsenal-row > .acard').forEach((card) => {
-      if (card.parentElement && card.parentElement.classList.contains('acard-slot')) return;
-      var slot = document.createElement('span');
-      slot.className = 'acard-slot';
-      card.parentNode.insertBefore(slot, card);
-      slot.appendChild(card);
-    });
-
-    function updateSlotDirection(slot) {
-      if (!slot) return;
-      var row = slot.closest('.arsenal-row');
-      if (!row) return;
-      var card = slot.querySelector('.acard');
-      var needed = (card && card.classList.contains('aws-merged')) ? 340 : 170;
-      var slotRect = slot.getBoundingClientRect();
-      var rowRect = row.getBoundingClientRect();
-      var spaceRight = rowRect.right - slotRect.left;
-      var spaceLeft = slotRect.right - rowRect.left;
-      if (spaceRight < needed && spaceLeft > spaceRight) {
-        slot.classList.add('expand-left');
-      } else {
-        slot.classList.remove('expand-left');
-      }
-    }
-
-    grid.addEventListener('pointerenter', (e) => {
-      var slot = e.target.closest && e.target.closest('.acard-slot');
-      if (slot) updateSlotDirection(slot);
-    }, true);
-
-    grid.addEventListener('focusin', (e) => {
-      var slot = e.target.closest && e.target.closest('.acard-slot');
-      if (slot) updateSlotDirection(slot);
-    });
     
     // Reveal Observer
     var dObs = new IntersectionObserver((entries) => {
@@ -712,23 +675,15 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
       grid.addEventListener('touchstart', (e) => {
         const card = e.target.closest('.acard');
         if (card) {
-          const slot = card.closest('.acard-slot');
-          if (slot) updateSlotDirection(slot);
           // If already expanded, let it be (standard tap behavior)
           // If not, expand it and collapse others in the same row
           const row = card.closest('.arsenal-row');
           if (row) {
             row.querySelectorAll('.acard').forEach(c => {
-              if (c !== card) {
-                c.classList.remove('manual-expand');
-                if (c.parentElement && c.parentElement.classList.contains('acard-slot')) {
-                  c.parentElement.classList.remove('is-expanded');
-                }
-              }
+              if (c !== card) c.classList.remove('manual-expand');
             });
           }
-          const expanded = card.classList.toggle('manual-expand');
-          if (slot) slot.classList.toggle('is-expanded', expanded);
+          card.classList.toggle('manual-expand');
           e.stopPropagation(); // prevent global collapse
         }
       }, { passive: true });
@@ -736,12 +691,7 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
       // Global collapse when touching away
       document.addEventListener('touchstart', (e) => {
         if (!e.target.closest('.acard')) {
-          grid.querySelectorAll('.acard.manual-expand').forEach(c => {
-            c.classList.remove('manual-expand');
-            if (c.parentElement && c.parentElement.classList.contains('acard-slot')) {
-              c.parentElement.classList.remove('is-expanded');
-            }
-          });
+          grid.querySelectorAll('.acard.manual-expand').forEach(c => c.classList.remove('manual-expand'));
         }
       }, { passive: true });
     }

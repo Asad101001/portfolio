@@ -521,6 +521,7 @@ section:not(#hero) .section-header .section-desc {
 .concurrent-focus-col,
 .cef-card,
 .arsenal-domain,
+.acard,
 .credentials-table-wrap,
 .edu-stair-card,
 .social-platform-card,
@@ -626,15 +627,12 @@ section:not(#hero) .section-header .section-desc {
   #tech .arsenal-domain.in-view:hover {
     transform: translate3d(0, -2px, 0) rotate(0deg);
   }
-  #tech .acard-slot:nth-child(3n+1) > .acard,
-  #tech .arsenal-row > .acard:nth-child(3n+1) {
+  #tech .acard:nth-child(3n+1) {
     transform: translate3d(0, -2px, 0);
   }
-  #tech .acard-slot:nth-child(3n+2) > .acard,
-  #tech .arsenal-row > .acard:nth-child(3n+2) {
+  #tech .acard:nth-child(3n+2) {
     transform: translate3d(0, 2.5px, 0);
   }
-  #tech .acard-slot:hover > .acard,
   #tech .acard:hover {
     transform: translate3d(0, -3px, 0);
   }

@@ -162,33 +162,18 @@
   gap: 12px;
 }
 
-/* Fixed-footprint slot prevents flex-wrap line jumps & hover flicker */
-.acard-slot {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 54px;
-  height: 52px;
-  flex: 0 0 auto;
-  z-index: 1;
-}
-.acard-slot:hover,
-.acard-slot:focus-within,
-.acard-slot.is-expanded {
-  z-index: 30;
-}
-
 /* Arsenal Card — icon only by default, expands on hover */
 .acard {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0;
+  padding: 9px;
   border-radius: 0px;
   border: 1px solid rgba(18, 18, 18, 0.10);
   background: rgba(255, 255, 255, 0.95);
   box-shadow: 0 1px 3px rgba(18, 18, 18, 0.04);
+  /* Fixed initial width — transition to max-width to allow content-fit expansion */
   width: auto;
   min-width: 42px;
   padding: 9px 10px;
@@ -213,57 +198,37 @@
   opacity: 0;
   transform: scale(0.88);
 }
-.arsenal-row .acard-slot > .acard {
-  position: absolute;
-  top: 0;
-  left: 0;
-  min-width: 100%;
-  height: 100%;
-  max-width: 54px;
-  box-sizing: border-box;
-}
-.arsenal-row .acard-slot.expand-left > .acard {
-  left: auto;
-  right: 0;
-}
 .acard.in-view {
   opacity: 1;
   transform: scale(1);
 }
 @media (hover: hover) and (pointer: fine) {
-  .acard-slot:hover > .acard,
   .acard:hover {
-    width: max-content;
-    max-width: 240px;
+    max-width: fit-content;
     gap: 10px;
     padding: 9px 12px;
     border-color: var(--ac, rgba(245, 158, 11, 0.65));
-    background: #ffffff;
-    background: color-mix(in srgb, var(--ac, #F59E0B) 14%, #ffffff);
+    background: var(--ag, rgba(245, 158, 11, 0.08));
     box-shadow: 2.5px 2.5px 0px var(--ac, #F59E0B), 0 4px 14px var(--ag, rgba(245, 158, 11, 0.15));
     transform: translateY(-2px);
   }
 }
 .acard.manual-expand {
-  width: max-content;
-  max-width: 240px;
+  max-width: fit-content;
   gap: 10px;
   padding: 9px 12px;
   border-color: var(--ac, rgba(245, 158, 11, 0.65));
-  background: #ffffff;
-    background: color-mix(in srgb, var(--ac, #F59E0B) 14%, #ffffff);
+  background: var(--ag, rgba(245, 158, 11, 0.08));
   box-shadow: 2.5px 2.5px 0px var(--ac, #F59E0B), 0 4px 14px var(--ag, rgba(245, 158, 11, 0.15));
   transform: translateY(-2px);
 }
 
 .acard:focus-visible {
-  width: max-content;
-  max-width: 240px;
+  max-width: fit-content;
   gap: 10px;
   padding: 9px 12px;
   border-color: var(--ac, rgba(16,185,129,0.45));
-  background: #ffffff;
-  background: color-mix(in srgb, var(--ac, #10B981) 14%, #ffffff);
+  background: var(--ag, rgba(16,185,129,0.1));
   box-shadow: 0 0 18px var(--ag, rgba(16,185,129,0.2)),
               0 4px 16px rgba(0,0,0,0.4);
   transform: translateY(-2px);
@@ -272,18 +237,11 @@
 }
 
 @media (max-width: 768px) {
-  .acard-slot {
-    width: 42px;
-    height: 36px;
-  }
   .acard {
     max-width: 42px;
     min-width: 42px;
     padding: 9px 0;
     gap: 0;
-  }
-  .arsenal-row .acard-slot > .acard {
-    max-width: 42px;
   }
   .acard:hover,
   .acard:active {
@@ -336,14 +294,13 @@ i[class*="devicon-"].colored {
 }
 .acard.manual-expand .acard-name { 
   opacity: 1; 
-  max-width: 180px; 
+  max-width: fit-content; 
 }
-.acard-slot:hover > .acard .acard-name,
 .acard:hover .acard-name,
 .acard:active .acard-name,
 .acard:focus-visible .acard-name {
   opacity: 1 !important; 
-  max-width: 180px !important; 
+  max-width: fit-content !important; 
 }
 
 
@@ -511,23 +468,18 @@ i[class*="devicon-"].colored {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0;
+    gap: 12px;
     padding: 9px !important;
     width: auto;
-    overflow: hidden;
+    overflow: visible; /* Changed from hidden to prevent cropping */
     transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.acard-slot:hover > .acard.aws-merged,
-.acard.aws-merged:hover,
-.acard.aws-merged.manual-expand {
-    gap: 10px;
+.acard.aws-merged:hover, .acard.aws-merged.manual-expand {
     padding: 9px 15px !important;
-    width: max-content;
-    max-width: 460px !important;
+    max-width: 900px !important; 
     min-width: 72px !important;
-    overflow: visible;
-    z-index: 30;
+    z-index: 10;
 }
 
 .aws-services {
@@ -565,9 +517,7 @@ i[class*="devicon-"].colored {
     margin: 0;
 }
 
-.acard-slot:hover > .acard.aws-merged .aws-svc,
-.acard.aws-merged:hover .aws-svc,
-.acard.aws-merged.manual-expand .aws-svc {
+.acard.aws-merged:hover .aws-svc {
     max-width: 150px;
     opacity: 1;
     padding: 2px 8px;
