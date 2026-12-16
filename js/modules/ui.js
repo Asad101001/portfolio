@@ -25,7 +25,7 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
 // Ensure smoothTransition helper exists as a fallback
 // window.smoothTransition is handled by animations.js
 
-/* â”€â”€ Shooting Stars (desktop only, low freq) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Shooting Stars (desktop only, low freq) ─────────────── */
 (function () {
   if (window._isMobile) return;
   function spawn() {
@@ -37,7 +37,7 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
     document.body.appendChild(el);
     setTimeout(function () { el.remove(); }, 3000);
   }
-  // Only spawn occasionally â€” no performance impact
+  // Only spawn occasionally — no performance impact
   setInterval(function () {
     if (Math.random() < 0.2 && !document.hidden) spawn();
   }, 12000);
@@ -48,7 +48,7 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
    The cursor-glow follower below handles interactive mouse feedback instead. */
 
 
-/* â”€â”€ Cursor Glow (Follower) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Cursor Glow (Follower) ─────────────────────────────── */
 (function () {
   var el = document.getElementById('cursor-glow');
   if (!el || window._isMobile) return;
@@ -73,19 +73,20 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
   }
 })();
 
-/* â”€â”€ Sections & Navigation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Sections & Navigation ─────────────────────────────── */
 (function () {
-  var sections = ['hero', 'projects', 'about', 'credentials', 'education', 'contact', 'off-the-clock'];
+  var sections = ['hero', 'projects', 'about', 'tech', 'credentials', 'education', 'contact'];
+  var NAV_PARENT = { tech: 'about', education: 'credentials' };
   var icons = {
     hero:          '<svg viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
     projects:      '<svg viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/></svg>',
     about:         '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>',
-    credentials:   '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>',
+    credentials:   '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>',
     education:     '<svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
     contact:       '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
-    'off-the-clock':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>'
+    tech:          '<svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>'
   };
-  var labels = { hero:'Home', projects:'Work', about:'About', credentials:'Creds', education:'Trajectory', contact:'Contact', 'off-the-clock':'Activity' };
+  var labels = { hero:'Home', projects:'Work', about:'About', tech:'Arsenal', credentials:'Credentials', education:'Education', contact:'Contact' };
   
   var nav = document.getElementById('section-dots') || document.createElement('div');
   nav.id = 'section-dots';
@@ -96,7 +97,7 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
     var btn = document.createElement('button');
     btn.className = 'section-dot';
     btn.setAttribute('data-section', id);
-    btn.setAttribute('title', labels[id]);
+    btn.setAttribute('data-label', labels[id]);
     btn.setAttribute('aria-label', labels[id] + ' section');
     btn.innerHTML = icons[id];
     btn.onclick = function (e) {
@@ -216,14 +217,15 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
       if (activeSection === lastActiveSection) return;
       lastActiveSection = activeSection;
 
-      var isCerts = (activeSection === 'certifications' || activeSection === 'credentials');
+      var navSection = NAV_PARENT[activeSection] || activeSection;
+      var isCerts = (navSection === 'certifications' || navSection === 'credentials');
 
       /* Desktop side dots */
       var idx = sections.indexOf(activeSection);
       if (idx !== -1) updateDots(idx);
 
       /* Determine target navigation link */
-      var targetHref = '#' + activeSection;
+      var targetHref = '#' + navSection;
 
       /* Desktop top-nav link highlights */
       if (!navLinksCache) navLinksCache = document.querySelectorAll('.nav-links a');
@@ -328,22 +330,41 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
   });
 
   window.addEventListener('keydown', function(e) {
-    if (e.key === 'PageDown' || e.key === 'PageUp') {
-      e.preventDefault();
-      const scrollPos = window.scrollY;
-      const sectionStarts = sections.map(id => {
-        const el = document.getElementById(id);
-        return el ? el.offsetTop - 80 : 0;
-      });
-      let curIdx = 0;
-      for (let i = 0; i < sectionStarts.length; i++) {
-        if (scrollPos >= sectionStarts[i] - 10) curIdx = i;
-      }
-      const nextIdx = (e.key === 'PageDown') ? curIdx + 1 : curIdx - 1;
-      if (nextIdx >= 0 && nextIdx < sections.length) {
-        window.scrollTo({ top: sectionStarts[nextIdx], behavior: 'smooth' });
-      }
+    if (e.key !== 'PageDown' && e.key !== 'PageUp') return;
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (t && t.closest && t.closest('[role="dialog"], .modal, #certs-drawer')) return;
+    if (document.body.style.overflow === 'hidden') return;
+    var drawer = document.getElementById('certs-drawer');
+    if (drawer && drawer.classList.contains('open')) return;
+
+    var down = e.key === 'PageDown';
+    var vh   = window.innerHeight || 800;
+    var y    = window.scrollY || window.pageYOffset || 0;
+    var maxY = Math.max(0, (document.documentElement.scrollHeight || 0) - vh);
+    var step = Math.round(vh * 0.88);
+
+    var starts = [];
+    sections.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) starts.push(Math.max(0, Math.round(el.getBoundingClientRect().top + y - 30)));
+    });
+
+    var target;
+    if (down) {
+      var next = null;
+      for (var i = 0; i < starts.length; i++) { if (starts[i] > y + 8) { next = starts[i]; break; } }
+      target = Math.min(y + step, next === null ? maxY : next, maxY);
+    } else {
+      var prev = 0;
+      for (var k = starts.length - 1; k >= 0; k--) { if (starts[k] < y - 8) { prev = starts[k]; break; } }
+      target = Math.max(y - step, prev, 0);
     }
+
+    if (Math.abs(target - y) < 2) return;
+    e.preventDefault();
+    window.scrollTo({ top: target, behavior: 'smooth' });
   });
 })();
 
@@ -368,7 +389,7 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
   tick();
 })();
 
-/* â”€â”€ Progressive Reveal & Counters â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Progressive Reveal & Counters ────────────────────────── */
 (function () {
   document.querySelectorAll('.terminal-body .t-line').forEach((line, i) => {
     setTimeout(() => line.classList.add('t-visible'), 50 + i * 120);
@@ -473,13 +494,13 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 })();
 
-/* â”€â”€ Nav & UI Interactions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Nav & UI Interactions ─────────────────────────────── */
 (function () {
   var navEl = document.querySelector('nav');
   if (navEl) {
     var lastHideY = 0;
     window._scrollTasks.push(() => {
-      // On mobile, the bottom nav is inside <nav> â€” never hide the nav shell
+      // On mobile, the bottom nav is inside <nav> — never hide the nav shell
       // The CSS hides .nav-inner on mobile, so we only need this on desktop
       if (window.innerWidth <= 768) {
         navEl.classList.remove('nav-hidden'); // keep visible so bottom nav shows
@@ -520,7 +541,7 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
   });
 })();
 
-/* â”€â”€ Rotating Widget Logic â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Rotating Widget Logic ─────────────────────────────── */
 (function () {
   function initRotation(widgetId, dotsId, interval) {
     var widget = document.getElementById(widgetId), dotsWrap = document.getElementById(dotsId);
@@ -581,7 +602,7 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
   initRotation('big3-social-widget', 'big3-social-dots', 6000);
 })();
 
-/* â”€â”€ Email & Utils â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Email & Utils ──────────────────────────────────────── */
 (function () {
   document.querySelectorAll('a[href^="mailto:"]').forEach(link => {
     link.addEventListener('click', function (e) {

@@ -1,7 +1,7 @@
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   FUN FACTS â€” completely separate card/section
+/* ══════════════════════════════════════════════════════════
+   FUN FACTS — completely separate card/section
    Applied via a wrapper div in HTML (see index.html patch)
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+   ══════════════════════════════════════════════════════════ */
 .fun-facts-section {
   /* Looks like its own glass-card panel */
   background: rgba(10,10,18,0.6);
@@ -34,9 +34,9 @@
 }
 
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   ARSENAL â€” Domain Intelligence Grid
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* ══════════════════════════════════════════════════════════
+   ARSENAL — Domain Intelligence Grid
+   ══════════════════════════════════════════════════════════ */
 #tech .section-inner {
   display: flex; flex-direction: column; align-items: center;
 }
@@ -280,7 +280,7 @@ i[class*="devicon-"].colored {
   opacity: 1 !important;
 }
 
-/* Name â€” hidden in collapsed state, shown in expanded */
+/* Name — hidden in collapsed state, shown in expanded */
 .acard-name {
   font-size: 0.74rem;
   font-weight: 700;
@@ -430,7 +430,7 @@ i[class*="devicon-"].colored {
   box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 22px var(--chip-color, var(--cyan)) !important;
 }
 
-/* Chip: collapsed by default, expand on hover â€” icon-color glow */
+/* Chip: collapsed by default, expand on hover — icon-color glow */
 .skill-chip {
   isolation: isolate; z-index: 0;
   overflow: hidden;
@@ -454,7 +454,7 @@ i[class*="devicon-"].colored {
   max-width: 160px !important;
   opacity: 1 !important;
 }
-/* Remove pulsing animation â€” reduces jank */
+/* Remove pulsing animation — reduces jank */
 .skill-chip.pulsing { animation: none; }
 
 /* ── Arsenal Icon Size Bump ── */

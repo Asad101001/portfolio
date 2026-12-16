@@ -10,8 +10,8 @@ import { CONFIG, escHtml } from './config.js';
 
     const USER = CONFIG.usernames.twitter || 'As4d_41';
     const DISPLAY_NAME = 'Asad';
-    const CACHE_KEYS = ['asad_twitter_cache_v13'];
-    const CACHE_KEY = 'asad_twitter_cache_v13';
+    const CACHE_KEYS = ['asad_twitter_cache_v14'];
+    const CACHE_KEY = 'asad_twitter_cache_v14';
     const CACHE_TTL = 30 * 60 * 1000; // 30 mins fresh
 
     function getLocalCache(allowStale = true) {
@@ -326,10 +326,12 @@ import { CONFIG, escHtml } from './config.js';
             }
             if (!twitterLink.includes('/status/')) twitterLink = `https://x.com/${postAuthorHandle}`;
 
-            const metrics = item.metrics || {
-                replies: Math.max(2, 4 + idx * 2),
-                retweets: Math.max(5, 10 + idx * 3),
-                likes: Math.max(18, 38 + idx * 11)
+            const rawMetrics = item.metrics || null;
+            const fmtCount = n => (typeof n === 'number' && isFinite(n)) ? String(n) : '';
+            const metrics = {
+                replies: fmtCount(rawMetrics && rawMetrics.replies),
+                retweets: fmtCount(rawMetrics && rawMetrics.retweets),
+                likes: fmtCount(rawMetrics && rawMetrics.likes)
             };
 
             const tweetEl = document.createElement('article');
@@ -454,10 +456,11 @@ import { CONFIG, escHtml } from './config.js';
                 repostBtn.addEventListener('click', e => {
                     e.stopPropagation();
                     const countEl = repostBtn.querySelector('span');
+                    const known = countEl.textContent.trim() !== '';
                     const count = parseInt(countEl.textContent, 10) || 0;
                     const active = repostBtn.classList.toggle('is-reposted');
                     repostBtn.style.color = active ? '#00ba7c' : '';
-                    countEl.textContent = active ? count + 1 : Math.max(0, count - 1);
+                    if (known) countEl.textContent = active ? count + 1 : Math.max(0, count - 1);
                 });
             }
 
@@ -520,24 +523,17 @@ import { CONFIG, escHtml } from './config.js';
             // Like toggle with active initial state emulation
             const likeBtn = tweetEl.querySelector('.x-action-like');
             if (likeBtn) {
-                let liked = (idx === 0 || idx === 2);
-                if (liked) {
-                    likeBtn.classList.add('liked');
-                    const heart = likeBtn.querySelector('.x-like-heart');
-                    if (heart) {
-                        heart.setAttribute('fill', '#f43f5e');
-                        heart.setAttribute('stroke', '#f43f5e');
-                    }
-                }
+                let liked = false;
                 likeBtn.addEventListener('click', e => {
                     e.stopPropagation(); liked = !liked;
                     const countEl = likeBtn.querySelector('.x-like-count');
                     const heart = likeBtn.querySelector('.x-like-heart');
+                    const known = countEl.textContent.trim() !== '';
                     const n = parseInt(countEl.textContent, 10) || 0;
                     likeBtn.classList.toggle('liked', liked);
                     heart.setAttribute('fill', liked ? '#f43f5e' : 'none');
                     heart.setAttribute('stroke', liked ? '#f43f5e' : 'currentColor');
-                    countEl.textContent = liked ? n + 1 : Math.max(0, n - 1);
+                    if (known) countEl.textContent = liked ? n + 1 : Math.max(0, n - 1);
                 });
             }
 
@@ -569,7 +565,7 @@ import { CONFIG, escHtml } from './config.js';
 
     function applyPayload(data) {
         if (data && data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
-            const sig = data.items.slice(0, 2).map(i => i.link + ':' + (i.metrics?.likes ?? '')).join('|');
+            const sig = data.items.slice(0, 2).map(i => i.link + ':' + (i.metrics?.likes ?? '') + ':' + (i.pubDate || '')).join('|');
             if (sig === lastRenderedSig) return;
             lastRenderedSig = sig;
             render(data.items);
@@ -580,7 +576,7 @@ import { CONFIG, escHtml } from './config.js';
 
     function fetchTweets() {
         const url = `/api/twitter?user=${USER}&_t=${Date.now()}`;
-        fetch(url, { signal: AbortSignal.timeout(10000) })
+        fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(12000) })
             .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
             .then(data => {
                 if (data && data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {

@@ -1,11 +1,11 @@
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   FOOTBALLER CARD â€” headshot sizing improvements
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* ══════════════════════════════════════════════════════════
+   FOOTBALLER CARD — headshot sizing improvements
+   ══════════════════════════════════════════════════════════ */
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   CURRENT FAVOURITE PLAYERS â€” PODIUM UI
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* ══════════════════════════════════════════════════════════
+   CURRENT FAVOURITE PLAYERS — PODIUM UI
+   ══════════════════════════════════════════════════════════ */
 
 .footballer-headshots-row {
   display: flex;
@@ -58,7 +58,7 @@
   transform: translateY(-2px);
 }
 
-/* â”€â”€ Footballer Podium â”€â”€ */
+/* ── Footballer Podium ── */
 .footballer-headshots-row {
   display: flex;
   align-items: flex-end;
@@ -68,7 +68,7 @@
   margin-top: 10px;
 }
 
-/* â”€â”€ Media Thumbs (Big Threes) â”€â”€ */
+/* ── Media Thumbs (Big Threes) ── */
 .media-thumbs-row {
   display: flex;
   justify-content: flex-start;
@@ -134,7 +134,7 @@
 
 /* End footer styling */
 
-/* â”€â”€ Mobile Theme Optimizations â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Mobile Theme Optimizations ─────────────────────────── */
 @media (max-width: 768px) {
   .theme-sunset .ambient-glow { opacity: 0.4; filter: blur(60px); }
   .theme-cyberpunk .ambient-glow { opacity: 0.3; filter: blur(50px); }
@@ -154,7 +154,7 @@
   }
 }
 
-/* â”€â”€ Building Blocks Animation â”€â”€ */
+/* ── Building Blocks Animation ── */
 .footer-center-fun {
   flex: 1;
   display: flex;
@@ -195,7 +195,7 @@
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 
-/* â”€â”€ Footer Enrichment â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Footer Enrichment ─────────────────────────────────── */
 .footer-status-wrap {
   display: flex;
   align-items: center;

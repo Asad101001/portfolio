@@ -7,19 +7,15 @@
  *  3. Curated profile feed fallback (ensures newly updated tweets & retweets are correctly rendered)
  */
 
-const RSS_TIMEOUT = 5000;
+const RSS_TIMEOUT = 2500;
+const LIVE_BUDGET = 3500;
 const memoryCache = new Map();
 const CACHE_TTL = 10 * 60 * 1000; // 10 minutes
 
 const NITTER_INSTANCES = [
-  'https://nitter.mizuki.st',
-  'https://nitter.privacydev.net',
   'https://nitter.poast.org',
+  'https://nitter.privacydev.net',
   'https://nitter.cz',
-  'https://nitter.tiekoetter.com',
-  'https://nitter.catsarch.com',
-  'https://nitter.1d4.us',
-  'https://nitter.foss.wtf',
 ];
 
 const RSSHUB_INSTANCES = [
@@ -95,7 +91,7 @@ const PROFILE_POST_FALLBACKS = {
     {
       title: 'RT @alterna76: “Dad I’m gay” ok “Dad I’m lesbian” ok “Dad I’m trans” ok “Dad I don’t like Dune and think it’s boring”',
       link: 'https://x.com/alterna76/status/2117365931915587980',
-      pubDate: '2026-11-02T21:19:11.000Z',
+      pubDate: '2026-11-16T21:19:11.000Z',
       description: '“Dad I’m gay” ok “Dad I’m lesbian” ok “Dad I’m trans” ok “Dad I don’t like Dune and think it’s boring”',
       mediaUrl: null,
       mediaType: null,
@@ -361,11 +357,7 @@ function parseRSS(xml, username) {
       authorName,
       authorAvatar,
       quote,
-      metrics: {
-        replies:  Math.floor(Math.random() * 10) + 3,
-        retweets: Math.floor(Math.random() * 20) + 6,
-        likes:    Math.floor(Math.random() * 60) + 24,
-      },
+      metrics: null,
     });
   }
 
@@ -474,11 +466,13 @@ async function trySyndication(username) {
       authorName: target.user?.name || author,
       authorAvatar: target.user?.profile_image_url_https || null,
       quote,
-      metrics: {
-        replies: target.reply_count || Math.floor(Math.random() * 10) + 2,
-        retweets: target.retweet_count || Math.floor(Math.random() * 15) + 5,
-        likes: target.favorite_count || Math.floor(Math.random() * 50) + 15,
-      },
+      metrics: (target.favorite_count != null || target.retweet_count != null)
+        ? {
+            replies: target.reply_count ?? 0,
+            retweets: target.retweet_count ?? 0,
+            likes: target.favorite_count ?? 0,
+          }
+        : null,
     });
     if (items.length >= 6) break;
   }
@@ -490,7 +484,7 @@ async function trySyndication(username) {
 /** Fetch live post details via FxTwitter API */
 async function fetchFxTweet(handle, statusId) {
   const url = `https://api.fxtwitter.com/${handle}/status/${statusId}`;
-  const r = await fetchWithTimeout(url, 3200);
+  const r = await fetchWithTimeout(url, 2500);
   if (!r.ok) return null;
   const data = await r.json();
   return data?.tweet || null;
@@ -556,6 +550,13 @@ async function hydrateItemWithFx(item) {
 
 const lastKnownGood = new Map();
 
+function withBudget(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise(resolve => setTimeout(() => resolve(null), ms)),
+  ]);
+}
+
 export default async function handler(req, res) {
   const { user } = req.query;
   const username = (user || 'As4d_41').replace(/[^a-zA-Z0-9_]/g, '');
@@ -590,10 +591,13 @@ export default async function handler(req, res) {
       )
     : Promise.resolve([]);
 
-  const rssPromise = Promise.any([
-    ...rssUrls.map(u => tryRSSUrl(u, username)),
-    trySyndication(username),
-  ]).catch(() => null);
+  const rssPromise = withBudget(
+    Promise.any([
+      ...rssUrls.map(u => tryRSSUrl(u, username)),
+      trySyndication(username),
+    ]).catch(() => null),
+    LIVE_BUDGET
+  );
 
   const [liveItems, rtHydrated] = await Promise.all([rssPromise, rtPromise]);
 
@@ -601,7 +605,7 @@ export default async function handler(req, res) {
 
   // Hydrate top clean RSS items via live FxTwitter so quote cards, media & counts are exact
   if (items.length > 0) {
-    items = await Promise.all(items.slice(0, 3).map(hydrateItemWithFx));
+    items = await Promise.all(items.slice(0, 2).map(hydrateItemWithFx)).then(top => [...top, ...items.slice(2)]);
     items = items.filter(isCleanPost);
   }
 
@@ -640,7 +644,8 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
   } else if (PROFILE_POST_FALLBACKS[username]) {
     payload = { status: 'ok', items: PROFILE_POST_FALLBACKS[username], source: 'profile-fallback' };
-    res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
+    memoryCache.set(username, { timestamp: Date.now() - CACHE_TTL + 60 * 1000, payload });
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');
   } else {
     payload = { status: 'empty', items: [], source: 'empty' };
     res.setHeader('Cache-Control', 'no-store');

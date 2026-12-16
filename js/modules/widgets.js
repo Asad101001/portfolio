@@ -1406,16 +1406,42 @@ function _starsHTML(starsStr) {
       .catch(function() { return false; });
   }
 
-  function load() {
-    fetch(buildUrl(), { cache: 'no-store' })
+  function loadDirect() {
+    return fetch(buildUrl(), { cache: 'no-store' })
       .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function(data) {
         if (data && data.error) throw new Error(data.message || 'Last.fm error');
         var tracks = data && data.recenttracks && data.recenttracks.track;
         if (!tracks || !tracks.length) throw new Error('No Last.fm tracks');
-        var trackList = Array.isArray(tracks) ? tracks : [tracks];
-        applyTracks(trackList);
+        return Array.isArray(tracks) ? tracks : [tracks];
+      });
+  }
+
+  function loadViaProxy() {
+    return fetch('/api/lastfm?type=recent&limit=' + LIMIT + '&_t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(d) {
+        if (d && d.ok) {
+          if (!d.tracks || !d.tracks.length) throw new Error('No Last.fm tracks');
+          return d.tracks;
+        }
+        if (d && d.code) {
+          console.warn('Last.fm:', d.message, d.hint || '');
+          var e = new Error(d.message);
+          e.final = true;
+          throw e;
+        }
+        throw new Error('Last.fm proxy unavailable');
       })
+      .catch(function(err) {
+        if (err && err.final) throw err;
+        return loadDirect();
+      });
+  }
+
+  function load() {
+    loadViaProxy()
+      .then(function(trackList) { applyTracks(trackList); })
       .catch(function() {
         loadFromSpotifyFallback().then(function(ok) {
           if (!ok && !lastSig) {
@@ -1911,7 +1937,7 @@ function _starsHTML(starsStr) {
     return out;
   }
 
-  function _fetchTopArtists(period) {
+  function _fetchTopArtistsDirect(period) {
     var url = 'https://ws.audioscrobbler.com/2.0/?method=user.gettopartists&user=' + encodeURIComponent(USER) +
               '&api_key=' + API_KEY + '&format=json&period=' + period + '&limit=15&_t=' + Date.now();
     return fetch(url, { cache: 'no-store' })
@@ -1921,6 +1947,25 @@ function _starsHTML(starsStr) {
         var raw = data.topartists && data.topartists.artist;
         if (!raw) return [];
         return _pickTop3(Array.isArray(raw) ? raw : [raw]);
+      });
+  }
+
+  function _fetchTopArtists(period) {
+    return fetch('/api/lastfm?type=top-artists&period=' + period + '&_t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(d) {
+        if (d && d.ok) return _pickTop3(d.artists || []);
+        if (d && d.code) {
+          console.warn('Last.fm:', d.message, d.hint || '');
+          var e = new Error(d.message);
+          e.final = true;
+          throw e;
+        }
+        throw new Error('Last.fm proxy unavailable');
+      })
+      .catch(function(err) {
+        if (err && err.final) throw err;
+        return _fetchTopArtistsDirect(period);
       });
   }
 

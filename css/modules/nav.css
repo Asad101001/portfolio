@@ -160,7 +160,7 @@ nav.nav-hidden {
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 90;
+  z-index: 150;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -237,7 +237,7 @@ nav.nav-hidden {
   box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
 }
 .section-dot::after {
-  content: attr(title);
+  content: attr(data-label);
   position: absolute;
   right: calc(100% + 12px);
   top: 50%;

@@ -1,5 +1,5 @@
 
-/* â”€â”€ Series Progress Bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Series Progress Bar ───────────────────────────────── */
 .tv-progress-container {
     width: 100%;
     margin-top: 6px;
@@ -23,7 +23,7 @@
     box-shadow: 0 0 8px var(--cyan);
 }
 
-/* â”€â”€ Player Headshots in Socials â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Player Headshots in Socials ────────────────────────── */
 .player-headshots-row {
     display: flex;
     gap: -8px;
@@ -47,7 +47,7 @@
     z-index: 10;
 }
 
-/* â”€â”€ Twitter Centering â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Twitter Centering ────────────────────────── */
 .twitter-post-card {
     display: flex;
     flex-direction: column;
@@ -71,7 +71,7 @@
     justify-content: center !important;
 }
 
-/* â”€â”€ Social Widget Refinements â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Social Widget Refinements ────────────────── */
 .barca-slot {
     display: flex;
     flex-direction: column;
@@ -83,9 +83,9 @@
     justify-content: center; /* Center player icons */
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   FOOTBALLER CARDS â€” Big 3 section player display
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* ══════════════════════════════════════════════════════════
+   FOOTBALLER CARDS — Big 3 section player display
+   ══════════════════════════════════════════════════════════ */
 .footballer-slot {
     display: flex !important;
     flex-direction: row !important; /* Force row to match other items and prevent bending */
@@ -156,9 +156,9 @@
     white-space: nowrap;
 }
 
-/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   WEEKLY ARTISTS â€” Last.fm artist thumbnail cards
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* ══════════════════════════════════════════════════════════
+   WEEKLY ARTISTS — Last.fm artist thumbnail cards
+   ══════════════════════════════════════════════════════════ */
 .artist-thumbs-row {
     display: flex;
     gap: 8px;
@@ -229,7 +229,7 @@
   box-sizing: border-box !important;
 }
 
-/* â”€â”€ Mobile Section Nav Fixes â”€â”€ */
+/* ── Mobile Section Nav Fixes ── */
 @media (max-width: 900px) {
   #section-dots {
     right: 14px !important; 
@@ -289,10 +289,10 @@
   }
 }
 
-/* â”€â”€ Twitter Full-Width Media â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   Replaces the old 68Ã—68 thumbnail side-layout.
+/* ── Twitter Full-Width Media ─────────────────────────────────
+   Replaces the old 68×68 thumbnail side-layout.
    Media now appears below the tweet text, full-width.
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ─────────────────────────────────────────────────────────── */
 .x-full-media {
   width: 100%;
   margin-top: 10px;
@@ -311,10 +311,10 @@
   display: block;
 }
  
-/* â”€â”€ Footballer Cards in Big 3 Social Widget â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   The generic .footballer-card got constrained to 38Ã—52 by the
+/* ── Footballer Cards in Big 3 Social Widget ─────────────────
+   The generic .footballer-card got constrained to 38×52 by the
    .media-thumb-card rule. Override for the headshots row only.
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ─────────────────────────────────────────────────────────── */
 .footballer-headshots-row .footballer-card {
   width: 60px;
   height: auto;
@@ -338,9 +338,9 @@
   justify-content: center;
 }
  
-/* â”€â”€ Artist Thumb Cards in Big 3 Social Widget â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   Same override â€” give artist thumbs proper square dimensions.
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Artist Thumb Cards in Big 3 Social Widget ───────────────
+   Same override — give artist thumbs proper square dimensions.
+   ─────────────────────────────────────────────────────────── */
 .artist-thumbs-row .artist-thumb-card {
   width: 54px;
   height: auto;
