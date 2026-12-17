@@ -27,10 +27,11 @@ async function getAccessToken() {
   });
   const data = await res.json();
   if (data.error === 'invalid_grant') {
-    REFRESH_TOKEN = null;
-    delete process.env.SPOTIFY_REFRESH_TOKEN;
-    console.error('Spotify Refresh Token expired (invalid_grant). Token discarded. Please re-authenticate.');
+    console.error('Spotify Refresh Token expired (invalid_grant). Please re-authenticate.');
     throw new Error('invalid_grant');
+  }
+  if (!res.ok || !data.access_token) {
+    throw new Error(data.error_description || data.error || `Spotify token HTTP ${res.status}`);
   }
   return data;
 }
@@ -209,6 +210,15 @@ export default async function handler(req, res) {
       }
     });
   } catch(e) {
-    return res.status(500).json({ error: 'Spotify API error', detail: e.message });
+    const isExpired = e.message === 'invalid_grant';
+    if (isExpired) {
+      if (type === 'recent') {
+        return res.status(200).json({ tracks: [], source: 'token_expired', error: 'Spotify refresh token expired (invalid_grant)' });
+      }
+      if (type === 'top-artists') {
+        return res.status(200).json({ artists: [], source: 'token_expired', error: 'Spotify refresh token expired (invalid_grant)' });
+      }
+    }
+    return res.status(isExpired ? 401 : 500).json({ error: 'Spotify API error', source: isExpired ? 'token_expired' : 'error', detail: e.message });
   }
 }

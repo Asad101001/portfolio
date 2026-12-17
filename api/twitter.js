@@ -548,6 +548,110 @@ async function hydrateItemWithFx(item) {
   }
 }
 
+/** Optional official X API v2 timeline fetch when TWITTER_BEARER_TOKEN / X_BEARER_TOKEN is configured */
+async function tryOfficialXApi(username) {
+  const bearer = process.env.TWITTER_BEARER_TOKEN || process.env.X_BEARER_TOKEN;
+  if (!bearer) return null;
+
+  const headers = { Authorization: `Bearer ${bearer}` };
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), LIVE_BUDGET);
+  try {
+    const userRes = await fetch(`https://api.x.com/2/users/by/username/${encodeURIComponent(username)}`, {
+      headers,
+      signal: ctrl.signal,
+    });
+    if (!userRes.ok) return null;
+    const userData = await userRes.json();
+    const userId = userData?.data?.id;
+    if (!userId) return null;
+
+    const params = new URLSearchParams({
+      max_results: '10',
+      expansions: 'referenced_tweets.id,referenced_tweets.id.author_id,attachments.media_keys,author_id',
+      'tweet.fields': 'created_at,public_metrics',
+      'user.fields': 'name,username,profile_image_url',
+      'media.fields': 'url,preview_image_url,type,variants',
+    });
+    const tweetsRes = await fetch(`https://api.x.com/2/users/${userId}/tweets?${params}`, {
+      headers,
+      signal: ctrl.signal,
+    });
+    if (!tweetsRes.ok) return null;
+    const data = await tweetsRes.json();
+    const rawTweets = data?.data || [];
+    if (!rawTweets.length) return null;
+
+    const usersById = new Map((data?.includes?.users || []).map(u => [u.id, u]));
+    const tweetsById = new Map((data?.includes?.tweets || []).map(t => [t.id, t]));
+    const mediaByKey = new Map((data?.includes?.media || []).map(m => [m.media_key, m]));
+
+    return rawTweets.slice(0, 6).map(t => {
+      const rtRef = (t.referenced_tweets || []).find(r => r.type === 'retweeted');
+      const qtRef = (t.referenced_tweets || []).find(r => r.type === 'quoted');
+      const target = (rtRef && tweetsById.get(rtRef.id)) || t;
+      const isRetweet = Boolean(rtRef);
+      const authorUser = usersById.get(target.author_id) || usersById.get(t.author_id);
+      const authorHandle = authorUser?.username || username;
+      const text = target.text || t.text || '';
+
+      let mediaUrl = null;
+      let mediaType = null;
+      const firstMediaKey = target.attachments?.media_keys?.[0];
+      if (firstMediaKey && mediaByKey.has(firstMediaKey)) {
+        const m = mediaByKey.get(firstMediaKey);
+        if (m.type === 'video' || m.type === 'animated_gif') {
+          const mp4 = (m.variants || []).find(v => v.content_type === 'video/mp4' && v.url);
+          mediaUrl = mp4 ? mp4.url : (m.preview_image_url || null);
+          mediaType = mp4 ? 'video' : 'image';
+        } else {
+          mediaUrl = m.url || m.preview_image_url || null;
+          mediaType = 'image';
+        }
+      }
+
+      let quote = null;
+      if (!isRetweet && qtRef && tweetsById.has(qtRef.id)) {
+        const q = tweetsById.get(qtRef.id);
+        const qUser = usersById.get(q.author_id);
+        const qHandle = qUser?.username || 'x';
+        quote = {
+          author: qHandle,
+          name: qUser?.name || `@${qHandle}`,
+          avatar: qUser?.profile_image_url || `https://unavatar.io/twitter/${qHandle}`,
+          text: q.text || '',
+          link: `https://x.com/${qHandle}/status/${q.id}`,
+          mediaUrl: null,
+          pubDate: q.created_at ? new Date(q.created_at).toISOString() : null,
+        };
+      }
+
+      return {
+        title: isRetweet ? `RT @${authorHandle}: ${text}` : text,
+        link: `https://x.com/${authorHandle}/status/${target.id}`,
+        pubDate: (target.created_at || t.created_at) ? new Date(target.created_at || t.created_at).toISOString() : null,
+        description: text,
+        mediaUrl,
+        mediaType,
+        isRetweet,
+        retweetAuthor: isRetweet ? authorHandle : null,
+        authorName: authorUser?.name || authorHandle,
+        authorAvatar: authorUser?.profile_image_url || `https://unavatar.io/twitter/${authorHandle}`,
+        quote,
+        metrics: target.public_metrics ? {
+          replies: target.public_metrics.reply_count ?? 0,
+          retweets: target.public_metrics.retweet_count ?? 0,
+          likes: target.public_metrics.like_count ?? 0,
+        } : null,
+      };
+    });
+  } catch (_) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const lastKnownGood = new Map();
 
 function withBudget(promise, ms) {
@@ -591,17 +695,21 @@ export default async function handler(req, res) {
       )
     : Promise.resolve([]);
 
-  const rssPromise = withBudget(
-    Promise.any([
-      ...rssUrls.map(u => tryRSSUrl(u, username)),
-      trySyndication(username),
-    ]).catch(() => null),
-    LIVE_BUDGET
-  );
+  const officialItems = await tryOfficialXApi(username);
+  const rssPromise = officialItems
+    ? Promise.resolve(officialItems)
+    : withBudget(
+        Promise.any([
+          ...rssUrls.map(u => tryRSSUrl(u, username)),
+          trySyndication(username),
+        ]).catch(() => null),
+        LIVE_BUDGET
+      );
 
   const [liveItems, rtHydrated] = await Promise.all([rssPromise, rtPromise]);
 
   let items = Array.isArray(liveItems) ? liveItems.filter(isCleanPost) : [];
+  const hasLiveTimeline = items.length > 0;
 
   // Hydrate top clean RSS items via live FxTwitter so quote cards, media & counts are exact
   if (items.length > 0) {
@@ -635,10 +743,19 @@ export default async function handler(req, res) {
       deduped.push(it);
     }
 
-    payload = { status: 'ok', items: deduped.slice(0, 5), source: 'live-fx-hybrid' };
-    lastKnownGood.set(username, payload);
-    memoryCache.set(username, { timestamp: Date.now(), payload });
-    res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=3600');
+    payload = {
+      status: 'ok',
+      items: deduped.slice(0, 5),
+      source: hasLiveTimeline ? 'live-fx-hybrid' : 'fallback-fx',
+    };
+    if (hasLiveTimeline) {
+      lastKnownGood.set(username, payload);
+      memoryCache.set(username, { timestamp: Date.now(), payload });
+      res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=3600');
+    } else {
+      memoryCache.set(username, { timestamp: Date.now() - CACHE_TTL + 2 * 60 * 1000, payload });
+      res.setHeader('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=300');
+    }
   } else if (lastKnownGood.has(username)) {
     payload = { ...lastKnownGood.get(username), source: 'cache-fallback' };
     res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');

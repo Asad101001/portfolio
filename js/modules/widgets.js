@@ -1266,18 +1266,12 @@ function _starsHTML(starsStr) {
 })();
 
 
-/* ── Last.fm Recently Played ────────────────────────────── */
+/* ── Recently Played (Spotify) ──────────────────────────── */
 (function () {
   var container = document.getElementById('lastfm-tracks');
   if (!container) return;
-  var USER    = CONFIG.usernames.lastfm;
-  var API_KEY = 'eccfb681fcf620a63fcb300d526544ba';
-  var LIMIT   = 4;
   var POLL_MS = 30000;
   var lastSig = '';
-  function buildUrl() {
-    return 'https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=' + encodeURIComponent(USER) + '&api_key=' + API_KEY + '&format=json&limit=' + LIMIT + '&_t=' + Date.now();
-  }
   function signature(tracks) {
     return (tracks || []).slice(0, 4).map(function(t) {
       return [t.name, t.artist && t.artist['#text'], t.date && t.date.uts, t['@attr'] && t['@attr'].nowplaying].join('|');
@@ -1361,8 +1355,11 @@ function _starsHTML(starsStr) {
     '<div class="lastfm-track" style="pointer-events:none;"><div class="skeleton-box" style="width:38px;height:38px;border-radius:6px;flex-shrink:0;"></div><div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div class="skeleton-box" style="width:65%;height:12px;"></div><div class="skeleton-box" style="width:40%;height:10px;"></div></div></div>' +
   '</div>';
 
-  try { localStorage.removeItem('asad_lastfm_cache'); } catch (e) {}
-  var CACHE_KEY = 'asad_lastfm_cache_v2';
+  try {
+    localStorage.removeItem('asad_lastfm_cache');
+    localStorage.removeItem('asad_lastfm_cache_v2');
+  } catch (e) {}
+  var CACHE_KEY = 'asad_recent_scrobbles_v1';
   var CACHE_TTL_MS = 15 * 60 * 1000;
   var cached = null;
   try { cached = localStorage.getItem(CACHE_KEY); } catch (e) {}
@@ -1384,10 +1381,14 @@ function _starsHTML(starsStr) {
     return true;
   }
 
-  function loadFromSpotifyFallback() {
+  function loadFromSpotify() {
     return fetch('/api/spotify?type=recent&_t=' + Date.now(), { cache: 'no-store' })
       .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function(data) {
+        if (data && (data.source === 'token_expired' || data.source === 'unconfigured')) {
+          console.warn('Spotify recent scrobbles unavailable:', data.source, data.error || '');
+          return false;
+        }
         var items = data && data.tracks;
         if (!items || !items.length) return false;
         var mapped = items.slice(0, 4).map(function(t) {
@@ -1406,49 +1407,12 @@ function _starsHTML(starsStr) {
       .catch(function() { return false; });
   }
 
-  function loadDirect() {
-    return fetch(buildUrl(), { cache: 'no-store' })
-      .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function(data) {
-        if (data && data.error) throw new Error(data.message || 'Last.fm error');
-        var tracks = data && data.recenttracks && data.recenttracks.track;
-        if (!tracks || !tracks.length) throw new Error('No Last.fm tracks');
-        return Array.isArray(tracks) ? tracks : [tracks];
-      });
-  }
-
-  function loadViaProxy() {
-    return fetch('/api/lastfm?type=recent&limit=' + LIMIT + '&_t=' + Date.now(), { cache: 'no-store' })
-      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function(d) {
-        if (d && d.ok) {
-          if (!d.tracks || !d.tracks.length) throw new Error('No Last.fm tracks');
-          return d.tracks;
-        }
-        if (d && d.code) {
-          console.warn('Last.fm:', d.message, d.hint || '');
-          var e = new Error(d.message);
-          e.final = true;
-          throw e;
-        }
-        throw new Error('Last.fm proxy unavailable');
-      })
-      .catch(function(err) {
-        if (err && err.final) throw err;
-        return loadDirect();
-      });
-  }
-
   function load() {
-    loadViaProxy()
-      .then(function(trackList) { applyTracks(trackList); })
-      .catch(function() {
-        loadFromSpotifyFallback().then(function(ok) {
-          if (!ok && !lastSig) {
-            container.innerHTML = '<p class="lastfm-error">Could not load scrobbles.</p>';
-          }
-        });
-      });
+    loadFromSpotify().then(function(ok) {
+      if (!ok && !lastSig) {
+        container.innerHTML = '<p class="lastfm-error">Could not load scrobbles.</p>';
+      }
+    });
   }
 
   load();
@@ -1893,14 +1857,7 @@ function _starsHTML(starsStr) {
     }
   }
 
-  /* ── TOP WEEKLY ARTISTS ── */
-  var USER       = CONFIG.usernames.lastfm;
-  var API_KEY    = 'eccfb681fcf620a63fcb300d526544ba';
-  var PERIODS    = [
-    { key: '7day',    label: 'Top Artists This Week' },
-    { key: '1month',  label: 'Top Artists This Month' },
-    { key: 'overall', label: 'Top Artists All Time' }
-  ];
+  /* ── TOP WEEKLY ARTISTS (Spotify) ── */
   var REFRESH_MS = 15 * 60 * 1000;
   var artistThumbsEl = document.getElementById('big3-artist-thumbs');
   var artistLabelEl  = artistsEl.parentNode ? artistsEl.parentNode.querySelector('.rotating-label') : null;
@@ -1937,42 +1894,13 @@ function _starsHTML(starsStr) {
     return out;
   }
 
-  function _fetchTopArtistsDirect(period) {
-    var url = 'https://ws.audioscrobbler.com/2.0/?method=user.gettopartists&user=' + encodeURIComponent(USER) +
-              '&api_key=' + API_KEY + '&format=json&period=' + period + '&limit=15&_t=' + Date.now();
-    return fetch(url, { cache: 'no-store' })
-      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function(data) {
-        if (data.error) throw new Error(data.message || 'Last.fm error');
-        var raw = data.topartists && data.topartists.artist;
-        if (!raw) return [];
-        return _pickTop3(Array.isArray(raw) ? raw : [raw]);
-      });
-  }
-
-  function _fetchTopArtists(period) {
-    return fetch('/api/lastfm?type=top-artists&period=' + period + '&_t=' + Date.now(), { cache: 'no-store' })
-      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function(d) {
-        if (d && d.ok) return _pickTop3(d.artists || []);
-        if (d && d.code) {
-          console.warn('Last.fm:', d.message, d.hint || '');
-          var e = new Error(d.message);
-          e.final = true;
-          throw e;
-        }
-        throw new Error('Last.fm proxy unavailable');
-      })
-      .catch(function(err) {
-        if (err && err.final) throw err;
-        return _fetchTopArtistsDirect(period);
-      });
-  }
-
   function _fetchSpotifyTopArtists() {
     return fetch('/api/spotify?type=top-artists&_t=' + Date.now(), { cache: 'no-store' })
       .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function(data) {
+        if (data && (data.source === 'token_expired' || data.source === 'unconfigured')) {
+          throw new Error(data.error || ('Spotify ' + data.source));
+        }
         var raw = data && data.artists;
         if (!raw || !raw.length) throw new Error('No Spotify artists');
         return _pickTop3(raw);
@@ -2011,26 +1939,17 @@ function _starsHTML(starsStr) {
     });
   }
 
-  function _loadArtists(i) {
-    var period = PERIODS[i];
-    return _fetchTopArtists(period.key).then(function(top3) {
-      if (top3.length < 3 && i < PERIODS.length - 1) return _loadArtists(i + 1);
-      if (!top3.length) throw new Error('No artists for any period');
-      _renderArtists(top3, period.label);
-    });
-  }
-
   function fetchArtists() {
-    _loadArtists(0).catch(function() {
-      return _fetchSpotifyTopArtists().then(function(top3) {
+    _fetchSpotifyTopArtists()
+      .then(function(top3) {
         _renderArtists(top3, 'Top Artists This Week');
+      })
+      .catch(function(err) {
+        console.warn('Top artists failed:', err.message);
+        if (artistsEl.textContent.indexOf('1. ') === 0) return;
+        artistsEl.textContent = 'Could not load artists';
+        if (artistThumbsEl) artistThumbsEl.innerHTML = '<div class="currently-into-thumb-placeholder">\ud83c\udfb5</div>';
       });
-    }).catch(function(err) {
-      console.warn('Top artists failed:', err.message);
-      if (artistsEl.textContent.indexOf('1. ') === 0) return;
-      artistsEl.textContent = 'Could not load artists';
-      if (artistThumbsEl) artistThumbsEl.innerHTML = '<div class="currently-into-thumb-placeholder">\ud83c\udfb5</div>';
-    });
   }
   fetchArtists();
   setInterval(function() { if (!document.hidden) fetchArtists(); }, REFRESH_MS);

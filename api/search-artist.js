@@ -1,13 +1,15 @@
 const CLIENT_ID     = process.env.SPOTIFY_CLIENT_ID;
 const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
-let REFRESH_TOKEN = process.env.SPOTIFY_REFRESH_TOKEN;
 
 const TOKEN_URL  = 'https://accounts.spotify.com/api/token';
 const SEARCH_URL = 'https://api.spotify.com/v1/search';
 
-async function getAccessToken() {
-  if (!REFRESH_TOKEN) {
-    throw new Error('No refresh token available');
+let cachedToken = null;
+let cachedTokenExpiresAt = 0;
+
+async function getClientAccessToken() {
+  if (cachedToken && Date.now() < cachedTokenExpiresAt) {
+    return cachedToken;
   }
   const basic = Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString('base64');
   const res = await fetch(TOKEN_URL, {
@@ -17,18 +19,16 @@ async function getAccessToken() {
       'Content-Type': 'application/x-www-form-urlencoded',
     },
     body: new URLSearchParams({
-      grant_type:    'refresh_token',
-      refresh_token: REFRESH_TOKEN,
+      grant_type: 'client_credentials',
     }),
   });
   const data = await res.json();
-  if (data.error === 'invalid_grant') {
-    REFRESH_TOKEN = null;
-    delete process.env.SPOTIFY_REFRESH_TOKEN;
-    console.error('Spotify Refresh Token expired (invalid_grant). Token discarded. Please re-authenticate.');
-    throw new Error('invalid_grant');
+  if (!res.ok || !data.access_token) {
+    throw new Error(data.error_description || data.error || `Spotify client_credentials HTTP ${res.status}`);
   }
-  return data;
+  cachedToken = data.access_token;
+  cachedTokenExpiresAt = Date.now() + Math.max(60, (data.expires_in || 3600) - 60) * 1000;
+  return cachedToken;
 }
 
 function pickMatchingArtist(items, targetName, nameProp = 'name') {
@@ -73,10 +73,10 @@ export default async function handler(req, res) {
   const { name } = req.query;
   if (!name) return res.status(400).json({ error: 'Query parameter "name" is required' });
 
-  // 1. Try Spotify Search API
+  // 1. Try Spotify Search API (client_credentials — no user refresh token needed)
   try {
-    if (CLIENT_ID && CLIENT_SECRET && REFRESH_TOKEN) {
-      const { access_token } = await getAccessToken();
+    if (CLIENT_ID && CLIENT_SECRET) {
+      const access_token = await getClientAccessToken();
       const searchRes = await fetch(`${SEARCH_URL}?q=${encodeURIComponent(name)}&type=artist&limit=5&market=US`, {
         headers: { Authorization: `Bearer ${access_token}` },
       });

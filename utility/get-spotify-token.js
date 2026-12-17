@@ -26,7 +26,7 @@ if (!CLIENT_ID || !CLIENT_SECRET) {
 
 // 2. Use the exact Redirect URI that is already configured in the user's dashboard!
 const REDIRECT_URI = 'http://127.0.0.1';
-const SCOPES = 'user-read-currently-playing user-read-recently-played';
+const SCOPES = 'user-read-currently-playing user-read-recently-played user-top-read';
 
 const authUrl = `https://accounts.spotify.com/authorize?response_type=code&client_id=${CLIENT_ID}&scope=${encodeURIComponent(SCOPES)}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}`;
 
