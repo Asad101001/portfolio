@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>WC Simulator — C++ &amp; Raylib World Cup Bracket Engine | Muhammad Asad Khan</title>
+    <meta name="description" content="WC Simulator — FIFA World Cup Knockout Stage simulator built in C++ and Raylib with custom binary bracket trees and stochastic win-probability models by Muhammad Asad Khan." />
+    <meta name="author" content="Muhammad Asad Khan" />
+    <meta name="keywords" content="WC Simulator, World Cup Simulator, C++, Raylib, Binary Tree, DSA, Muhammad Asad, Muhammad Asad Khan, UBIT, University of Karachi" />
+    <link rel="canonical" href="https://muhammadasad-portfolio.vercel.app/projects/wc-simulator.html" />
+    <meta property="og:title" content="WC Simulator — C++ &amp; Raylib World Cup Bracket Engine | Muhammad Asad Khan" />
+    <meta property="og:description" content="FIFA World Cup Knockout Stage simulator in C++ and Raylib with custom binary bracket trees and FIFA ranking probability models." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://muhammadasad-portfolio.vercel.app/projects/wc-simulator.html" />
+    <meta property="og:image" content="https://muhammadasad-portfolio.vercel.app/images/projects/wc-simulator/wc-simulator.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="WC Simulator — C++ &amp; Raylib World Cup Bracket Engine | Muhammad Asad Khan" />
+    <meta name="twitter:description" content="FIFA World Cup Knockout Stage simulator built in C++ and Raylib by Muhammad Asad Khan (UBIT, University of Karachi)." />
+    <meta name="twitter:image" content="https://muhammadasad-portfolio.vercel.app/images/projects/wc-simulator/wc-simulator.png" />
+    <meta name="theme-color" content="#F7F6F3" />
+
+    <!-- JSON-LD Breadcrumbs & Software Application Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://muhammadasad-portfolio.vercel.app/" },
+            { "@type": "ListItem", "position": 2, "name": "Projects", "item": "https://muhammadasad-portfolio.vercel.app/#projects" },
+            { "@type": "ListItem", "position": 3, "name": "WC Simulator", "item": "https://muhammadasad-portfolio.vercel.app/projects/wc-simulator.html" }
+          ]
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "WC Simulator",
+          "operatingSystem": "Windows",
+          "applicationCategory": "GameApplication",
+          "description": "FIFA World Cup Knockout Stage simulator built in C++ and Raylib with custom binary bracket trees and stochastic win-probability models.",
+          "author": {
+            "@type": "Person",
+            "name": "Muhammad Asad Khan",
+            "affiliation": "UBIT, University of Karachi",
+            "url": "https://muhammadasad-portfolio.vercel.app/"
+          }
+        }
+      ]
+    }
+    </script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23121212'/><path d='M25 30 L50 50 L25 70 M52 70 L75 70' stroke='%23F59E0B' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" /></noscript>
+    <link rel="preload" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" /></noscript>
+    <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="project-body">
+    <nav>
+        <div class="nav-inner">
+            <a href="/#projects" class="submodule-return">&larr; Back to Work</a>
+            <div class="proj-nav-meta">
+                <span class="desktop-only">Muhammad Asad Khan</span>
+                <span class="proj-nav-pill">07 / 07</span>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main-content" class="proj-main">
+        <header class="proj-hero-banner">
+            <div class="proj-hero-top">
+                <span class="proj-kicker">[ 07 // ADDITIONAL_PROJECT ]</span>
+            </div>
+            <h1 class="proj-hero-title">WC Simulator</h1>
+            <p class="proj-hero-sub">C++ &amp; Raylib FIFA World Cup Knockout Bracket Engine</p>
+            <p class="proj-hero-lead">
+                High-performance desktop simulation of the 32-team FIFA World Cup Knockout Stage built in procedural C++ and Raylib using custom binary bracket trees, VRAM texture loading, and stochastic FIFA ranking probability models.
+            </p>
+            <div class="proj-hero-actions">
+                <a href="https://github.com/Asad101001/wc-simulator" target="_blank" rel="noopener noreferrer" class="proj-btn-primary">
+                    GitHub Repository ↗
+                </a>
+            </div>
+        </header>
+
+        <section class="proj-showcase-panel" aria-label="WC Simulator Interface">
+            <img src="/images/projects/wc-simulator/wc-simulator.png" alt="WC Simulator Bracket Interface" class="proj-main-shot" width="900" height="450" loading="eager" decoding="async" />
+        </section>
+
+        <div class="proj-content-grid">
+            <article class="proj-card">
+                <span class="proj-card-eyebrow">Overview</span>
+                <h2>Problem &amp; Goal</h2>
+                <p>
+                    Built for DSA 3rd Semester Labs without STL containers or OOP classes, WC Simulator models a full 32-team dual-sided knockout bracket using C-style <code>struct</code> abstractions, raw pointers, and hardware-accelerated Raylib rendering.
+                </p>
+            </article>
+
+            <article class="proj-card proj-card-indigo">
+                <span class="proj-card-eyebrow">Simulation</span>
+                <h2>Engine Highlights</h2>
+                <ul class="feature-list">
+                    <li><span><strong>Procedural C++ &amp; Raw Pointers:</strong> Strictly uses C-style structs, manual memory links, and <code>NULL</code>-safe tree traversal with zero STL overhead.</span></li>
+                    <li><span><strong>Dual-Sided 32-Team Bracket:</strong> Mirrors the official 2026 World Cup bracket from Round of 32 through the Final from both left and right halves.</span></li>
+                    <li><span><strong>Stochastic Win-Probability:</strong> Transforms official FIFA Global Rankings into weighted match outcome probabilities.</span></li>
+                    <li><span><strong>Interactive Round Stepping:</strong> Step through R32, R16, Quarter-Finals, Semi-Finals, and the Final live with <code>SPACE</code>.</span></li>
+                </ul>
+            </article>
+
+            <article class="proj-card proj-card-full">
+                <span class="proj-card-eyebrow">Architecture</span>
+                <h2>Binary Bracket Tree &amp; Match Progression</h2>
+                <p>
+                    Each <code>Match</code> node links two competing <code>Team*</code> pointers and advances its resolved <code>winner</code> pointer upward along a <code>next_match</code> parent pointer until the Final node is crowned:
+                </p>
+
+                <div class="mermaid-container">
+                    <pre class="mermaid">
+graph TD
+    R32A["R32 Match Nodes (Left)"] --> R16A["Round of 16"]
+    R32B["R32 Match Nodes (Right)"] --> R16B["Round of 16"]
+    R16A --> QF["Quarter-Finals"]
+    R16B --> QF
+    QF --> SF["Semi-Finals"]
+    SF --> FINAL(("World Cup Final"))
+    style FINAL fill:#FFFBEB,stroke:#D97706,stroke-width:3px,color:#121212
+                    </pre>
+                </div>
+
+                <h3 class="proj-sub-heading">Technology Stack</h3>
+                <div class="proj-tags">
+                    <span class="acard" style="--ac:#00599C;--ag:rgba(0,89,156,0.16)">
+                        <span class="acard-icon"><i class="devicon-cplusplus-plain colored"></i></span>
+                        <span class="acard-name">C++</span>
+                    </span>
+                    <span class="acard" style="--ac:#121212;--ag:rgba(18,18,18,0.12)">
+                        <span class="acard-icon"><i class="devicon-c-plain colored"></i></span>
+                        <span class="acard-name">Raylib</span>
+                    </span>
+                    <span class="acard" style="--ac:#F59E0B;--ag:rgba(245,158,11,0.18)">
+                        <span class="acard-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="#D97706" width="14" height="14"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>
+                        <span class="acard-name">Binary Trees</span>
+                    </span>
+                    <span class="acard" style="--ac:#10B981;--ag:rgba(16,185,129,0.16)">
+                        <span class="acard-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="#10B981" width="14" height="14"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="2"/></svg></span>
+                        <span class="acard-name">MSYS2</span>
+                    </span>
+                </div>
+
+                <h3 class="proj-sub-heading">Core Engineering Challenges</h3>
+                <ul class="feature-list">
+                    <li><span><strong>Static Windows Packaging:</strong> Bundled statically compiled MSYS2 dependencies (<code>-mwindows</code>) so <code>wc-simulator.exe</code> launches cleanly without a console window.</span></li>
+                    <li><span><strong>VRAM Asset Management:</strong> Loaded high-resolution team flags and trophy textures directly into GPU memory for smooth 60 FPS bracket rendering.</span></li>
+                </ul>
+            </article>
+        </div>
+
+        <div class="proj-pager" role="navigation" aria-label="Project navigation">
+            <a href="/projects/ubit-gpa-calculator.html" class="proj-pager-link">
+                <span class="proj-pager-dir">&larr; Previous Project</span>
+                <span class="proj-pager-name">UBIT GPA Calculator</span>
+            </a>
+            <a href="/#projects" class="proj-pager-center">All Projects</a>
+            <a href="/projects/asaaniyat.html" class="proj-pager-link is-next">
+                <span class="proj-pager-dir">Next Project &rarr;</span>
+                <span class="proj-pager-name">Asaaniyat</span>
+            </a>
+        </div>
+    </main>
+
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#FFFBEB',
+                primaryBorderColor: '#D97706',
+                primaryTextColor: '#121212',
+                secondaryColor: '#EEF2FF',
+                secondaryBorderColor: '#4F46E5',
+                secondaryTextColor: '#121212',
+                tertiaryColor: '#F7F6F3',
+                lineColor: '#4F46E5',
+                textColor: '#121212',
+                actorBkg: '#FFFBEB',
+                actorBorder: '#D97706',
+                actorTextColor: '#121212',
+                signalColor: '#121212',
+                signalTextColor: '#121212',
+                fontFamily: '"Plus Jakarta Sans", -apple-system, sans-serif',
+                fontSize: '13px',
+                mainBkg: '#FFFFFF'
+            }
+        });
+        document.fonts.ready.then(() => mermaid.run());
+    </script>
+    <script type="module" src="../js/projects.js"></script>
+</body>
+</html>

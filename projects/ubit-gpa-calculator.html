@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>UBIT GPA Calculator — Results Portal &amp; CGPA Advisor | Muhammad Asad Khan</title>
+    <meta name="description" content="UBIT GPA Calculator &amp; Academic Results Portal for DCS UBIT (University of Karachi) built with React 19, TypeScript, Vite, Tailwind CSS, and Supabase by Muhammad Asad Khan." />
+    <meta name="author" content="Muhammad Asad Khan" />
+    <meta name="keywords" content="UBIT GPA Calculator, UBIT Results Portal, University of Karachi, Muhammad Asad, Muhammad Asad Khan, React 19, TypeScript, Supabase, Tailwind CSS" />
+    <link rel="canonical" href="https://muhammadasad-portfolio.vercel.app/projects/ubit-gpa-calculator.html" />
+    <meta property="og:title" content="UBIT GPA Calculator — Results Portal &amp; CGPA Advisor | Muhammad Asad Khan" />
+    <meta property="og:description" content="Neo-brutalist GPA calculator &amp; academic results portal for DCS UBIT (University of Karachi) with Supabase RLS and target CGPA simulation." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://muhammadasad-portfolio.vercel.app/projects/ubit-gpa-calculator.html" />
+    <meta property="og:image" content="https://muhammadasad-portfolio.vercel.app/images/projects/ubit-gpa-calculator/ubit-gpa-calculator.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="UBIT GPA Calculator — Results Portal &amp; CGPA Advisor | Muhammad Asad Khan" />
+    <meta name="twitter:description" content="Neo-brutalist GPA calculator &amp; academic results portal for DCS UBIT (University of Karachi) by Muhammad Asad Khan." />
+    <meta name="twitter:image" content="https://muhammadasad-portfolio.vercel.app/images/projects/ubit-gpa-calculator/ubit-gpa-calculator.png" />
+    <meta name="theme-color" content="#F7F6F3" />
+
+    <!-- JSON-LD Breadcrumbs & Software Application Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://muhammadasad-portfolio.vercel.app/" },
+            { "@type": "ListItem", "position": 2, "name": "Projects", "item": "https://muhammadasad-portfolio.vercel.app/#projects" },
+            { "@type": "ListItem", "position": 3, "name": "UBIT GPA Calculator", "item": "https://muhammadasad-portfolio.vercel.app/projects/ubit-gpa-calculator.html" }
+          ]
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "UBIT GPA Calculator",
+          "operatingSystem": "Web",
+          "applicationCategory": "EducationalApplication",
+          "description": "Neo-brutalist GPA calculator & academic results portal for DCS UBIT (University of Karachi) built with React 19, TypeScript, Vite, Tailwind CSS, and Supabase.",
+          "url": "https://ubit-results-28.vercel.app/",
+          "author": {
+            "@type": "Person",
+            "name": "Muhammad Asad Khan",
+            "affiliation": "UBIT, University of Karachi",
+            "url": "https://muhammadasad-portfolio.vercel.app/"
+          }
+        }
+      ]
+    }
+    </script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23121212'/><path d='M25 30 L50 50 L25 70 M52 70 L75 70' stroke='%23F59E0B' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" /></noscript>
+    <link rel="preload" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" /></noscript>
+    <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="project-body">
+    <nav>
+        <div class="nav-inner">
+            <a href="/#projects" class="submodule-return">&larr; Back to Work</a>
+            <div class="proj-nav-meta">
+                <span class="desktop-only">Muhammad Asad Khan</span>
+                <span class="proj-nav-pill">06 / 07</span>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main-content" class="proj-main">
+        <header class="proj-hero-banner">
+            <div class="proj-hero-top">
+                <span class="proj-kicker">[ 06 // ADDITIONAL_PROJECT ]</span>
+            </div>
+            <h1 class="proj-hero-title">UBIT GPA Calculator</h1>
+            <p class="proj-hero-sub">Academic Results Portal &amp; Target CGPA Advisor</p>
+            <p class="proj-hero-lead">
+                Neo-brutalist GPA calculator and official batch results portal for DCS UBIT (University of Karachi), featuring Supabase Row-Level Security privacy controls, target CGPA simulation, and printable PDF grade transcripts.
+            </p>
+            <div class="proj-hero-actions">
+                <a href="https://ubit-results-28.vercel.app/" target="_blank" rel="noopener noreferrer" class="proj-btn-primary">
+                    Live Portal ↗
+                </a>
+                <a href="https://github.com/Asad101001/ubit-gpa-calculator" target="_blank" rel="noopener noreferrer" class="proj-btn-secondary">
+                    GitHub Repository ↗
+                </a>
+            </div>
+        </header>
+
+        <section class="proj-showcase-panel" aria-label="UBIT GPA Calculator Interface">
+            <img src="/images/projects/ubit-gpa-calculator/ubit-gpa-calculator.png" alt="UBIT GPA Calculator &amp; Results Portal Preview" class="proj-main-shot" width="900" height="450" loading="eager" decoding="async" />
+        </section>
+
+        <div class="proj-content-grid">
+            <article class="proj-card">
+                <span class="proj-card-eyebrow">Overview</span>
+                <h2>Problem &amp; Goal</h2>
+                <p>
+                    Students in DCS UBIT (Batch 2024&ndash;28) needed a fast, accurate way to look up official semester results, compute University of Karachi 4.0 GPA/CGPA without rounding drift, and model target semester grades &mdash; while keeping individual subject marks private when desired.
+                </p>
+            </article>
+
+            <article class="proj-card proj-card-indigo">
+                <span class="proj-card-eyebrow">Key Features</span>
+                <h2>Portal Capabilities</h2>
+                <ul class="feature-list">
+                    <li><span><strong>Live Results Directory:</strong> Search and filter batch results across Semesters 1&ndash;3 by seat number, student name, or course.</span></li>
+                    <li><span><strong>Privacy Controls (RLS):</strong> Students can toggle marks visibility to Private, masking subject scores in the public roster via Supabase Row-Level Security.</span></li>
+                    <li><span><strong>Target CGPA Advisor:</strong> Analyzes completed semester GPAs and calculates required upcoming performance to hit graduation targets.</span></li>
+                    <li><span><strong>PDF Grade Reports:</strong> Generates clean, print-ready academic transcripts directly in the browser.</span></li>
+                </ul>
+            </article>
+
+            <article class="proj-card proj-card-full">
+                <span class="proj-card-eyebrow">Architecture</span>
+                <h2>System Architecture &amp; Security Flow</h2>
+                <p>
+                    Built with React 19, TypeScript, Vite, and Tailwind CSS on the client, backed by Supabase PostgreSQL, GoTrue authentication, and strict seat-number deduplication policies:
+                </p>
+
+                <div class="mermaid-container">
+                    <pre class="mermaid">
+sequenceDiagram
+    participant Student as Student Browser
+    participant UI as React 19 + TS UI
+    participant Auth as Supabase GoTrue
+    participant DB as PostgreSQL (RLS)
+
+    Student->>UI: Search Seat / Semester Results
+    UI->>DB: Query Public Roster View
+    DB-->>UI: Return Names &amp; Masked Private Marks
+    Student->>Auth: Sign In &amp; Verify Seat Number
+    Auth-->>UI: Issue Session JWT
+    UI->>DB: Update Privacy Toggle / Fetch Own Marks
+    DB-->>UI: Enforce RLS &amp; Return Student Transcript
+    UI->>UI: Compute UoK 4.0 GPA &amp; Target CGPA
+                    </pre>
+                </div>
+
+                <h3 class="proj-sub-heading">Technology Stack</h3>
+                <div class="proj-tags">
+                    <span class="acard" style="--ac:#61DAFB;--ag:rgba(97,218,251,0.16)">
+                        <span class="acard-icon"><i class="devicon-react-original colored"></i></span>
+                        <span class="acard-name">React 19</span>
+                    </span>
+                    <span class="acard" style="--ac:#3178C6;--ag:rgba(49,120,198,0.16)">
+                        <span class="acard-icon"><i class="devicon-typescript-plain colored"></i></span>
+                        <span class="acard-name">TypeScript</span>
+                    </span>
+                    <span class="acard" style="--ac:#06B6D4;--ag:rgba(6,182,212,0.16)">
+                        <span class="acard-icon"><i class="devicon-tailwindcss-original colored"></i></span>
+                        <span class="acard-name">Tailwind CSS</span>
+                    </span>
+                    <span class="acard" style="--ac:#3ECF8E;--ag:rgba(62,207,142,0.16)">
+                        <span class="acard-icon"><i class="devicon-supabase-plain colored"></i></span>
+                        <span class="acard-name">Supabase</span>
+                    </span>
+                    <span class="acard" style="--ac:#4169E1;--ag:rgba(65,105,225,0.16)">
+                        <span class="acard-icon"><i class="devicon-postgresql-plain colored"></i></span>
+                        <span class="acard-name">PostgreSQL</span>
+                    </span>
+                    <span class="acard" style="--ac:#646CFF;--ag:rgba(100,108,255,0.16)">
+                        <span class="acard-icon"><i class="devicon-vitejs-plain colored"></i></span>
+                        <span class="acard-name">Vite</span>
+                    </span>
+                </div>
+
+                <h3 class="proj-sub-heading">Core Engineering Challenges</h3>
+                <ul class="feature-list">
+                    <li><span><strong>Exact UoK 4.0 Grading Precision:</strong> Handled partial semesters, unannounced marks, and credit-hour weighting without floating-point rounding discrepancies.</span></li>
+                    <li><span><strong>Seat-Number Deduplication &amp; RLS:</strong> Enforced database-level ownership so verified students can only read or toggle privacy on their own academic records.</span></li>
+                </ul>
+            </article>
+        </div>
+
+        <div class="proj-pager" role="navigation" aria-label="Project navigation">
+            <a href="/projects/devpulse.html" class="proj-pager-link">
+                <span class="proj-pager-dir">&larr; Previous Project</span>
+                <span class="proj-pager-name">DevPulse</span>
+            </a>
+            <a href="/#projects" class="proj-pager-center">All Projects</a>
+            <a href="/projects/wc-simulator.html" class="proj-pager-link is-next">
+                <span class="proj-pager-dir">Next Project &rarr;</span>
+                <span class="proj-pager-name">WC Simulator</span>
+            </a>
+        </div>
+    </main>
+
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#FFFBEB',
+                primaryBorderColor: '#D97706',
+                primaryTextColor: '#121212',
+                secondaryColor: '#EEF2FF',
+                secondaryBorderColor: '#4F46E5',
+                secondaryTextColor: '#121212',
+                tertiaryColor: '#F7F6F3',
+                lineColor: '#4F46E5',
+                textColor: '#121212',
+                actorBkg: '#FFFBEB',
+                actorBorder: '#D97706',
+                actorTextColor: '#121212',
+                signalColor: '#121212',
+                signalTextColor: '#121212',
+                fontFamily: '"Plus Jakarta Sans", -apple-system, sans-serif',
+                fontSize: '13px',
+                mainBkg: '#FFFFFF'
+            }
+        });
+        document.fonts.ready.then(() => mermaid.run());
+    </script>
+    <script type="module" src="../js/projects.js"></script>
+</body>
+</html>

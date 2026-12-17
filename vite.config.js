@@ -129,6 +129,8 @@ export default defineConfig({
         devpulse: path.resolve(__dirname, 'projects/devpulse.html'),
         mogscope: path.resolve(__dirname, 'projects/mogscope.html'),
         asaaniyat: path.resolve(__dirname, 'projects/asaaniyat.html'),
+        'ubit-gpa-calculator': path.resolve(__dirname, 'projects/ubit-gpa-calculator.html'),
+        'wc-simulator': path.resolve(__dirname, 'projects/wc-simulator.html'),
         demo: path.resolve(__dirname, 'demo.html')
       },
       output: {

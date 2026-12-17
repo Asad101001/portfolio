@@ -24,3 +24,5 @@
 - [PollPulse](https://muhammadasad-portfolio.vercel.app/projects/pollpulse.html): Real-time cloud polling and analytics platform deployed on AWS (VPC, EC2, RDS MySQL) with dynamic Chart.js live telemetry and authentication.
 - [Mogscope](https://muhammadasad-portfolio.vercel.app/projects/mogscope.html): Browser computer vision app running 68-point facial landmark regressions via client-side TensorFlow / face-api.js, Three.js 3D overlays, and playful Groq LLM feedback.
 - [DevPulse](https://muhammadasad-portfolio.vercel.app/projects/devpulse.html): Git telemetry and developer burnout analytics dashboard analyzing commit cadence and intensity signals using Llama 3.3.
+- [UBIT GPA Calculator](https://muhammadasad-portfolio.vercel.app/projects/ubit-gpa-calculator.html): Neo-brutalist GPA calculator and official batch results portal for DCS UBIT (University of Karachi) built with React 19, TypeScript, Tailwind CSS, and Supabase RLS.
+- [WC Simulator](https://muhammadasad-portfolio.vercel.app/projects/wc-simulator.html): FIFA World Cup Knockout Stage simulator built in procedural C++ and Raylib with custom binary bracket trees and stochastic win-probability models.

@@ -338,6 +338,8 @@ function bootTerminal() {
                         <span style="color:#22c55e; font-weight:bold;">pollpulse</span> <span>Real-Time AWS Polling &amp; Analytics Platform</span>
                         <span style="color:#22c55e; font-weight:bold;">mogscope</span>  <span>68-Point Facial Landmark &amp; AI Analyzer</span>
                         <span style="color:#22c55e; font-weight:bold;">devpulse</span>  <span>Git Telemetry &amp; Developer Workload Analyzer</span>
+                        <span style="color:#22c55e; font-weight:bold;">ubit-gpa</span>  <span>UBIT GPA Calculator &amp; Academic Results Portal</span>
+                        <span style="color:#22c55e; font-weight:bold;">wc-sim</span>    <span>C++ &amp; Raylib FIFA World Cup Bracket Simulator</span>
                     </div>
                     <p style="margin-top: 6px; font-size: 0.72rem; opacity: 0.85;">Type <span style="color:var(--cyan);">project &lt;name&gt;</span> (e.g. <span style="color:var(--cyan);">project asaaniyat</span>) to view details.</p>
                 </div>
@@ -346,7 +348,7 @@ function bootTerminal() {
 
         function printProjectDetails(args) {
             if (!args || args.length === 0) {
-                appendHistory(`<p class="t-line t-out t-visible" style="color: #f87171;">Error: Please specify a project name. Usage: project [asaaniyat|legalease|pollpulse|mogscope|devpulse]</p>`);
+                appendHistory(`<p class="t-line t-out t-visible" style="color: #f87171;">Error: Please specify a project name. Usage: project [asaaniyat|legalease|pollpulse|mogscope|devpulse|ubit-gpa|wc-sim]</p>`);
                 return;
             }
 
@@ -375,8 +377,16 @@ function bootTerminal() {
                 desc = 'Real-time polling platform deployed on AWS VPC, EC2, and RDS MySQL with Chart.js analytics and streaks.';
                 tech = 'Node.js, Express, AWS (VPC/EC2/RDS), MySQL, Chart.js';
                 file = '/projects/pollpulse.html';
+            } else if (pName === 'ubit-gpa' || pName === 'ubit-gpa-calculator') {
+                desc = 'Neo-brutalist GPA calculator and official batch results portal for DCS UBIT with Supabase RLS privacy controls.';
+                tech = 'React 19, TypeScript, Tailwind CSS, Supabase, Vite';
+                file = '/projects/ubit-gpa-calculator.html';
+            } else if (pName === 'wc-sim' || pName === 'wc-simulator') {
+                desc = 'FIFA World Cup Knockout Stage simulator built in procedural C++ and Raylib with binary bracket trees.';
+                tech = 'C++, Raylib, Binary Trees, MSYS2';
+                file = '/projects/wc-simulator.html';
             } else {
-                appendHistory(`<p class="t-line t-out t-visible" style="color: #f87171;">Project '${escHtml(pName)}' not found. Available: asaaniyat, legalease, pollpulse, mogscope, devpulse.</p>`);
+                appendHistory(`<p class="t-line t-out t-visible" style="color: #f87171;">Project '${escHtml(pName)}' not found. Available: asaaniyat, legalease, pollpulse, mogscope, devpulse, ubit-gpa, wc-sim.</p>`);
                 return;
             }
 
