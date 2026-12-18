@@ -549,11 +549,16 @@ section:not(#hero) .section-header .section-desc {
     transform: translate3d(-5px, 4px, 0) rotate(0.28deg);
     box-shadow: 5px 5px 0px #6366F1, inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
+  #projects.in-view .case-study-card:nth-child(4),
+  #projects .case-study-card.s-child:nth-child(4) {
+    transform: translate3d(5px, 4px, 0) rotate(-0.26deg);
+    box-shadow: -5px 5px 0px #F59E0B, inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
   #projects .case-study-card:hover {
     transform: translate3d(0, -3px, 0) rotate(0deg) !important;
   }
   .stage-projects .compact-projects-wrap {
-    transform: translate3d(5px, 4px, 0) rotate(-0.26deg);
+    transform: none;
   }
   .stage-projects .compact-projects-wrap:hover {
     transform: translate3d(0, -2px, 0) rotate(0deg);

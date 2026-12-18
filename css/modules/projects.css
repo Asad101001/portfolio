@@ -382,9 +382,12 @@
   padding: 2px 8px;
   box-shadow: 2px 2px 0px #F59E0B;
 }
+.cs-img-wrap.proj-wip-showcase,
 .proj-wip-showcase {
   height: auto !important;
+  aspect-ratio: 2 / 1;
   max-height: 460px;
+  border-radius: 0px !important;
 }
 
 .cp-row:hover {
@@ -485,8 +488,12 @@
     border-bottom: none;
   }
   .cs-wip-tape-banner {
-    font-size: 0.6rem;
-    padding: 4px 10px;
+    max-width: 92%;
+    font-size: 0.56rem;
+    padding: 4px 8px;
+    letter-spacing: 0.06em;
+    text-align: center;
+    white-space: normal;
   }
 }
 
@@ -1108,8 +1115,29 @@ body.project-body .proj-preview-tile img {
     padding-bottom: 36px;
   }
   .proj-hero-banner {
-    padding: 20px 18px;
-    box-shadow: 4px 4px 0px #F59E0B;
+    padding: 20px 16px;
+    border-radius: 0px;
+    box-shadow: 3px 3px 0px #F59E0B;
+  }
+  .proj-hero-top {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .proj-hero-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .proj-hero-actions a {
+    flex: 1 1 auto;
+    justify-content: center;
+    text-align: center;
+  }
+  body.project-body .proj-card {
+    padding: 18px 16px;
+    border-radius: 0px;
+  }
+  body.project-body .proj-card code {
+    word-break: break-word;
   }
   .showcase-ui-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1123,6 +1151,8 @@ body.project-body .proj-preview-tile img {
   .proj-pager {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
+    padding: 12px 14px;
+    border-radius: 0px;
   }
   .proj-pager-center {
     grid-column: 1 / -1;

@@ -103,7 +103,7 @@
     background: #FFFFFF !important;
     border: 1.5px solid #121212 !important;
     box-shadow: 3px 3px 0px #F59E0B !important;
-    border-radius: 10px !important;
+    border-radius: 0px !important;
     color: #121212 !important;
     z-index: 999 !important;
     display: flex !important;
@@ -468,7 +468,7 @@
     flex-direction: column !important;
     padding: 12px !important;
     gap: 12px !important;
-    border-radius: 12px !important;
+    border-radius: 0px !important;
     box-shadow: 3px 3px 0px #F59E0B !important;
   }
   .case-study-card.reverse .cs-img-col {
@@ -483,7 +483,12 @@
   }
   .cs-img-wrap {
     height: 155px !important;
-    border-radius: 8px !important;
+    border-radius: 0px !important;
+  }
+  .cs-img-wrap.proj-wip-showcase {
+    height: auto !important;
+    aspect-ratio: 2 / 1;
+    max-height: 460px;
   }
   .cs-img {
     height: 100% !important;
@@ -589,7 +594,7 @@
   }
   .about-col, .skills-col {
     padding: 12px !important;
-    border-radius: 12px !important;
+    border-radius: 0px !important;
     box-shadow: 3px 3px 0px #F59E0B !important;
   }
   .about-col-title {
@@ -633,7 +638,7 @@
   }
   .github-widget {
     margin-top: 12px !important;
-    border-radius: 10px !important;
+    border-radius: 0px !important;
     box-shadow: 3px 3px 0px #F59E0B !important;
   }
   .github-widget-header {
@@ -689,7 +694,7 @@
   }
   .arsenal-domain {
     padding: 10px 12px !important;
-    border-radius: 10px !important;
+    border-radius: 0px !important;
     margin-bottom: 10px !important;
     box-shadow: 2.5px 2.5px 0px #F59E0B !important;
   }
@@ -728,7 +733,7 @@
   /* ── Credentials (Mobile Scale) ─────────────────────────── */
   .credentials-table-wrap {
     padding: 8px !important;
-    border-radius: 10px !important;
+    border-radius: 0px !important;
     box-shadow: 3px 3px 0px #F59E0B !important;
     overflow-x: hidden !important;
   }
@@ -784,7 +789,7 @@
   }
   .edu-stair-card {
     padding: 10px 12px !important;
-    border-radius: 10px !important;
+    border-radius: 0px !important;
     box-shadow: 3px 3px 0px #F59E0B !important;
   }
   .edu-card-top {
@@ -819,7 +824,7 @@
   }
   .edu-focus-strip {
     padding: 14px 14px !important;
-    border-radius: 12px !important;
+    border-radius: 0px !important;
     margin-top: 16px !important;
     margin-left: 28px !important;
     width: calc(100% - 28px) !important;
@@ -862,7 +867,7 @@
   }
   .social-platform-card {
     padding: 6px 10px !important;
-    border-radius: 8px !important;
+    border-radius: 0px !important;
     gap: 6px !important;
   }
   .spc-icon svg, .spc-icon i {
@@ -887,7 +892,7 @@
   }
   #spotify-widget {
     padding: 14px 16px !important;
-    border-radius: 14px !important;
+    border-radius: 0px !important;
     min-height: 400px !important;
   }
   #spotify-widget .spotify-art-expanded {
@@ -914,7 +919,7 @@
   }
   .lastfm-widget {
     padding: 12px 14px !important;
-    border-radius: 12px !important;
+    border-radius: 0px !important;
   }
   .lastfm-tracks {
     grid-template-columns: 1fr !important;
@@ -953,7 +958,7 @@
   }
   .x-feed-card {
     padding: 10px 12px !important;
-    border-radius: 10px !important;
+    border-radius: 0px !important;
   }
   .x-feed-header {
     font-size: 0.7rem !important;
@@ -1665,7 +1670,7 @@
   .x-quoted-card {
     padding: 10px !important;
     margin-top: 8px !important;
-    border-radius: 10px !important;
+    border-radius: 0px !important;
   }
   .x-quoted-text {
     font-size: 0.78rem !important;
