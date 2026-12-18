@@ -339,11 +339,12 @@ section:not(#hero) .view-all-link:hover {
   /* ── Selected Work (#projects): 4 Project Blocks modeled around Centered Constellation (Non-Sticky) ─ */
   .stage-projects {
     grid-template-columns: minmax(0, 1fr) clamp(205px, 18.5vw, 265px) minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
+    grid-template-rows: auto auto auto auto;
     grid-template-areas:
       "header header header"
       "cs1    visual cs2"
-      "cs3    visual more";
+      "cs3    visual cs4"
+      "more   more   more";
     gap: 26px 24px;
     align-items: stretch;
   }
@@ -354,21 +355,24 @@ section:not(#hero) .view-all-link:hover {
   .stage-projects .case-study-card:nth-child(1) { grid-area: cs1; }
   .stage-projects .case-study-card:nth-child(2) { grid-area: cs2; }
   .stage-projects .case-study-card:nth-child(3) { grid-area: cs3; }
+  .stage-projects .case-study-card:nth-child(4) { grid-area: cs4; }
   .stage-projects .compact-projects-wrap {
     grid-area: more;
-    margin-top: 0;
-    align-self: center;
+    margin-top: 8px;
+    align-self: stretch;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
   }
   .stage-projects .compact-projects-table {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .stage-projects .compact-projects-table .cp-row {
-    grid-template-columns: 1fr;
-    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
     padding: 18px 20px;
   }
   .stage-projects > .stage-visual {

@@ -295,6 +295,8 @@
 }
 
 .compact-projects-table {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border-radius: 0px;
   border: 1.5px solid var(--border, rgba(18, 18, 18, 0.12));
   box-shadow: 3px 3px 0px rgba(245, 158, 11, 0.2);
@@ -303,17 +305,86 @@
 }
 
 .cp-row {
-  display: grid;
-  grid-template-columns: 1.3fr 1.1fr auto;
-  gap: 20px;
-  align-items: center;
-  padding: 18px 24px;
-  border-bottom: 1px solid var(--border, rgba(18, 18, 18, 0.10));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 20px;
+  border-right: 1px solid var(--border, rgba(18, 18, 18, 0.10));
+  border-bottom: none;
   transition: background 0.2s ease;
 }
 
 .cp-row:last-child {
-  border-bottom: none;
+  border-right: none;
+}
+
+/* WIP / Greyed-out + Yellow Caution Tape styling for Retenera */
+.cs-img-wip {
+  position: relative;
+  border: 2px solid #121212 !important;
+  background: #E5E4DF;
+}
+.cs-img-greyed {
+  filter: grayscale(100%) contrast(0.92) brightness(0.88) !important;
+  opacity: 0.85;
+}
+.cs-wip-tape {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12px;
+  z-index: 3;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -45deg,
+    #F59E0B 0px,
+    #F59E0B 10px,
+    #121212 10px,
+    #121212 20px
+  );
+  border-top: 1px solid #121212;
+  border-bottom: 1px solid #121212;
+}
+.cs-wip-tape--top {
+  top: 0;
+}
+.cs-wip-tape--bottom {
+  bottom: 0;
+}
+.cs-wip-tape-banner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  z-index: 4;
+  pointer-events: none;
+  background: #F59E0B;
+  color: #121212;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 5px 14px;
+  border: 1.5px solid #121212;
+  box-shadow: 3px 3px 0px #121212;
+  white-space: nowrap;
+}
+.cs-wip-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #121212;
+  background: #FDE68A;
+  border: 1.5px solid #D97706;
+  padding: 2px 8px;
+  box-shadow: 2px 2px 0px #F59E0B;
+}
+.proj-wip-showcase {
+  height: auto !important;
+  max-height: 460px;
 }
 
 .cp-row:hover {
@@ -364,6 +435,21 @@
   flex-wrap: wrap;
 }
 
+@media (max-width: 959px) {
+  .compact-projects-table {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cp-row {
+    border-bottom: 1px solid var(--border, rgba(18, 18, 18, 0.10));
+  }
+  .cp-row:nth-child(2n) {
+    border-right: none;
+  }
+  .cp-row:nth-last-child(-n+2) {
+    border-bottom: none;
+  }
+}
+
 @media (max-width: 768px) {
   .case-study-card,
   .case-study-card.reverse {
@@ -380,10 +466,27 @@
   .case-study-card.reverse .cs-img-col {
     order: 1;
   }
-  .cp-row {
+}
+
+@media (max-width: 639px) {
+  .compact-projects-table {
     grid-template-columns: 1fr;
+  }
+  .cp-row {
+    border-right: none;
+    border-bottom: 1px solid var(--border, rgba(18, 18, 18, 0.10));
     gap: 12px;
     padding: 16px;
+  }
+  .cp-row:nth-last-child(-n+2) {
+    border-bottom: 1px solid var(--border, rgba(18, 18, 18, 0.10));
+  }
+  .cp-row:last-child {
+    border-bottom: none;
+  }
+  .cs-wip-tape-banner {
+    font-size: 0.6rem;
+    padding: 4px 10px;
   }
 }
 

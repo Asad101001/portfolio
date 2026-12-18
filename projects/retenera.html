@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Retenera — Event-Driven Autonomous Study Engine | Muhammad Asad Khan</title>
+    <meta name="description" content="Retenera — Event-driven autonomous study engine transforming lecture PDFs and notes into searchable evidence, concept graphs, SM-2 spaced-repetition reviews, and bounded agentic study plans." />
+    <meta name="author" content="Muhammad Asad Khan" />
+    <meta name="keywords" content="Retenera, Study Engine, FastAPI, LangGraph, pgvector, Redis Streams, SM-2, RAG, NLI Entailment, Muhammad Asad, Muhammad Asad Khan, UBIT" />
+    <link rel="canonical" href="https://muhammadasad-portfolio.vercel.app/projects/retenera.html" />
+    <meta property="og:title" content="Retenera — Event-Driven Autonomous Study Engine | Muhammad Asad Khan" />
+    <meta property="og:description" content="Event-driven autonomous study engine built with FastAPI, PostgreSQL + pgvector, Redis Streams, LangGraph, and local NLI entailment verification." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://muhammadasad-portfolio.vercel.app/projects/retenera.html" />
+    <meta property="og:image" content="https://muhammadasad-portfolio.vercel.app/images/projects/retenera/retenera.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Retenera — Event-Driven Autonomous Study Engine | Muhammad Asad Khan" />
+    <meta name="twitter:description" content="Event-driven autonomous study engine turning lecture PDFs into grounded quizzes, concept graphs, and SM-2 study plans." />
+    <meta name="twitter:image" content="https://muhammadasad-portfolio.vercel.app/images/projects/retenera/retenera.svg" />
+    <meta name="theme-color" content="#F7F6F3" />
+
+    <!-- JSON-LD Breadcrumbs & Software Application Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://muhammadasad-portfolio.vercel.app/" },
+            { "@type": "ListItem", "position": 2, "name": "Projects", "item": "https://muhammadasad-portfolio.vercel.app/#projects" },
+            { "@type": "ListItem", "position": 3, "name": "Retenera", "item": "https://muhammadasad-portfolio.vercel.app/projects/retenera.html" }
+          ]
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "Retenera",
+          "operatingSystem": "Linux / Docker",
+          "applicationCategory": "EducationalApplication",
+          "description": "Event-driven autonomous study engine transforming lecture PDFs and notes into searchable evidence, concept graphs, spaced-repetition reviews, and bounded agentic study plans.",
+          "author": {
+            "@type": "Person",
+            "name": "Muhammad Asad Khan",
+            "affiliation": "UBIT, University of Karachi",
+            "url": "https://muhammadasad-portfolio.vercel.app/"
+          }
+        }
+      ]
+    }
+    </script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23121212'/><path d='M25 30 L50 50 L25 70 M52 70 L75 70' stroke='%23F59E0B' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" /></noscript>
+    <link rel="preload" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" /></noscript>
+    <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="project-body">
+    <nav>
+        <div class="nav-inner">
+            <a href="/#projects" class="submodule-return">&larr; Back to Work</a>
+            <div class="proj-nav-meta">
+                <span class="desktop-only">Muhammad Asad Khan</span>
+                <span class="proj-nav-pill">04 / 08</span>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main-content" class="proj-main">
+        <header class="proj-hero-banner">
+            <div class="proj-hero-top">
+                <span class="proj-kicker">[ 04 // FEATURED_PROJECT &middot; IN_PROGRESS ]</span>
+                <span class="cs-wip-badge">IN PROGRESS</span>
+            </div>
+            <h1 class="proj-hero-title">Retenera</h1>
+            <p class="proj-hero-sub">Turn Material into Mastery &mdash; Event-Driven Autonomous Study Engine</p>
+            <p class="proj-hero-lead">
+                An actively hardened, event-driven study monorepo that transforms lecture PDFs and notes into searchable pgvector evidence, concept graphs, SM-2 spaced-repetition reviews, and bounded LangGraph study plans with local NLI entailment verification.
+            </p>
+            <div class="proj-hero-actions">
+                <a href="https://github.com/Asad101001/retenera" target="_blank" rel="noopener noreferrer" class="proj-btn-primary">
+                    GitHub Repository ↗
+                </a>
+                <a href="https://github.com/Asad101001/retenera/blob/main/docs/runbook/phase-8-hardening-and-disaster-recovery.md" target="_blank" rel="noopener noreferrer" class="proj-btn-secondary">
+                    Operations Runbook ↗
+                </a>
+            </div>
+        </header>
+
+        <section class="proj-showcase-panel" aria-label="Retenera Architecture Preview">
+            <div class="cs-img-wrap cs-img-wip proj-wip-showcase">
+                <img src="/images/projects/retenera/retenera.svg" alt="Retenera Event-Driven Study Engine Preview" class="proj-main-shot cs-img-greyed" width="900" height="450" loading="eager" decoding="async" />
+                <div class="cs-wip-tape cs-wip-tape--top" aria-hidden="true"></div>
+                <div class="cs-wip-tape cs-wip-tape--bottom" aria-hidden="true"></div>
+                <div class="cs-wip-tape-banner" aria-hidden="true">IN PROGRESS // ACTIVE HARDENING</div>
+            </div>
+        </section>
+
+        <div class="proj-content-grid">
+            <article class="proj-card">
+                <span class="proj-card-eyebrow">Philosophy &amp; Scope</span>
+                <h2>LLM Last, Events First</h2>
+                <p>
+                    Collecting lecture slides is not the same as retaining them. Retenera bridges ingestion and long-term mastery with deterministic pipelines first: PDF extraction, chunking, hybrid retrieval, SM-2 scheduling, and candidate generation run without requiring hosted LLM keys.
+                </p>
+                <p style="margin-top: 12px;">
+                    Currently scoped as an actively hardened single-user engineering system (<code>DEFAULT_USER_ID</code>) with fail-closed <code>N8N_HMAC_SECRET</code> webhook verification and strict grounded-only review gating.
+                </p>
+            </article>
+
+            <article class="proj-card proj-card-indigo">
+                <span class="proj-card-eyebrow">Safety &amp; Verification</span>
+                <h2>Grounded Agentic Architecture</h2>
+                <ul class="feature-list">
+                    <li><span><strong>Source Overlap + Local NLI Gate:</strong> LLM-authored concepts and quiz answers must pass source-overlap checks and local NLI entailment verification before being marked grounded.</span></li>
+                    <li><span><strong>Closed Typed Action Space:</strong> The LangGraph planner only proposes <code>review_concept</code>, <code>generate_quiz</code>, <code>schedule_session</code>, and <code>request_material</code> with Tier 0 / Tier 1 approval gating.</span></li>
+                    <li><span><strong>Transactional Outbox &amp; Relay:</strong> State transitions and outbox events share an ACID PostgreSQL transaction, relayed to Redis Streams with <code>processed_events</code> idempotency.</span></li>
+                    <li><span><strong>Stage-Safe DLQ Replay:</strong> Failed documents record <code>dlq_event_type</code> so recovery resumes only the failed stage (<code>UPLOADED &rarr; EXTRACTED &rarr; CHUNKED &rarr; EMBEDDED</code>).</span></li>
+                </ul>
+            </article>
+
+            <article class="proj-card proj-card-full">
+                <span class="proj-card-eyebrow">Architecture</span>
+                <h2>Event-Driven Ingestion &amp; Learning Pipeline</h2>
+                <p>
+                    Microservices communicate asynchronously over PostgreSQL outbox tables and Redis Streams consumer groups, pairing a local ML service (embeddings + cross-encoder reranking + NLI) with Postgres full-text search fallback:
+                </p>
+
+                <div class="mermaid-container">
+                    <pre class="mermaid">
+flowchart LR
+    A["PDF Upload"] --> B["PostgreSQL + MinIO"]
+    B --> C["Transactional Outbox"]
+    C --> D["Outbox Relay"]
+    D --> E["Redis Streams"]
+    E --> F["Ingest Worker"]
+    F --> G["Local ML Service"]
+    F --> H["Chunks + pgvector"]
+    H --> I["Analysis Worker"]
+    I --> J["Concepts + Grounded Quizzes"]
+    J --> K["Learning API + SM-2"]
+    K --> L["Bounded LangGraph Planner"]
+                    </pre>
+                </div>
+
+                <h3 class="proj-sub-heading">Technology Stack</h3>
+                <div class="proj-tags">
+                    <span class="acard" style="--ac:#3776AB;--ag:rgba(55,118,171,0.16)">
+                        <span class="acard-icon"><i class="devicon-python-plain colored"></i></span>
+                        <span class="acard-name">Python</span>
+                    </span>
+                    <span class="acard" style="--ac:#009688;--ag:rgba(0,150,136,0.16)">
+                        <span class="acard-icon"><i class="devicon-fastapi-plain colored"></i></span>
+                        <span class="acard-name">FastAPI</span>
+                    </span>
+                    <span class="acard" style="--ac:#4169E1;--ag:rgba(65,105,225,0.16)">
+                        <span class="acard-icon"><i class="devicon-postgresql-plain colored"></i></span>
+                        <span class="acard-name">pgvector</span>
+                    </span>
+                    <span class="acard" style="--ac:#DC382D;--ag:rgba(220,56,45,0.16)">
+                        <span class="acard-icon"><i class="devicon-redis-plain colored"></i></span>
+                        <span class="acard-name">Redis Streams</span>
+                    </span>
+                    <span class="acard" style="--ac:#F59E0B;--ag:rgba(245,158,11,0.18)">
+                        <span class="acard-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="#D97706" width="14" height="14"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>
+                        <span class="acard-name">LangGraph</span>
+                    </span>
+                    <span class="acard" style="--ac:#2496ED;--ag:rgba(36,150,237,0.16)">
+                        <span class="acard-icon"><i class="devicon-docker-plain colored"></i></span>
+                        <span class="acard-name">Docker Compose</span>
+                    </span>
+                </div>
+
+                <h3 class="proj-sub-heading">Core Engineering Challenges</h3>
+                <ul class="feature-list">
+                    <li><span><strong>At-Least-Once Idempotency &amp; Lease Recovery:</strong> Consumer groups deduplicate via <code>processed_events</code> and guarded DB transitions, while outbound webhook relays use lease tokens and <code>x-idempotency-key</code> headers.</span></li>
+                    <li><span><strong>Zero-Hallucination Quiz Gating:</strong> Legacy or unverified cards are blocked from review queues (returning HTTP <code>409</code> on stale sessions), falling back to source-sentence cloze or abstaining if entailment cannot be proven.</span></li>
+                </ul>
+            </article>
+        </div>
+
+        <div class="proj-pager" role="navigation" aria-label="Project navigation">
+            <a href="/projects/pollpulse.html" class="proj-pager-link">
+                <span class="proj-pager-dir">&larr; Previous Project</span>
+                <span class="proj-pager-name">PollPulse</span>
+            </a>
+            <a href="/#projects" class="proj-pager-center">All Projects</a>
+            <a href="/projects/mogscope.html" class="proj-pager-link is-next">
+                <span class="proj-pager-dir">Next Project &rarr;</span>
+                <span class="proj-pager-name">Mogscope</span>
+            </a>
+        </div>
+    </main>
+
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#FFFBEB',
+                primaryBorderColor: '#D97706',
+                primaryTextColor: '#121212',
+                secondaryColor: '#EEF2FF',
+                secondaryBorderColor: '#4F46E5',
+                secondaryTextColor: '#121212',
+                tertiaryColor: '#F7F6F3',
+                lineColor: '#4F46E5',
+                textColor: '#121212',
+                actorBkg: '#FFFBEB',
+                actorBorder: '#D97706',
+                actorTextColor: '#121212',
+                signalColor: '#121212',
+                signalTextColor: '#121212',
+                fontFamily: '"Plus Jakarta Sans", -apple-system, sans-serif',
+                fontSize: '13px',
+                mainBkg: '#FFFFFF'
+            }
+        });
+        document.fonts.ready.then(() => mermaid.run());
+    </script>
+    <script type="module" src="../js/projects.js"></script>
+</body>
+</html>

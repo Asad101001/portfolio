@@ -336,6 +336,7 @@ function bootTerminal() {
                         <span style="color:#22c55e; font-weight:bold;">asaaniyat</span> <span>Voice-First AI Marketplace for Local Trades</span>
                         <span style="color:#22c55e; font-weight:bold;">legalease</span> <span>AI Legal Analyzer, Urdu Summaries &amp; RAG Chat</span>
                         <span style="color:#22c55e; font-weight:bold;">pollpulse</span> <span>Real-Time AWS Polling &amp; Analytics Platform</span>
+                        <span style="color:#22c55e; font-weight:bold;">retenera</span>  <span>Event-Driven Autonomous Study Engine (In Progress)</span>
                         <span style="color:#22c55e; font-weight:bold;">mogscope</span>  <span>68-Point Facial Landmark &amp; AI Analyzer</span>
                         <span style="color:#22c55e; font-weight:bold;">devpulse</span>  <span>Git Telemetry &amp; Developer Workload Analyzer</span>
                         <span style="color:#22c55e; font-weight:bold;">ubit-gpa</span>  <span>UBIT GPA Calculator &amp; Academic Results Portal</span>
@@ -348,7 +349,7 @@ function bootTerminal() {
 
         function printProjectDetails(args) {
             if (!args || args.length === 0) {
-                appendHistory(`<p class="t-line t-out t-visible" style="color: #f87171;">Error: Please specify a project name. Usage: project [asaaniyat|legalease|pollpulse|mogscope|devpulse|ubit-gpa|wc-sim]</p>`);
+                appendHistory(`<p class="t-line t-out t-visible" style="color: #f87171;">Error: Please specify a project name. Usage: project [asaaniyat|legalease|pollpulse|retenera|mogscope|devpulse|ubit-gpa|wc-sim]</p>`);
                 return;
             }
 
@@ -377,6 +378,10 @@ function bootTerminal() {
                 desc = 'Real-time polling platform deployed on AWS VPC, EC2, and RDS MySQL with Chart.js analytics and streaks.';
                 tech = 'Node.js, Express, AWS (VPC/EC2/RDS), MySQL, Chart.js';
                 file = '/projects/pollpulse.html';
+            } else if (pName === 'retenera') {
+                desc = 'Event-driven autonomous study engine turning lecture PDFs into pgvector evidence, SM-2 reviews, and NLI-grounded LangGraph plans.';
+                tech = 'Python, FastAPI, pgvector, Redis Streams, LangGraph';
+                file = '/projects/retenera.html';
             } else if (pName === 'ubit-gpa' || pName === 'ubit-gpa-calculator') {
                 desc = 'Neo-brutalist GPA calculator and official batch results portal for DCS UBIT with Supabase RLS privacy controls.';
                 tech = 'React 19, TypeScript, Tailwind CSS, Supabase, Vite';
@@ -386,7 +391,7 @@ function bootTerminal() {
                 tech = 'C++, Raylib, Binary Trees, MSYS2';
                 file = '/projects/wc-simulator.html';
             } else {
-                appendHistory(`<p class="t-line t-out t-visible" style="color: #f87171;">Project '${escHtml(pName)}' not found. Available: asaaniyat, legalease, pollpulse, mogscope, devpulse, ubit-gpa, wc-sim.</p>`);
+                appendHistory(`<p class="t-line t-out t-visible" style="color: #f87171;">Project '${escHtml(pName)}' not found. Available: asaaniyat, legalease, pollpulse, retenera, mogscope, devpulse, ubit-gpa, wc-sim.</p>`);
                 return;
             }
 
