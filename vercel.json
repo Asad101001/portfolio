@@ -81,7 +81,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "upgrade-insecure-requests; default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; media-src 'self' https:; connect-src 'self' https://api.github.com https://ws.audioscrobbler.com https://api.open-meteo.com https://api.rss2json.com https://github-contributions-api.jogruber.de https://itunes.apple.com https://www.thesportsdb.com https://tvmaze.com https://api.tvmaze.com https://site.api.espn.com https://a.espncdn.com https://api.spotify.com https://accounts.spotify.com https://en.wikipedia.org https://upload.wikimedia.org https://openlibrary.org https://api.allorigins.win https://api.codetabs.com https://translate.googleapis.com https://api.fxtwitter.com https://pbs.twimg.com https://unavatar.io; frame-ancestors 'none';"
+          "value": "upgrade-insecure-requests; default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; media-src 'self' https:; connect-src 'self' https://api.github.com https://api.open-meteo.com https://api.rss2json.com https://github-contributions-api.jogruber.de https://itunes.apple.com https://www.thesportsdb.com https://tvmaze.com https://api.tvmaze.com https://site.api.espn.com https://a.espncdn.com https://api.spotify.com https://accounts.spotify.com https://en.wikipedia.org https://upload.wikimedia.org https://openlibrary.org https://api.allorigins.win https://api.codetabs.com https://translate.googleapis.com https://api.fxtwitter.com https://pbs.twimg.com https://unavatar.io; frame-ancestors 'none';"
         },
         {
           "key": "X-Frame-Options",
@@ -108,12 +108,6 @@
           "value": "camera=(), microphone=(), geolocation=()"
         }
       ]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/((?!api/|assets/|images/|css/|js/|certs/|projects/|.*\\.).*)",
-      "destination": "/404.html"
     }
   ]
 }

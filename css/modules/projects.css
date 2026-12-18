@@ -305,14 +305,20 @@
 }
 
 .cp-row {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
   padding: 20px 20px;
   border-right: 1px solid var(--border, rgba(18, 18, 18, 0.10));
+  border-top: 3px solid transparent;
   border-bottom: none;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, border-top-color 0.2s ease;
+}
+
+.cp-row:hover {
+  border-top-color: #F59E0B;
 }
 
 .cp-row:last-child {
@@ -388,6 +394,7 @@
   aspect-ratio: 2 / 1;
   max-height: 460px;
   border-radius: 0px !important;
+  box-shadow: 5px 5px 0px #F59E0B;
 }
 
 .cp-row:hover {
@@ -436,6 +443,9 @@
   gap: 8px;
   align-items: center;
   flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border, rgba(18, 18, 18, 0.12));
 }
 
 @media (max-width: 959px) {
@@ -1159,4 +1169,28 @@ body.project-body .proj-preview-tile img {
     grid-row: 1;
     text-align: center;
   }
+}
+
+/* ── Editorial Selection & Accessible Focus Polish ───────────── */
+::selection {
+  background: #FDE68A;
+  color: #121212;
+}
+
+body.project-body {
+  scroll-behavior: smooth;
+}
+
+.proj-link-demo:focus-visible,
+.proj-link-code:focus-visible,
+.proj-btn-primary:focus-visible,
+.proj-btn-secondary:focus-visible,
+.proj-pager-link:focus-visible,
+.proj-pager-center:focus-visible {
+  outline: 2px solid #F59E0B;
+  outline-offset: 2px;
+}
+
+.compact-projects-table {
+  border-top: 3px solid #121212;
 }
