@@ -678,3 +678,13 @@
     height: 14px !important;
   }
 }
+
+/* Breathing room so scrollbar and right border never crowd X feed cards */
+#twitter-widget,
+.twitter-widget {
+    padding-right: 22px !important;
+}
+#twitter-widget .x-post-container,
+.twitter-widget .x-post-container {
+    margin-right: 2px;
+}

@@ -675,7 +675,9 @@ export default async function handler(req, res) {
     return res.status(200).json(cached.payload);
   }
 
+  const customRss = process.env.X_RSS_FEED_URL ? [process.env.X_RSS_FEED_URL.trim()] : [];
   const rssUrls = [
+    ...customRss,
     ...RSSHUB_INSTANCES.map(b => `${b}${username}/readable=1`),
     ...RSSHUB_INSTANCES.map(b => `${b}${username}`),
     ...NITTER_INSTANCES.map(h => `${h}/${username}/rss`),
@@ -717,24 +719,22 @@ export default async function handler(req, res) {
     items = items.filter(isCleanPost);
   }
 
-  // Blend verified RTs when unauthenticated RSSHub/Syndication omits Retweets
-  if (!items.some(i => i.isRetweet)) {
+  // Only fall back to hardcoded verified RTs when no live items came back at all
+  if (items.length === 0) {
     const validRts = (rtHydrated || []).filter(i => i && isCleanPost(i));
     if (validRts.length > 0) {
-      items = [...validRts, ...items];
+      items = [...validRts];
     }
   }
 
   let payload;
   if (items.length > 0) {
-    // Interleave cleanly so top RT AND top Quote Tweet both appear
-    const rts = items.filter(i => i.isRetweet);
-    const qts = items.filter(i => !i.isRetweet && i.quote);
-    const others = items.filter(i => !i.isRetweet && !i.quote);
-    const ordered = [];
-    if (rts[0]) ordered.push(rts[0]);
-    if (qts[0]) ordered.push(qts[0]);
-    ordered.push(...rts.slice(1), ...qts.slice(1), ...others);
+    // Sort strictly newest-first by pubDate descending
+    const ordered = [...items].sort((a, b) => {
+      const ta = a.pubDate ? new Date(a.pubDate).getTime() : 0;
+      const tb = b.pubDate ? new Date(b.pubDate).getTime() : 0;
+      return tb - ta;
+    });
     const deduped = [];
     const seenLinks = new Set();
     for (const it of ordered) {
@@ -751,7 +751,7 @@ export default async function handler(req, res) {
     if (hasLiveTimeline) {
       lastKnownGood.set(username, payload);
       memoryCache.set(username, { timestamp: Date.now(), payload });
-      res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=3600');
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
     } else {
       memoryCache.set(username, { timestamp: Date.now() - CACHE_TTL + 2 * 60 * 1000, payload });
       res.setHeader('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=300');

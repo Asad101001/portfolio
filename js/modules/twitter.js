@@ -89,7 +89,32 @@ import { CONFIG, escHtml } from './config.js';
         if (diff < 3600) return Math.floor(diff / 60) + 'm';
         if (diff < 86400) return Math.floor(diff / 3600) + 'h';
         if (diff < 604800) return Math.floor(diff / 86400) + 'd';
-        return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const d = new Date(dateStr);
+        const sameYear = d.getFullYear() === new Date().getFullYear();
+        return d.toLocaleDateString('en-US', sameYear
+            ? { month: 'short', day: 'numeric' }
+            : { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function isLikelyNonEnglish(str) {
+        if (!str) return false;
+        const stripped = str.replace(/https?:\/\/\S+|@\w+|#\w+/g, '').trim();
+        if (!stripped) return false;
+        // Non-Latin scripts (Arabic/Urdu, Cyrillic, Devanagari, CJK, Korean, etc.)
+        if (/[\u0400-\u04FF\u0600-\u06FF\u0900-\u097F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/.test(stripped)) return true;
+        // High ratio of accented Latin characters (Spanish, Portuguese, French, etc.)
+        const letters = stripped.match(/[a-zA-Z\u00C0-\u024F]/g) || [];
+        if (letters.length === 0) return false;
+        const accented = stripped.match(/[\u00C0-\u024F]/g) || [];
+        return (accented.length / letters.length) >= 0.04;
+    }
+
+    function stripRawStatusUrls(str) {
+        if (!str) return '';
+        return str
+            .replace(/\s*(?:https?:\/\/)?(?:www\.)?(?:x|twitter)\.com\/[^\s]+\/status\/[^\s…]*[…]?/gi, '')
+            .replace(/\s*https?:\/\/t\.co\/\w+/gi, '')
+            .trim();
     }
 
     function cleanAndDecode(str) {
@@ -314,7 +339,7 @@ import { CONFIG, escHtml } from './config.js';
                             <span class="x-quoted-handle">@${qAuthor}</span>
                             ${quoteData.pubDate ? `<span class="x-dot">·</span><time class="x-quoted-time">${timeAgo(quoteData.pubDate)}</time>` : ''}
                         </div>
-                        <p class="x-quoted-text">${formatTweetText(qClean)}</p>
+                        <p class="x-quoted-text">${formatTweetText(stripRawStatusUrls(qClean))}</p>
                         ${quoteData.mediaUrl ? `<div class="x-quoted-media"><img src="${quoteData.mediaUrl}" alt="Quoted media" loading="lazy" referrerpolicy="no-referrer" width="500" height="280" onerror="this.parentElement.style.display='none'"></div>` : ''}
                     </div>`;
             }
@@ -375,7 +400,7 @@ import { CONFIG, escHtml } from './config.js';
                 </div>
                 <div class="x-post-body">
                     ${rawClean ? `<p class="x-post-text">${formatTweetText(rawClean)}</p>` : ''}
-                    ${rawClean ? `
+                    ${rawClean && ((item.lang && item.lang !== 'en') || isLikelyNonEnglish(rawClean)) ? `
                     <div class="x-translate-wrap" style="margin:4px 0 6px 0;">
                         <button type="button" class="x-translate-btn" style="background:none;border:none;color:#B45309;font-size:0.73rem;cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:4px;opacity:0.85;font-weight:600;font-family:inherit;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.85'">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>
