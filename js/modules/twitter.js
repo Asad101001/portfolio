@@ -16,7 +16,10 @@ const TWITTER_ENABLED = false;
     function renderDisabledState() {
         container.innerHTML = `
             <div class="x-disabled-bar" role="status">
-                <p class="x-disabled-text">Tweets are unavailable right now.</p>
+                <div class="x-disabled-meta">
+                    <span class="x-disabled-dot" aria-hidden="true"></span>
+                    <p class="x-disabled-text"><strong>Feed paused</strong> &mdash; tweets are unavailable right now.</p>
+                </div>
                 <a href="https://x.com/${USER}" target="_blank" rel="noopener noreferrer" class="x-disabled-link">
                     Visit @${USER} ↗
                 </a>

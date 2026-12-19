@@ -875,3 +875,84 @@ body[data-scroll-dir="up"] .arsenal-domain.revisit-up {
     transition: none !important;
   }
 }
+
+/* ── Closing Bookend Separator (#closing-transition) ─────────── */
+.ct-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #121212;
+  border-top: 2px solid #F59E0B;
+  border-bottom: 1.5px solid rgba(245, 158, 11, 0.35);
+  padding: clamp(56px, 9vw, 96px) 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin-top: 32px;
+}
+.ct-grid-floor {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.ct-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.ct-kicker {
+  color: #FCD34D;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1.5px solid rgba(245, 158, 11, 0.55);
+}
+.ct-title {
+  color: #F7F6F3;
+}
+.ct-sub {
+  color: rgba(247, 246, 243, 0.76);
+}
+.ct-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.ct-pill {
+  text-decoration: none;
+  background: rgba(99, 102, 241, 0.18);
+  border: 1.5px solid rgba(165, 180, 252, 0.5);
+  color: #FCD34D;
+  padding: 7px 16px;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, color 0.18s ease;
+}
+.ct-pill:hover {
+  background: #F59E0B;
+  border-color: #F59E0B;
+  color: #121212;
+  transform: translateY(-2px);
+}
+.ct-pill-alt {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 7px 16px;
+  border-radius: 0px;
+  border: 1.5px solid #F59E0B;
+  background: #F59E0B;
+  color: #121212;
+  text-decoration: none;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
+}
+.ct-pill-alt:hover {
+  background: #FDE68A;
+  transform: translateY(-2px);
+}

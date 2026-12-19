@@ -343,7 +343,6 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
     var vh   = window.innerHeight || 800;
     var y    = window.scrollY || window.pageYOffset || 0;
     var maxY = Math.max(0, (document.documentElement.scrollHeight || 0) - vh);
-    var step = Math.round(vh * 0.88);
 
     var starts = [];
     sections.forEach(function(id) {
@@ -351,15 +350,17 @@ window.addEventListener('scroll', loadHeroMatrix, { passive: true, once: true })
       if (el) starts.push(Math.max(0, Math.round(el.getBoundingClientRect().top + y - 30)));
     });
 
+    // Determine current section index (last section whose top is at or above viewport top + tolerance)
+    var curIdx = 0;
+    for (var s = 0; s < starts.length; s++) {
+      if (starts[s] <= y + 40) curIdx = s;
+    }
+
     var target;
     if (down) {
-      var next = null;
-      for (var i = 0; i < starts.length; i++) { if (starts[i] > y + 8) { next = starts[i]; break; } }
-      target = Math.min(y + step, next === null ? maxY : next, maxY);
+      target = curIdx < starts.length - 1 ? Math.min(starts[curIdx + 1], maxY) : maxY;
     } else {
-      var prev = 0;
-      for (var k = starts.length - 1; k >= 0; k--) { if (starts[k] < y - 8) { prev = starts[k]; break; } }
-      target = Math.max(y - step, prev, 0);
+      target = curIdx > 0 ? Math.max(starts[curIdx - 1], 0) : 0;
     }
 
     if (Math.abs(target - y) < 2) return;
