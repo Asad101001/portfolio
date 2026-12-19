@@ -23,46 +23,48 @@
     return;
   }
 
-  // ── 1. Fast, Reversible 8-Tile Sticky Stage (#work-transition) ─
-  const stage = document.getElementById('work-transition');
-  const sticky = document.getElementById('wt-sticky');
-  const tiles = Array.from(document.querySelectorAll('#wt-tiles .wt-tile'));
-  const dirPill = document.getElementById('wt-dir-pill');
+  // ── 1. Fast, Reversible 8-Tile Sticky Stages (Chapter 01 & Chapter 02) ─
   const TILE_ORDER = [0, 7, 2, 5, 1, 6, 3, 4];
-
-  let wtInView = false;
   let wtRafPending = false;
-  let cachedScrollable = stage ? Math.max(1, stage.offsetHeight - window.innerHeight) : 1;
 
   function clamp01(v) {
     return v < 0 ? 0 : v > 1 ? 1 : v;
   }
 
-  function updateStickyStage() {
-    if (!stage || !sticky) return;
-    const rectTop = stage.getBoundingClientRect().top;
-    const p = clamp01(-rectTop / cachedScrollable);
+  const stageItems = Array.from(document.querySelectorAll('section.wt-stage')).map((stage) => ({
+    stage,
+    sticky: stage.querySelector('.wt-sticky'),
+    tiles: Array.from(stage.querySelectorAll('.wt-tile')),
+    dirPill: stage.querySelector('.wt-dir-pill'),
+    inView: false,
+    cachedScrollable: Math.max(1, stage.offsetHeight - window.innerHeight),
+  }));
 
-    sticky.classList.toggle('is-ink', p >= 0.24);
+  function updateStickyStage(item) {
+    if (!item.stage || !item.sticky) return;
+    const rectTop = item.stage.getBoundingClientRect().top;
+    const p = clamp01(-rectTop / item.cachedScrollable);
+
+    item.sticky.classList.toggle('is-ink', p >= 0.24);
     const floorP = clamp01((p - 0.34) / 0.34);
     const copyP = clamp01(p / 0.36);
-    sticky.style.setProperty('--wt-floor', floorP.toFixed(3));
-    sticky.style.setProperty('--wt-copy', copyP.toFixed(3));
+    item.sticky.style.setProperty('--wt-floor', floorP.toFixed(3));
+    item.sticky.style.setProperty('--wt-copy', copyP.toFixed(3));
 
-    if (dirPill) {
+    if (item.dirPill) {
       if (dir === 'up' && p > 0.02 && p < 0.96) {
-        dirPill.innerHTML = 'REWINDING &uarr;';
+        item.dirPill.innerHTML = 'REWINDING &uarr;';
       } else if (p >= 0.50) {
-        dirPill.innerHTML = 'EXPLORE &darr;';
+        item.dirPill.innerHTML = 'EXPLORE &darr;';
       } else {
-        dirPill.innerHTML = 'SCROLL &darr;';
+        item.dirPill.innerHTML = 'SCROLL &darr;';
       }
     }
 
     // Complete 8 modular GPU tiles swiftly between p = 0.02 and 0.52 (instant feel)
-    const count = tiles.length;
+    const count = item.tiles.length;
     for (let rank = 0; rank < count; rank++) {
-      const tile = tiles[TILE_ORDER[rank]];
+      const tile = item.tiles[TILE_ORDER[rank]];
       if (!tile) continue;
       const startP = 0.02 + (rank / count) * 0.28;
       const tP = clamp01((p - startP) / 0.22);
@@ -72,22 +74,28 @@
     }
   }
 
-  if (stage && 'IntersectionObserver' in window) {
+  if (stageItems.length > 0 && 'IntersectionObserver' in window) {
     const wtObs = new IntersectionObserver(
       (entries) => {
-        wtInView = entries[0].isIntersecting;
-        if (wtInView) updateStickyStage();
+        entries.forEach((entry) => {
+          const item = stageItems.find((s) => s.stage === entry.target);
+          if (!item) return;
+          item.inView = entry.isIntersecting;
+          if (item.inView) updateStickyStage(item);
+        });
       },
       { rootMargin: '120px 0px 120px 0px' }
     );
-    wtObs.observe(stage);
+    stageItems.forEach((item) => wtObs.observe(item.stage));
   }
 
   window.addEventListener(
     'resize',
     () => {
-      if (stage) cachedScrollable = Math.max(1, stage.offsetHeight - window.innerHeight);
-      if (wtInView) updateStickyStage();
+      stageItems.forEach((item) => {
+        item.cachedScrollable = Math.max(1, item.stage.offsetHeight - window.innerHeight);
+        if (item.inView) updateStickyStage(item);
+      });
     },
     { passive: true }
   );
@@ -108,9 +116,9 @@
         if (body.dataset.scrollDir !== dir) {
           body.dataset.scrollDir = dir;
         }
-        if (wtInView) {
-          updateStickyStage();
-        }
+        stageItems.forEach((item) => {
+          if (item.inView) updateStickyStage(item);
+        });
       });
     },
     { passive: true }

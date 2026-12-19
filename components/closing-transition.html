@@ -1,13 +1,28 @@
 <!-- ════════════════════════════════════════════════════════════════
-     CHAPTER 02 SEPARATOR BANNER (Education -> Connect & Beyond Code)
-     Matches the obsidian editorial aesthetic of CODE, TOOLS & CRAFT
+     MODULAR STICKY INTERLUDE (Chapter 02: Education -> Connect & Beyond Code)
+     components/closing-transition.html
+     Same fast 8-tile GPU modular morph as Chapter 01
      ════════════════════════════════════════════════════════════════ -->
-<section id="connect-transition" class="ct-stage" aria-label="Chapter 02: Connect and Beyond Code">
-    <div class="wt-grid-floor ct-grid-floor" aria-hidden="true"></div>
-    <div class="ct-inner">
-        <span class="wt-kicker ct-kicker">[ CHAPTER 02 // BEYOND_CODE ]</span>
-        <h2 class="wt-title ct-title">MUSIC, FOOTBALL &amp; SIGNAL</h2>
-        <p class="wt-sub ct-sub">Live listening, matchdays, watchlist, and ways to reach me.</p>
-        <a href="#contact" class="wt-dir-pill ct-pill" onclick="event.preventDefault(); document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });">SCROLL &darr;</a>
+<section id="connect-transition" class="wt-stage" aria-label="Chapter 02: Connect and Beyond Code">
+    <div class="wt-sticky" id="ct-sticky">
+        <div class="wt-tiles" id="ct-tiles" aria-hidden="true">
+            <div class="wt-tile" style="transform-origin: left top;"></div>
+            <div class="wt-tile" style="transform-origin: right top;"></div>
+            <div class="wt-tile wt-tile-accent" style="transform-origin: center top;"></div>
+            <div class="wt-tile" style="transform-origin: right center;"></div>
+            <div class="wt-tile wt-tile-accent" style="transform-origin: left center;"></div>
+            <div class="wt-tile" style="transform-origin: center bottom;"></div>
+            <div class="wt-tile" style="transform-origin: left bottom;"></div>
+            <div class="wt-tile" style="transform-origin: right bottom;"></div>
+        </div>
+
+        <div class="wt-grid-floor" aria-hidden="true"></div>
+
+        <div class="wt-copy" id="ct-copy">
+            <span class="wt-kicker">[ CHAPTER 02 // BEYOND_CODE ]</span>
+            <h2 class="wt-title">MUSIC, FOOTBALL &amp; SIGNAL</h2>
+            <p class="wt-sub">Live listening, matchdays, watchlist, and ways to reach me.</p>
+            <span class="wt-dir-pill" id="ct-dir-pill">SCROLL &darr;</span>
+        </div>
     </div>
 </section>
