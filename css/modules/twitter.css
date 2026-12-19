@@ -688,3 +688,61 @@
 .twitter-widget .x-post-container {
     margin-right: 2px;
 }
+
+/* Compact graceful fallback when X/Twitter feed is disabled */
+.x-disabled-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    box-sizing: border-box;
+    border: 1px dashed rgba(18, 18, 18, 0.2);
+    border-radius: 0px;
+    background: rgba(18, 18, 18, 0.02);
+}
+.x-disabled-text {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: rgba(18, 18, 18, 0.65);
+}
+.x-disabled-link {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    color: #121212;
+    background: #FDE68A;
+    border: 1.5px solid #121212;
+    border-radius: 0px;
+    box-shadow: 2px 2px 0px #F59E0B;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.x-disabled-link:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px #F59E0B;
+}
+.x-disabled-link:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px #F59E0B;
+}
+@media (max-width: 640px) {
+    .x-disabled-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px;
+    }
+    .x-disabled-link {
+        width: 100%;
+        justify-content: center;
+    }
+}

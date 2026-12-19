@@ -661,6 +661,9 @@ function withBudget(promise, ms) {
   ]);
 }
 
+// Set to true to re-enable X/Twitter scraping & live fetching
+const TWITTER_ENABLED = false;
+
 export default async function handler(req, res) {
   const { user } = req.query;
   const username = (user || 'As4d_41').replace(/[^a-zA-Z0-9_]/g, '');
@@ -668,6 +671,16 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
   res.setHeader('Content-Type', 'application/json');
+
+  if (!TWITTER_ENABLED) {
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+    return res.status(200).json({
+      status: 'disabled',
+      items: [],
+      source: 'disabled',
+      message: 'Tweets are unavailable right now.',
+    });
+  }
 
   const cached = memoryCache.get(username);
   if (cached && Date.now() - cached.timestamp < CACHE_TTL) {

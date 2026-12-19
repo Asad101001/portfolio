@@ -5,9 +5,8 @@
   "main": "app.js",
   "scripts": {
     "dev": "vite",
-    "build": "node build-theme-css.cjs && vite build",
-    "preview": "vite preview",
-    "ping:indexnow": "node scripts/ping-indexnow.js"
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "repository": {
     "type": "git",

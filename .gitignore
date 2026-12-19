@@ -43,3 +43,6 @@ trakt-export-as4d/
 compress-images.cjs
 compress-project-images.cjs
 
+# Patches & generated artifacts
+*.patch
+public/css/themes/

@@ -4,11 +4,34 @@
    ══════════════════════════════════════════════════════════ */
 import { CONFIG, escHtml } from './config.js';
 
+// Set to true to re-enable client-side X/Twitter fetching
+const TWITTER_ENABLED = false;
+
 (function () {
     const container = document.getElementById('twitter-feed');
     if (!container) return;
 
     const USER = CONFIG.usernames.twitter || 'As4d_41';
+
+    function renderDisabledState() {
+        container.innerHTML = `
+            <div class="x-disabled-bar" role="status">
+                <p class="x-disabled-text">Tweets are unavailable right now.</p>
+                <a href="https://x.com/${USER}" target="_blank" rel="noopener noreferrer" class="x-disabled-link">
+                    Visit @${USER} ↗
+                </a>
+            </div>`;
+    }
+
+    if (!TWITTER_ENABLED) {
+        try {
+            Object.keys(localStorage).forEach(k => {
+                if (k.startsWith('asad_twitter_cache')) localStorage.removeItem(k);
+            });
+        } catch (_) { }
+        renderDisabledState();
+        return;
+    }
     const DISPLAY_NAME = 'Asad';
     const CACHE_KEYS = ['asad_twitter_cache_v14'];
     const CACHE_KEY = 'asad_twitter_cache_v14';
